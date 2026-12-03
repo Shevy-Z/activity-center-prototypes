@@ -10,6 +10,9 @@
 @media(max-width:760px){.toolbar{height:170px;padding:10px 12px;gap:7px 8px}.brand{flex-basis:100%;height:38px}.brand h1{font-size:14px}.brand p{font-size:10px}.document-links{margin-right:auto}#section-nav{order:4;height:32px}.tool-button{padding:7px 8px}#viewport{top:170px}#page-list{top:181px}.canvas-tools{bottom:12px}}
 
 /* Editable upgrade prompts aligned with the result-page screenshots. */
+#world{will-change:auto}
+.world-content{position:relative;width:1px;height:1px;transform-origin:0 0}
+.state-node img{image-rendering:auto}
 .upgrade-prompt {
   position: absolute;
   width: 364px;

@@ -1,6 +1,6 @@
 window.ScreenManifest = {
   "policy": {
-    "src": "screens/policy.png",
+    "src": "screens/policy.png?v=20261203-hd",
     "width": 390,
     "height": 1358,
     "kind": "page",
@@ -10,7 +10,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "combo-upcoming": {
-    "src": "screens/combo-upcoming.png",
+    "src": "screens/combo-upcoming.png?v=20261203-hd",
     "width": 390,
     "height": 192,
     "kind": "fragment",
@@ -20,7 +20,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "combo-ended": {
-    "src": "screens/combo-ended.png",
+    "src": "screens/combo-ended.png?v=20261203-hd",
     "width": 390,
     "height": 192,
     "kind": "fragment",
@@ -30,7 +30,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "lottery-ready": {
-    "src": "screens/lottery-ready.png",
+    "src": "screens/lottery-ready.png?v=20261203-hd",
     "width": 390,
     "height": 844,
     "kind": "page",
@@ -40,7 +40,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "lottery-won": {
-    "src": "screens/lottery-won.png",
+    "src": "screens/lottery-won.png?v=20261203-hd",
     "width": 390,
     "height": 844,
     "kind": "page",
@@ -50,7 +50,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "lottery-lost": {
-    "src": "screens/lottery-lost.png",
+    "src": "screens/lottery-lost.png?v=20261203-hd",
     "width": 390,
     "height": 844,
     "kind": "page",
@@ -60,7 +60,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "number-partial": {
-    "src": "screens/number-partial.png",
+    "src": "screens/number-partial.png?v=20261203-hd",
     "width": 390,
     "height": 2152,
     "kind": "page",
@@ -70,7 +70,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "bound-folded": {
-    "src": "screens/bound-folded.png",
+    "src": "screens/bound-folded.png?v=20261203-hd",
     "width": 390,
     "height": 1234,
     "kind": "page",
@@ -80,7 +80,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "verified-expanded": {
-    "src": "screens/verified-expanded.png",
+    "src": "screens/verified-expanded.png?v=20261203-hd",
     "width": 390,
     "height": 2017,
     "kind": "page",
@@ -93,7 +93,7 @@ window.ScreenManifest = {
     ]
   },
   "all-locked": {
-    "src": "screens/all-locked.png",
+    "src": "screens/all-locked.png?v=20261203-hd",
     "width": 390,
     "height": 1576,
     "kind": "page",
@@ -103,7 +103,7 @@ window.ScreenManifest = {
     "actions": []
   },
   "audience-none": {
-    "src": "screens/audience-none.png",
+    "src": "screens/audience-none.png?v=20261203-hd",
     "width": 390,
     "height": 844,
     "kind": "page",
