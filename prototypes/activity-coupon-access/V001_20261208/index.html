@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261208-basic-info"></head>
 <body>
 <aside class="sidebar"><div class="brand"><span class="brand-emblem">NISSAN</span><strong>新零售营销系统</strong></div><nav aria-label="后台菜单"><div class="muted-menu">智慧门店 <span>⌄</span></div><div class="muted-menu">监控指标看板 <span>⌄</span></div><div class="muted-menu">线索管理 <span>⌄</span></div><div class="muted-menu">保险管理 <span>⌄</span></div><div class="menu-group">♧ 活动中心 <span>⌃</span></div><div class="sub-menu">后台管理 <span>⌄</span></div><div class="sub-menu">潜客活动 <span>⌄</span></div><div class="sub-menu expanded">保客活动 <span>⌃</span></div><div class="sub-menu deeper">活动设置 <span>⌃</span></div><div class="leaf">组合活动列表</div><div class="leaf">专属福利活动列表</div><div class="leaf active" aria-current="page">保客活动创建</div><div class="leaf">保客活动互斥关系</div><div class="leaf">保客活动一店一码_HD</div><div class="sub-menu">活动报表 <span>⌄</span></div></nav><div class="sidebar-footer">活动中心 · 配置原型</div></aside>
 <div class="workspace">
@@ -9,8 +9,9 @@
 <main class="page"><div class="page-heading"><div><h1>活动详情页</h1><span class="status" id="status">编辑中</span></div><div class="actions"><button type="button" data-action="draft">保存草稿</button><button type="button" data-action="confirm">确定</button><a class="button" href="../../../index.html">返回</a></div></div>
 <div class="intro">功能说明：活动的配置，可创建/编辑/查看活动配置的基础信息、界面信息</div>
 <div class="content"><div class="config-tabs"><strong>基础配置</strong><span>页面配置</span></div>
-<ol class="steps" aria-label="创建步骤"><li><i>*</i> step1: 基本信息</li><li><i>*</i> step2: 关联卡券</li><li class="current" aria-current="step"><i>*</i> step3: 活动对象</li><li><i>*</i> step4: 分享与SEO</li></ol>
-<form id="access-form" novalidate>
+<ol class="steps" role="tablist" aria-label="创建步骤"><li><button type="button" id="basic-tab" role="tab" aria-selected="false" aria-controls="basic-panel"><i>*</i> step1: 基本信息</button></li><li><button type="button" disabled title="本原型暂未展开此步骤"><i>*</i> step2: 关联卡券</button></li><li class="current"><button type="button" id="object-tab" role="tab" aria-selected="true" aria-controls="access-form"><i>*</i> step3: 活动对象</button></li><li id="share-step"><button type="button" disabled title="本原型暂未展开此步骤"><i>*</i> step4: 分享与SEO</button></li></ol>
+<section id="basic-panel" role="tabpanel" aria-labelledby="basic-tab" hidden></section>
+<form id="access-form" role="tabpanel" aria-labelledby="object-tab" novalidate>
 <section class="admission" aria-labelledby="admission-title"><h2 id="admission-title">准入配置</h2>
 <div class="form-row"><span class="field-label" id="phase-label"><i>*</i> 触发阶段：</span><div class="field-body"><div class="segmented" role="group" aria-labelledby="phase-label" id="phases"></div></div></div>
 <div class="form-row"><span class="field-label" id="level-label"><i>*</i> 准入等级：</span><div class="field-body"><div class="segmented" role="group" aria-labelledby="level-label" id="levels"></div><p class="help" id="level-help"></p></div></div>
@@ -25,5 +26,5 @@
 <a class="home-button" href="https://shevy-z.github.io/activity-center-prototypes/index.html">← 返回首页</a>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="confirm-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">确认准入配置</h2><button class="close" type="button" aria-label="关闭">×</button></div><p id="dialog-copy">请核对以下配置，确认后将不可修改。</p><dl id="summary"></dl><div class="dialog-actions"><button type="button" class="secondary" id="dialog-back">返回修改</button><button type="button" id="dialog-confirm">确认配置</button></div></dialog>
-<script src="app.js?v=20261208"></script></body></html>
+<script src="app.js?v=20261208-basic-info"></script><script src="basic-info.js?v=20261208-basic-info"></script></body></html>
 

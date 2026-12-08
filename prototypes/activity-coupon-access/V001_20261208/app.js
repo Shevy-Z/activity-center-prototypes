@@ -47,9 +47,10 @@ function render(){
  $('#new-config').hidden=!state.confirmed;
  $('[data-action=cancel]').hidden=state.confirmed;
 }
-$('#access-form').addEventListener('change',e=>{
+document.addEventListener('change',e=>{
  if(state.confirmed)return;
  const {name,value,checked}=e.target;
+ if(!['phase','level','property','checkNode'].includes(name))return;
  if(['phase','level','property'].includes(name))state[name]=value;
  if(name==='checkNode')state.nodes=checked?[...state.nodes,value]:state.nodes.filter(n=>n!==value);
  state=normalize(state);render();
@@ -60,6 +61,7 @@ function validate(){
 }
 function label(items,value){return items.find(p=>p[0]===value)?.[1]||value}
 function showSummary(mode){
+ if(window.BasicInfo?.active()){window.BasicInfo.showSummary();return}
  if(!validate())return;
  const preview=mode==='next';
  $('#dialog-title').textContent=preview?'下一步 · 配置核对':'确认准入配置';
@@ -70,7 +72,7 @@ function showSummary(mode){
  });
  $('#dialog-confirm').hidden=state.confirmed;$('#dialog-back').textContent=state.confirmed?'关闭':'返回修改';$('#confirm-dialog').showModal();
 }
-document.querySelectorAll('[data-action=draft]').forEach(el=>el.addEventListener('click',()=>{if(persist()){render();toast('草稿已保存，可继续修改。')}}));
+document.querySelectorAll('[data-action=draft]').forEach(el=>el.addEventListener('click',()=>{if(window.BasicInfo?.active()){window.BasicInfo.saveDraft();return}if(persist()){render();toast('草稿已保存，可继续修改。')}}));
 document.querySelectorAll('[data-action=confirm]').forEach(el=>el.addEventListener('click',()=>showSummary('confirm')));
 $('#access-form').addEventListener('submit',e=>{e.preventDefault();showSummary('next')});
 $('#dialog-confirm').addEventListener('click',()=>{state.confirmed=true;const ok=persist();render();$('#confirm-dialog').close();if(ok)toast('配置已确认，准入配置不可修改。')});
@@ -79,6 +81,7 @@ $('.close').addEventListener('click',()=>$('#confirm-dialog').close());
 $('[data-action=cancel]').addEventListener('click',()=>{state=normalize(saved||initial());render();toast(saved?'已恢复最近保存的配置。':'已取消未保存的修改。')});
 $('#new-config').addEventListener('click',()=>{state=initial();saved=null;try{localStorage.removeItem(key)}catch{storageAvailable=false}render();toast('已新建配置，可重新编辑。')});
 render();
+window.ActivityAdmission={validate,save:persist,getState:()=>structuredClone(state),confirm:()=>{state.confirmed=true;persist();render()},reset:()=>{state=initial();saved=null;try{localStorage.removeItem(key)}catch{}render()},toast};
 if(!storageAvailable)toast('浏览器存储不可用，当前配置仅在本次页面内保留。',true);
 })();
 
