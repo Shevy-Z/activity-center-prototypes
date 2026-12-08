@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261208-basic-info"><link rel="stylesheet" href="multi-level.css?v=20261208-multi-level"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261208-basic-info"><link rel="stylesheet" href="multi-level.css?v=20261208-multi-phase"><link rel="stylesheet" href="multi-phase.css?v=20261208-multi-phase"></head>
 <body>
 <aside class="sidebar"><div class="brand"><span class="brand-emblem">NISSAN</span><strong>新零售营销系统</strong></div><nav aria-label="后台菜单"><div class="muted-menu">智慧门店 <span>⌄</span></div><div class="muted-menu">监控指标看板 <span>⌄</span></div><div class="muted-menu">线索管理 <span>⌄</span></div><div class="muted-menu">保险管理 <span>⌄</span></div><div class="menu-group">♧ 活动中心 <span>⌃</span></div><div class="sub-menu">后台管理 <span>⌄</span></div><div class="sub-menu">潜客活动 <span>⌄</span></div><div class="sub-menu expanded">保客活动 <span>⌃</span></div><div class="sub-menu deeper">活动设置 <span>⌃</span></div><div class="leaf">组合活动列表</div><div class="leaf">专属福利活动列表</div><div class="leaf active" aria-current="page">保客活动创建</div><div class="leaf">保客活动互斥关系</div><div class="leaf">保客活动一店一码_HD</div><div class="sub-menu">活动报表 <span>⌄</span></div></nav><div class="sidebar-footer">活动中心 · 配置原型</div></aside>
 <div class="workspace">
@@ -13,12 +13,11 @@
 <section id="basic-panel" role="tabpanel" aria-labelledby="basic-tab" hidden></section>
 <form id="access-form" role="tabpanel" aria-labelledby="object-tab" novalidate>
 <section class="admission" aria-labelledby="admission-title"><h2 id="admission-title">准入配置</h2>
-<div class="form-row"><span class="field-label" id="phase-label"><i>*</i> 触发阶段：</span><div class="field-body"><div class="segmented" role="group" aria-labelledby="phase-label" id="phases"></div></div></div>
-<div class="form-row"><span class="field-label" id="level-label"><i>*</i> 准入等级：</span><div class="field-body"><div class="segmented level-options" role="group" aria-labelledby="level-label" aria-describedby="level-help" id="levels"></div><p class="help" id="level-help"></p></div></div>
+<div class="form-row"><span class="field-label" id="phase-label"><i>*</i> 触发阶段：</span><div class="field-body"><div class="segmented level-options" role="group" aria-labelledby="phase-label" aria-describedby="phase-help" id="phases"></div><p class="help" id="phase-help">支持多选；每个阶段分别配置准入等级和活动属性，各阶段设置互不影响。</p></div></div>
+<div id="stage-configs" class="stage-configs" aria-label="各触发阶段的准入配置"></div>
 <div class="form-row"><span class="field-label" id="nodes-label"><i>*</i> 校验节点：</span><div class="field-body"><div class="check-group" role="group" aria-labelledby="nodes-label"><label><input type="checkbox" name="checkNode" value="enter">进入活动</label><label><input type="checkbox" name="checkNode" value="before">领券前</label></div><p class="help">可多选，至少选择一个校验节点。</p></div></div>
 <p class="notice"><span aria-hidden="true">ⓘ</span> 提示：准入配置一旦确认后不可修改，请仔细核对</p></section>
 <section class="target-fields" aria-label="活动对象">
-<div class="form-row"><span class="field-label" id="property-label"><i>*</i> 活动属性：</span><div class="field-body"><div class="property-configs" role="group" aria-labelledby="property-label" id="properties"></div><p class="help" id="property-help" aria-live="polite"></p></div></div>
 <div class="form-row"><span class="field-label" id="identity-label">用户标识：</span><div class="field-body"><label class="identity"><input type="radio" checked disabled aria-labelledby="identity-label">VIN</label><p class="help">沿用交接截图中的展示字段。</p></div></div></section>
 <div class="bottom-actions"><button type="button" data-action="draft">保存草稿</button><button type="submit">下一步</button><button type="button" class="secondary" data-action="cancel">取消</button><button type="button" class="secondary" id="new-config" hidden>新建配置</button></div>
 <p class="local-note">交互原型 · 草稿与确认状态仅保存在当前浏览器</p>
@@ -26,5 +25,5 @@
 <a class="home-button" href="https://shevy-z.github.io/activity-center-prototypes/index.html">← 返回首页</a>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="confirm-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">确认准入配置</h2><button class="close" type="button" aria-label="关闭">×</button></div><p id="dialog-copy">请核对以下配置，确认后将不可修改。</p><dl id="summary"></dl><div class="dialog-actions"><button type="button" class="secondary" id="dialog-back">返回修改</button><button type="button" id="dialog-confirm">确认配置</button></div></dialog>
-<script src="app.js?v=20261208-multi-level"></script><script src="basic-info.js?v=20261208-basic-info"></script></body></html>
+<script src="app.js?v=20261208-multi-phase"></script><script src="basic-info.js?v=20261208-basic-info"></script></body></html>
 
