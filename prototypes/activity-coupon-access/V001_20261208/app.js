@@ -131,7 +131,7 @@ function showSummary(mode){
   const grade=cfg.levels[0];
   rows.push([title+' · '+label(grades,grade),label(properties,cfg.levelProperties[grade])+'（适用：'+cfg.levels.map(g=>label(grades,g)).join('/')+'）']);
  });
- rows.push(['用户标识','VIN']);$('#summary').replaceChildren();
+ $('#summary').replaceChildren();
  rows.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('#summary').append(dt,dd)});
  $('#dialog-confirm').hidden=state.confirmed;$('#dialog-back').textContent=state.confirmed?'关闭':'返回修改';$('#confirm-dialog').showModal();
 }

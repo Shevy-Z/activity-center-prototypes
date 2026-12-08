@@ -17,7 +17,7 @@
 <div id="stage-configs" class="stage-configs" aria-label="各触发阶段的准入配置"></div>
 <div class="form-row"><span class="field-label" id="nodes-label"><i>*</i> 校验节点：</span><div class="field-body"><div class="check-group" role="group" aria-labelledby="nodes-label"><label><input type="checkbox" name="checkNode" value="enter">进入活动</label><label><input type="checkbox" name="checkNode" value="before">领券前</label></div><p class="help">可多选，至少选择一个校验节点。</p></div></div>
 <p class="notice"><span aria-hidden="true">ⓘ</span> 提示：准入配置一旦确认后不可修改，请仔细核对</p></section>
-<section class="target-fields" aria-label="活动对象">
+<section class="target-fields" aria-label="活动对象" hidden>
 <div class="form-row"><span class="field-label" id="identity-label">用户标识：</span><div class="field-body"><label class="identity"><input type="radio" checked disabled aria-labelledby="identity-label">VIN</label><p class="help">沿用交接截图中的展示字段。</p></div></div></section>
 <div class="bottom-actions"><button type="button" data-action="draft">保存草稿</button><button type="submit">下一步</button><button type="button" class="secondary" data-action="cancel">取消</button><button type="button" class="secondary" id="new-config" hidden>新建配置</button></div>
 <p class="local-note">交互原型 · 草稿与确认状态仅保存在当前浏览器</p>
@@ -25,5 +25,5 @@
 <a class="home-button" href="https://shevy-z.github.io/activity-center-prototypes/index.html">← 返回首页</a>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="confirm-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">确认准入配置</h2><button class="close" type="button" aria-label="关闭">×</button></div><p id="dialog-copy">请核对以下配置，确认后将不可修改。</p><dl id="summary"></dl><div class="dialog-actions"><button type="button" class="secondary" id="dialog-back">返回修改</button><button type="button" id="dialog-confirm">确认配置</button></div></dialog>
-<script src="app.js?v=20261208-hierarchy"></script><script src="basic-info.js?v=20261208-hierarchy"></script></body></html>
+<script src="app.js?v=20261208-hide-identity"></script><script src="basic-info.js?v=20261208-hierarchy"></script></body></html>
 
