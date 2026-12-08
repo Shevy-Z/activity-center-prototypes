@@ -5,7 +5,7 @@ const key='activity-coupon-access-v001';
 const phases=[['claim','领券'],['view','看券'],['use','用券']];
 const grades=[['none','无级别'],['phone','号码级'],['bound','绑车级'],['verified','认证级']];
 const properties=[['person','选人'],['vehicle','选车'],['both','选人+车']];
-const initial=()=>({schemaVersion:3,phases:['claim'],stageConfigs:{claim:{levels:['none'],levelProperties:{none:'vehicle'}}},nodes:[],confirmed:false});
+const initial=()=>({schemaVersion:3,phases:phases.map(([phase])=>phase),stageConfigs:Object.fromEntries(phases.map(([phase])=>[phase,{levels:[],levelProperties:{}}])),nodes:[],confirmed:false});
 function allowedProperties(phase,level){
  if(level==='phone')return ['person'];
  if(level==='none')return ['vehicle'];
