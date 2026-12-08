@@ -1,5 +1,19 @@
 /* Interactive bound-level claims: per-user entry state, VIN-wide submit limit. */
 .vin-case-surface{background:#fff}
+
+/* Failure result cards and their default coupon-specific dialogs. */
+.vin-coupon-actions{display:flex;flex:0 0 108px;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.vin-failure-hint{color:#999;font-size:10px;line-height:1.55;max-width:110px}
+.vin-coupon button.is-failed:disabled{background:#e7e7e7;border-color:#e1e1e1;color:#a0a0a0;cursor:default;box-shadow:none}
+.vin-failure-overlay{position:absolute;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.42);z-index:5}
+.vin-failure-dialog{width:100%;max-width:300px;padding:25px 19px 19px;border-radius:13px;background:#fff;box-shadow:0 10px 35px #0002;text-align:center}
+.vin-failure-symbol{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 13px;border:2px solid #c44735;border-radius:50%;color:#c44735;font-size:24px}
+.vin-failure-dialog h4{margin:0 0 12px;font-size:17px;line-height:1.65;color:#352d28}
+.vin-failure-dialog p{margin:0 0 23px;color:#8c837d;font-size:13px;line-height:1.9}
+.vin-failure-dialog button{width:100%;padding:10px;background:#bc402f;border:1px solid #bc402f;border-radius:5px;color:#fff;font-size:14px}
+.vin-failure-dialog button:hover{background:#a93425}
+.vin-review-actions{flex-wrap:wrap}
+.vin-failure-overlay[hidden],.vin-failure-hint[hidden]{display:none}
 .vin-phone{position:relative;min-height:550px;background:#fbf7f2;color:#352d28;padding-bottom:22px}
 .vin-phone-header{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#fff;border-bottom:1px solid #eee6de}
 .vin-phone-header strong{font-size:16px}.vin-phone-header>span:first-child{font-size:30px}
