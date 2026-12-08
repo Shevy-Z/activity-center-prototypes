@@ -76,7 +76,7 @@ function render(){
  }
  const check=$('[data-check-link]');if(check)check.addEventListener('click',checkLink);
  $('[data-basic-draft]').addEventListener('click',saveDraft);
- $('[data-basic-cancel]').addEventListener('click',()=>{data=normalize(lastSaved||initial());render();A.toast(lastSaved?'已恢复最近保存的基本信息。':'已取消未保存的基本信息修改。')});
+ $('[data-basic-cancel]').addEventListener('click',()=>{data=normalize(lastSaved||initial());A.refreshEligibility();render();A.toast(lastSaved?'已恢复最近保存的基本信息。':'已取消未保存的基本信息修改。')});
  const newButton=$('[data-basic-new]');if(newButton)newButton.addEventListener('click',()=>{data=initial();lastSaved=null;try{localStorage.removeItem(key)}catch{}A.reset();render();A.toast('已新建活动，可重新配置。')});
  $('#basic-form').addEventListener('submit',e=>{e.preventDefault();if(validate()&&persist()){setStep(3);A.toast('基本信息已保存，进入活动对象配置。')}});
 }
@@ -86,7 +86,7 @@ function setStep(step,updateHash=true){
  $('#basic-tab').setAttribute('aria-selected',String(isBasic));$('#object-tab').setAttribute('aria-selected',String(!isBasic));
  $('#basic-tab').parentElement.classList.toggle('current',isBasic);$('#object-tab').parentElement.classList.toggle('current',!isBasic);
  if(isBasic)render();else{
-  $('#share-step').hidden=false;const s=A.getState();
+  A.refreshEligibility();$('#share-step').hidden=false;const s=A.getState();
   document.querySelectorAll('.actions [data-action]').forEach(e=>e.hidden=s.confirmed);
   $('#status').textContent=s.confirmed?'已确认 · 不可修改':'编辑中';$('#status').classList.toggle('confirmed',s.confirmed);
  }
@@ -151,10 +151,10 @@ panel.addEventListener('change',async e=>{
   const kind=data.kind,reader=new FileReader();
   reader.onload=()=>{data.variants[kind].cover=reader.result;data.variants[kind].coverName=file.name;if(kind===data.kind)render()};reader.readAsDataURL(file);return;
  }
- if(['kind','trigger'].includes(name)){data=normalize(data);render()}
+ if(['kind','trigger'].includes(name)){data=normalize(data);A.refreshEligibility();render()}
 });
 $('#basic-tab').addEventListener('click',()=>setStep(1));$('#object-tab').addEventListener('click',()=>setStep(3));
 window.addEventListener('hashchange',()=>setStep(location.hash==='#basic-info'?1:3,false));
-window.BasicInfo={active,saveDraft,showSummary};
-render();if(location.hash==='#basic-info')setStep(1,false);
+window.BasicInfo={active,saveDraft,showSummary,getTrigger:()=>data.variants[data.kind].trigger};
+A.refreshEligibility();render();if(location.hash==='#basic-info')setStep(1,false);
 })();
