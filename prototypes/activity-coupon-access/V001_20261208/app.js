@@ -10,8 +10,10 @@ function coverage(grade){const index=grades.findIndex(g=>g[0]===grade);return in
 function claimHidden(){return ['push','behavior'].includes(window.BasicInfo?.getTrigger?.())}
 function allowedProperties(phase,level){
  if(level==='phone')return ['person'];
- return phase==='claim'?['person','vehicle','both']:['both'];
+ if(phase==='claim')return ['vehicle','both'];
+ return ['both'];
 }
+function defaultProperty(phase,grade){return grade==='phone'?'person':phase==='claim'&&grade==='bound'?'vehicle':'both'}
 function normalize(value){
  const raw=value&&typeof value==='object'&&!Array.isArray(value)?value:{};
  const legacyPhase=phases.some(p=>p[0]===raw.phase)?raw.phase:'claim';
@@ -29,7 +31,8 @@ function normalize(value){
   const map=entry.levelProperties&&typeof entry.levelProperties==='object'?entry.levelProperties:{},levelProperties={};
   grades.forEach(([grade])=>{
    const allowed=allowedProperties(phase,grade),old=map[grade]??(entry.level===grade?entry.property:undefined);
-   levelProperties[grade]=allowed.includes(old)?old:allowed[0];
+   if(old!==undefined&&!allowed.includes(old)&&chosen.includes(phase)&&grade===minimum)needsReview=true;
+   levelProperties[grade]=allowed.includes(old)?old:defaultProperty(phase,grade);
   });
   stageConfigs[phase]={levels,levelProperties};
  });
@@ -50,7 +53,9 @@ function choiceItems(name,items,selected,allowed,multiple=false){
  });
 }
 function ruleText(phase,grade){
- return grade==='phone'?'号码级统一配置为“选人（ONEID）”，同时适用于包含的绑车级、认证级。':phase==='claim'?'领券阶段可选择“选人（ONEID）”“选车(VIN)”或“选人+车(ONEID+VIN)”。':'看券、用券阶段仅可选择“选人+车(ONEID+VIN)”。';
+ if(grade==='phone')return '号码级统一配置为“选人（ONEID）”，同时适用于包含的绑车级、认证级。';
+ if(phase==='claim')return '领券阶段“选人（ONEID）”置灰不可选，可选择“选车(VIN)”或“选人+车(ONEID+VIN)”，重新选择当前等级时默认“'+(grade==='bound'?'选车(VIN)':'选人+车(ONEID+VIN)')+'”。';
+ return '看券、用券阶段的绑车级、认证级仅可选择“选人+车(ONEID+VIN)”，默认选中。';
 }
 function label(items,value){return items.find(p=>p[0]===value)?.[1]||value}
 function empty(message){const p=document.createElement('p');p.className='empty-config';p.textContent=message;return p}
@@ -103,6 +108,7 @@ document.addEventListener('change',e=>{
  if(name==='phase')state.phases=checked?[...state.phases,value]:state.phases.filter(p=>p!==value);
  if(levelMatch&&state.phases.includes(levelMatch[1])){
   const cfg=state.stageConfigs[levelMatch[1]];cfg.levels=checked?coverage(value):[];
+  if(checked)cfg.levelProperties[value]=defaultProperty(levelMatch[1],value);
  }
  if(propertyMatch&&state.phases.includes(propertyMatch[1])){
   const cfg=state.stageConfigs[propertyMatch[1]];if(cfg.levels.includes(propertyMatch[2]))cfg.levelProperties[propertyMatch[2]]=value;
