@@ -119,7 +119,10 @@ function validate(){
  if(!state.nodes.length){toast('请至少选择一个校验节点。',true);$('[name=checkNode]').focus();return false}
  return true;
 }
+let nextAfterConfirm=false;
 function showSummary(mode){
+ if(window.ActivitySteps?.active()){window.ActivitySteps.confirm();return}
+ nextAfterConfirm=mode==='next';
  if(window.BasicInfo?.active()){window.BasicInfo.showSummary();return}
  if(!validate())return;
  $('#dialog-title').textContent=mode==='next'?'下一步 · 配置核对':'确认准入配置';
@@ -138,10 +141,10 @@ function showSummary(mode){
 function confirm(){
  const previous=state.confirmed;state.confirmed=true;if(!persist()){state.confirmed=previous;return false}render();return true;
 }
-document.querySelectorAll('[data-action=draft]').forEach(el=>el.addEventListener('click',()=>{if(window.BasicInfo?.active()){window.BasicInfo.saveDraft();return}if(persist()){render();toast('草稿已保存，可继续修改。')}}));
+document.querySelectorAll('[data-action=draft]').forEach(el=>el.addEventListener('click',()=>{if(window.ActivitySteps?.active()){window.ActivitySteps.saveDraft();return}if(window.BasicInfo?.active()){window.BasicInfo.saveDraft();return}if(persist()){render();toast('草稿已保存，可继续修改。')}}));
 document.querySelectorAll('[data-action=confirm]').forEach(el=>el.addEventListener('click',()=>showSummary('confirm')));
-$('#access-form').addEventListener('submit',e=>{e.preventDefault();showSummary('next')});
-$('#dialog-confirm').addEventListener('click',()=>{if(confirm()){$('#confirm-dialog').close();toast('配置已确认，准入配置不可修改。')}});
+$('#access-form').addEventListener('submit',e=>{e.preventDefault();if(state.confirmed&&window.ActivitySteps?.canShare()){window.BasicInfo.setStep(4);return}showSummary('next')});
+$('#dialog-confirm').addEventListener('click',()=>{if(confirm()){$('#confirm-dialog').close();toast('配置已确认，准入配置不可修改。');if(nextAfterConfirm&&window.ActivitySteps?.canShare())window.BasicInfo.setStep(4)}});
 $('#dialog-back').addEventListener('click',()=>$('#confirm-dialog').close());$('.close').addEventListener('click',()=>$('#confirm-dialog').close());
 $('[data-action=cancel]').addEventListener('click',()=>{state=normalize(saved||initial());render();toast(saved?'已恢复最近保存的配置。':'已取消未保存的修改。')});
 function syncEligibility(){

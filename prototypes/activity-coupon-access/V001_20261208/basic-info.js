@@ -92,6 +92,7 @@ function render(){
  $('#share-step').hidden=!(k==='maintenance'&&!b.mall);
  const rightsStep=$('#rights-step');rightsStep.hidden=!(k==='renewal'&&v.prize==='combined');
  $('#object-tab').innerHTML='<i>*</i> step'+(k==='renewal'&&v.prize==='combined'?'4':'3')+': 活动对象';
+ $('#reward-step').disabled=k==='renewal'&&v.prize==='renewal';
  $('#reward-step').innerHTML='<i>*</i> step2: '+(k==='renewal'&&v.prize==='renewal'?'关联权益':'关联卡券');
  if(active()){
   document.querySelectorAll('.actions [data-action]').forEach(e=>e.hidden=false);
@@ -105,23 +106,28 @@ function render(){
  panel.querySelectorAll('[data-remove-period]').forEach(btn=>btn.addEventListener('click',()=>{v.periods.splice(Number(btn.dataset.removePeriod),1);render()}));
  $('[data-basic-draft]').addEventListener('click',saveDraft);
  $('[data-basic-cancel]').addEventListener('click',()=>{data=normalize(lastSaved||initial());A.refreshEligibility();render();A.toast(lastSaved?'已恢复最近保存的基本信息。':'已取消未保存的基本信息修改。')});
- const newButton=$('[data-basic-new]');if(newButton)newButton.addEventListener('click',()=>{data=initial();lastSaved=null;try{localStorage.removeItem(key)}catch{}A.reset();render();A.toast('已新建活动，可重新配置。')});
- $('#basic-form').addEventListener('submit',e=>{e.preventDefault();if(validate()&&persist()){setStep(3);A.toast('基本信息已保存，进入活动对象配置。')}});
+ const newButton=$('[data-basic-new]');if(newButton)newButton.addEventListener('click',()=>{data=initial();lastSaved=null;try{localStorage.removeItem(key)}catch{}A.reset();window.ActivitySteps?.reset();render();A.toast('已新建活动，可重新配置。')});
+ $('#basic-form').addEventListener('submit',e=>{e.preventDefault();if(validate()&&persist()){setStep(k==='renewal'&&v.prize==='renewal'?3:2);A.toast('基本信息已保存。')}});
 }
 function active(){return !panel.hidden}
 function setStep(step,updateHash=true){
- const isBasic=step===1;panel.hidden=!isBasic;$('#access-form').hidden=isBasic;
- $('#basic-tab').setAttribute('aria-selected',String(isBasic));$('#object-tab').setAttribute('aria-selected',String(!isBasic));
- $('#basic-tab').parentElement.classList.toggle('current',isBasic);$('#object-tab').parentElement.classList.toggle('current',!isBasic);
- if(isBasic)render();else{
+ const isBasic=step===1,isObject=step===3;
+ panel.hidden=!isBasic;$('#access-form').hidden=!isObject;
+ $('#coupon-panel').hidden=step!==2;$('#share-panel').hidden=step!==4;
+ for(const [id,num] of [['basic-tab',1],['reward-step',2],['object-tab',3],['share-tab',4]]){
+  const tab=$('#'+id);tab.setAttribute('aria-selected',String(step===num));tab.parentElement.classList.toggle('current',step===num);
+ }
+ if(isBasic)render();else if(isObject){
   A.refreshEligibility();const s=A.getState();
   document.querySelectorAll('.actions [data-action]').forEach(e=>e.hidden=s.confirmed);
   $('#status').textContent=s.confirmed?'已确认 · 不可修改':'编辑中';$('#status').classList.toggle('confirmed',s.confirmed);
- }
- $('.topbar-right a').href=isBasic?'docs.html#basic-info':'docs.html#activity-object';
- if(updateHash)history.replaceState(null,'',isBasic?'#basic-info':'#activity-object');
+ }else window.ActivitySteps?.show(step);
+ const hash={1:'#basic-info',2:'#related-coupons',3:'#activity-object',4:'#share-seo'}[step];
+ $('.topbar-right a').href='docs.html'+hash;
+ if(updateHash)history.replaceState(null,'',hash);
  $('.steps').scrollIntoView({block:'start'});
 }
+
 function checkLink(){
  const v=data.variants.maintenance,el=$('#link-feedback');let text='';
  if(!v.link.trim()||!v.identifier.trim())text='请输入活动链接及唯一标识';
@@ -194,7 +200,7 @@ function pickOptions(kind){
  picker.querySelector('[data-picker-cancel]').onclick=()=>picker.close();picker.querySelector('[data-picker-ok]').onclick=()=>{const chosen=[...picker.querySelectorAll('[name=pickerValue]:checked')].map(el=>el.value);if(insurers)v.insurers=chosen;else v.scene=chosen[0]||'';picker.close();render()};picker.showModal();
 }
 $('#basic-tab').addEventListener('click',()=>setStep(1));$('#object-tab').addEventListener('click',()=>setStep(3));
-window.addEventListener('hashchange',()=>setStep(location.hash==='#basic-info'?1:3,false));
-window.BasicInfo={active,saveDraft,showSummary,getTrigger:()=>data.variants[data.kind].trigger};
+window.addEventListener('hashchange',()=>setStep(location.hash==='#basic-info'?1:location.hash==='#related-coupons'?2:location.hash==='#share-seo'?4:3,false));
+window.BasicInfo={active,saveDraft,showSummary,getTrigger:()=>data.variants[data.kind].trigger,getContext:()=>({kind:data.kind,prize:data.variants[data.kind].prize}),setStep};
 A.refreshEligibility();render();if(location.hash==='#basic-info')setStep(1,false);
 })();
