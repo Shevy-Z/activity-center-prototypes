@@ -5,7 +5,7 @@ const key='activity-coupon-access-v001';
 const phases=[['claim','领券'],['view','看券'],['use','用券']];
 const grades=[['phone','号码级'],['bound','绑车级'],['verified','认证级']];
 const properties=[['person','选人（ONEID）'],['vehicle','选车(VIN)'],['both','选人+车(ONEID+VIN)']];
-const initial=()=>({schemaVersion:4,phases:phases.map(([phase])=>phase),stageConfigs:Object.fromEntries(phases.map(([phase])=>[phase,{levels:[],levelProperties:{}}])),nodes:[],confirmed:false,suppressedClaim:false});
+const initial=()=>({schemaVersion:4,phases:phases.map(([phase])=>phase),stageConfigs:Object.fromEntries(phases.map(([phase])=>[phase,{levels:[],levelProperties:{}}])),nodes:[],audienceConfigs:{},confirmedAudienceScope:'',confirmed:false,suppressedClaim:false});
 function coverage(grade){const index=grades.findIndex(g=>g[0]===grade);return index<0?[]:grades.slice(index).map(g=>g[0])}
 function claimHidden(){return ['push','behavior'].includes(window.BasicInfo?.getTrigger?.())}
 function allowedProperties(phase,level){
@@ -37,7 +37,7 @@ function normalize(value){
   stageConfigs[phase]={levels,levelProperties};
  });
  const nodes=Array.isArray(raw.nodes)?[...new Set(raw.nodes.filter(n=>['enter','before'].includes(n)))]:[];
- return {schemaVersion:4,phases:chosen,stageConfigs,nodes,suppressedClaim:raw.suppressedClaim===true,confirmed:!needsReview&&raw.confirmed===true&&nodes.length>0&&chosen.length>0&&chosen.every(p=>stageConfigs[p].levels.length>0)};
+ return {schemaVersion:4,phases:chosen,stageConfigs,nodes,audienceConfigs:raw.audienceConfigs&&typeof raw.audienceConfigs==='object'&&!Array.isArray(raw.audienceConfigs)?structuredClone(raw.audienceConfigs):{},confirmedAudienceScope:typeof raw.confirmedAudienceScope==='string'?raw.confirmedAudienceScope:'',suppressedClaim:raw.suppressedClaim===true,confirmed:!needsReview&&raw.confirmed===true&&nodes.length>0&&chosen.length>0&&chosen.every(p=>stageConfigs[p].levels.length>0)};
 }
 let storageAvailable=true;
 function read(){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{storageAvailable=false;return null}}
@@ -99,6 +99,7 @@ function render(){
  $('#status').classList.toggle('confirmed',state.confirmed);
  document.querySelectorAll('[data-action=draft],[data-action=confirm]').forEach(el=>el.hidden=state.confirmed);
  $('#new-config').hidden=!state.confirmed;$('[data-action=cancel]').hidden=state.confirmed;
+ window.AudienceConfig?.render();
 }
 document.addEventListener('change',e=>{
  if(state.confirmed)return;
@@ -140,28 +141,29 @@ function showSummary(mode){
   const grade=cfg.levels[0];
   rows.push([title+' · '+label(grades,grade),label(properties,cfg.levelProperties[grade])+'（适用：'+cfg.levels.map(g=>label(grades,g)).join('/')+'）']);
  });
+ if(window.AudienceConfig)rows.push(...window.AudienceConfig.summaryRows());
  $('#summary').replaceChildren();
  rows.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('#summary').append(dt,dd)});
  $('#dialog-confirm').hidden=state.confirmed;$('#dialog-back').textContent=state.confirmed?'关闭':'返回修改';$('#confirm-dialog').showModal();
 }
 function confirm(){
- const previous=state.confirmed;state.confirmed=true;if(!persist()){state.confirmed=previous;return false}render();return true;
+ const previous=state.confirmed,previousScope=state.confirmedAudienceScope;state.confirmed=true;state.confirmedAudienceScope=window.AudienceConfig?.scopeKey()||'';if(!persist()){state.confirmed=previous;state.confirmedAudienceScope=previousScope;return false}render();return true;
 }
 document.querySelectorAll('[data-action=draft]').forEach(el=>el.addEventListener('click',()=>{if(window.ActivitySteps?.active()){window.ActivitySteps.saveDraft();return}if(window.BasicInfo?.active()){window.BasicInfo.saveDraft();return}if(persist()){render();toast('草稿已保存，可继续修改。')}}));
 document.querySelectorAll('[data-action=confirm]').forEach(el=>el.addEventListener('click',()=>showSummary('confirm')));
 $('#access-form').addEventListener('submit',e=>{e.preventDefault();if(state.confirmed&&window.ActivitySteps?.canShare()){window.BasicInfo.setStep(4);return}showSummary('next')});
 $('#dialog-confirm').addEventListener('click',()=>{if(confirm()){$('#confirm-dialog').close();toast('配置已确认，准入配置不可修改。');if(nextAfterConfirm&&window.ActivitySteps?.canShare())window.BasicInfo.setStep(4)}});
 $('#dialog-back').addEventListener('click',()=>$('#confirm-dialog').close());$('.close').addEventListener('click',()=>$('#confirm-dialog').close());
-$('[data-action=cancel]').addEventListener('click',()=>{state=normalize(saved||initial());render();toast(saved?'已恢复最近保存的配置。':'已取消未保存的修改。')});
+$('[data-action=cancel]').addEventListener('click',()=>{window.AudienceConfig?.cancelPending();state=normalize(saved||initial());render();toast(saved?'已恢复最近保存的配置。':'已取消未保存的修改。')});
 function syncEligibility(){
  if(claimHidden()&&state.phases.includes('claim')){state.phases=state.phases.filter(p=>p!=='claim');state.suppressedClaim=true;state.confirmed=false}
  else if(!claimHidden()&&state.suppressedClaim){state.phases.unshift('claim');state.suppressedClaim=false;state.confirmed=false}
  state=normalize(state);
 }
-function refreshEligibility(){syncEligibility();render()}
-function reset(){state=normalize(initial());saved=null;try{localStorage.removeItem(key)}catch{storageAvailable=false}refreshEligibility()}
+function refreshEligibility(){syncEligibility();window.AudienceConfig?.refreshContext();render()}
+function reset(){window.AudienceConfig?.cancelPending();state=normalize(initial());saved=null;try{localStorage.removeItem(key)}catch{storageAvailable=false}refreshEligibility()}
 $('#new-config').addEventListener('click',()=>{reset();toast('已新建配置，可重新编辑。')});
-render();window.ActivityAdmission={validate,save:persist,getState:()=>structuredClone(state),confirm,reset,toast,refreshEligibility};
+render();window.ActivityAdmission={validate,save:persist,getState:()=>structuredClone(state),confirm,reset,toast,refreshEligibility,setAudience:(context,config)=>{if(state.confirmed)return false;state.audienceConfigs[context]=structuredClone(config);return true},invalidateConfirmation:()=>{state.confirmed=false;state.confirmedAudienceScope=''}};
 if(!storageAvailable)toast('浏览器存储不可用，当前配置仅在本次页面内保留。',true);
 })();
 
