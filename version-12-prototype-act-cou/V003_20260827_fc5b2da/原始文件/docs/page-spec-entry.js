@@ -18,16 +18,16 @@
     }
     return 'mobile.' + (route || 'sa-select');
   }
-  function helpURL() {
+  function helpURL(specKey) {
     var url = new URL('page-spec.html', docsRoot);
-    url.searchParams.set('page',pageKey());
+    url.searchParams.set('page',specKey || pageKey());
     url.searchParams.set('back',location.href);
     var mode = document.querySelector('.activity-mode-bar');
     if (mode) url.searchParams.set('context',mode.innerText.replace(/\s+/g,' ').slice(0,160));
     return url.href;
   }
   function close() { if (dialog && dialog.open) dialog.close(); }
-  function open() {
+  function open(specKey) {
     previousFocus = document.activeElement;
     if (!dialog) {
       dialog = document.createElement('dialog');
@@ -41,7 +41,7 @@
       dialog.addEventListener('click',function(event){if(event.target === dialog)close();});
       dialog.addEventListener('close',function(){frame.removeAttribute('src');if(previousFocus && previousFocus.isConnected)previousFocus.focus();});
     }
-    frame.src = helpURL();
+    frame.src = helpURL(specKey);
     dialog.showModal();
   }
   function syncLinks() {
@@ -58,7 +58,7 @@
     var target=event.target.closest('[data-page-spec]');
     if(!target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
     event.preventDefault();
-    open();
+    open(target.getAttribute('data-spec-key'));
   });
   window.addEventListener('message',function(event){
     if(frame && event.source===frame.contentWindow && event.data && event.data.type==='employee-page-spec-close')close();
