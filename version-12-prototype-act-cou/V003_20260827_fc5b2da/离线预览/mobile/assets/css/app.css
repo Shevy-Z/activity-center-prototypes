@@ -10,6 +10,7 @@ body.sa-blue-context { --brand: #2f80c5; --brand-dark: #24679d; --brand-soft: #e
 .mobile-header h1 { margin: 0; text-align: center; font-size: 17px; font-weight: 500; }
 .header-icon { width: 36px; height: 36px; display: grid; place-items: center; background: transparent; }
 .header-icon img { width: 8px; height: 15px; object-fit: contain; }
+.header-icon[data-back] img { transform: scaleX(-1); }
 .header-placeholder { width: 40px; }
 .page-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 12px 106px; scrollbar-width: none; }
 .page-scroll::-webkit-scrollbar { display: none; }
