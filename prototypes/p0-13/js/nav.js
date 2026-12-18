@@ -85,6 +85,10 @@
     var stalePrototypeModal = document.getElementById('prototypeModal');
     if (stalePrototypeModal) stalePrototypeModal.remove();
     currentPage = key;
+    var home = document.querySelector('[data-activity-home-button]');
+    var isMain = key === 'overview';
+    home.href = isMain ? '../../index.html' : 'index.html';
+    home.setAttribute('aria-label', isMain ? '返回活动中心原型首页' : '返回模块首页');
     var app = document.getElementById('app');
     app.innerHTML = page.render();
     if (typeof page.init === 'function') page.init(app);

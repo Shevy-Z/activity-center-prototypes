@@ -62,6 +62,10 @@
       return;
     }
     currentPage = pageKey;
+    var home = document.querySelector('[data-activity-home-button]');
+    var isMain = pageKey === 'activity-form';
+    home.href = employeeSidebar ? new URL('../index.html', backendURL).href : (isMain ? '../../index.html' : 'index.html');
+    home.setAttribute('aria-label', isMain && !employeeSidebar ? '返回活动中心原型首页' : '返回模块首页');
     if (!replaceHash && window.location.hash !== '#' + pageKey) window.location.hash = pageKey;
     document.getElementById('app').innerHTML = page.render();
     if (typeof page.init === 'function') page.init();

@@ -489,7 +489,7 @@
     ];
     return renderFilters(customerFields()) + '<div class="feature-scope-note"><strong>数据范围：</strong>仅展示功能上线后产生的客户与券实例（上线时间：' + esc(data.featureLaunchDate) + '），不回补历史数据。</div>' + renderKpis(kpis) +
       '<div class="panel"><div class="panel-head"><div class="panel-title">客户卡券列表 <span class="panel-subtitle">客户按来源员工账号 + oneID聚合；同一客户在不同来源员工下分开统计</span></div><div class="toolbar"><span class="data-updated">数据更新时间：2026-08-21 14:00</span><button class="button" data-export type="button">导出券实例</button></div></div>' +
-      '<div class="table-shell"><table class="data-table"><thead><tr><th>手机号 / oneID</th><th>来源员工 / 账号</th><th>来源门店</th><th>关联VIN</th><th>来源活动数</th><th>券实例数</th><th>未核销</th><th>已核销</th><th>已过期</th><th>最近领券时间</th><th>操作</th></tr></thead><tbody>' + (customers.length ? renderCustomerRows(customers) : emptyReportRow(11)) + '</tbody></table></div>' + window.SACommon.pagination(customerCount) + '</div>';
+      '<div class="table-shell"><table class="data-table customer-coupon-table"><thead><tr><th>手机号 / oneID</th><th>来源员工 / 账号</th><th>来源门店</th><th>关联VIN</th><th>来源活动数</th><th>券实例数</th><th>未核销</th><th>已核销</th><th>已过期</th><th>最近领券时间</th><th>操作</th></tr></thead><tbody>' + (customers.length ? renderCustomerRows(customers) : emptyReportRow(11)) + '</tbody></table></div>' + window.SACommon.pagination(customerCount) + '</div>';
   }
 
   function renderCustomerDetail() {

@@ -69,6 +69,10 @@
   /* ---- Navigate to page ---- */
   window.navigateTo = function (pageKey) {
     _currentPage = pageKey;
+    var home = document.querySelector('[data-activity-home-button]');
+    var isMain = pageKey === 'index';
+    home.href = isMain ? '../../index.html' : 'index.html';
+    home.setAttribute('aria-label', isMain ? '返回活动中心原型首页' : '返回模块首页');
     var page = window.Pages && window.Pages[pageKey];
     if (!page || typeof page.render !== 'function') return;
     document.getElementById('app').innerHTML = page.render();

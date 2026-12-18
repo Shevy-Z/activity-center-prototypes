@@ -154,6 +154,8 @@ body.sit-ui { min-width: 1180px; overflow: hidden; background: #fff; }
 .data-table tbody tr:hover td { background: #f8fbfe; }
 .data-table .wrap { white-space: normal; min-width: 160px; line-height: 1.65; }
 .data-table .number { text-align: right; }
+.data-table.customer-coupon-table th,
+.data-table.customer-coupon-table td { text-align: center; }
 .pagination-row { padding: 12px 0 0; display: flex; justify-content: flex-end; align-items: center; gap: 6px; color: #778391; }
 .page-no { width: 28px; height: 28px; display: grid; place-items: center; color: #5f6b77; background: #fff; border: 1px solid #dfe4e9; }
 .page-no.active { color: #fff; background: var(--sit-blue); border-color: var(--sit-blue); }

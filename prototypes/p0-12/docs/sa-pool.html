@@ -71,10 +71,11 @@
     <p>活动需要进入独立的 SA 投放配置。活动未指定门店或指定门店集合为空时按全部门店判断，配置指定门店后按当前 SA 所属门店匹配。</p>
     <p>当前原型使用 Mock 数据，二维码和复制分享链接均为演示反馈。</p>
   </main>
-  <a class="home-button" href="https://shevy-z.github.io/activity-center-prototypes/index.html" data-activity-home-button aria-label="返回活动中心原型首页">← 返回首页</a>
+  <a class="home-button" href="../index.html" data-activity-home-button aria-label="返回模块首页">← 返回首页</a>
   <script>
     if (new URLSearchParams(location.search).get('sidebar') === 'employee-sharing') {
       document.getElementById('sa-pool-back').href = '../index.html?sidebar=employee-sharing#sa-pool';
+      document.querySelector("[data-activity-home-button]").href = "../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/index.html";
     }
   </script>
 </body>

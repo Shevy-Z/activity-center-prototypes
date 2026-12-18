@@ -42,8 +42,14 @@
   if(spec.pending.length)html+='<section class="card pending"><h2>尚待确认</h2><ul>'+spec.pending.map(function(p){return '<li>'+esc(p)+'</li>';}).join('')+'</ul></section>';
   html+='<section class="card"><h2>需求与核对出处</h2><p>'+sourceLink(spec.source,'本页业务说明/需求来源')+'</p>'+
     (spec.area==='backend'||spec.area==='mobile'?'<p>'+sourceLink(spec.area+'/annotations/annotations.js','原有功能标注与口径')+' · '+sourceLink('docs/sequence.html','完整业务时序')+'</p>':'')+
-    '<p>字段逐项依据当前原型代码、Mock数据、原有交互说明及交接后确认记录整理；未将待确认策略补写为既定接口。具体数据权限、真实接口、事务及幂等机制仍应按研发评审落地。</p><p><a href="https://shevy-z.github.io/activity-center-prototypes/index.html" target="_top" data-activity-home-button>← 返回活动中心原型首页</a></p></section>';
+    '<p>字段逐项依据当前原型代码、Mock数据、原有交互说明及交接后确认记录整理；未将待确认策略补写为既定接口。具体数据权限、真实接口、事务及幂等机制仍应按研发评审落地。</p><p><a href="../index.html" target="_top" data-activity-home-button>← 返回首页</a></p></section>';
   root.innerHTML=html;
+  if (id === 'external.sa-pool' && params.get('back')) {
+    var source = new URL(params.get('back'), location.href);
+    if (source.pathname.endsWith('/prototypes/p0-12/index.html') && source.searchParams.get('sidebar') !== 'employee-sharing') {
+      root.querySelector('[data-activity-home-button]').href = sourceURL('external/index.html');
+    }
+  }
   var rows=Array.prototype.slice.call(root.querySelectorAll('tbody tr'));
   document.getElementById('search').addEventListener('input',function(event){
     var query=event.target.value.trim().toLowerCase(),count=0;
