@@ -622,9 +622,7 @@
   function pageActions(route) {
     if (route === 'activity-manage') return '<button class="button primary" data-activity-new type="button">新增活动</button>';
     if (route === 'activity-detail' || route === 'activity-create') return '<button class="button" data-back-list type="button">返回列表</button>';
-    if (route === 'combo-manage') return '<button class="button primary" data-combo-new type="button">新增组合活动</button>';
     if (route === 'combo-edit' || route === 'combo-detail') return '<button class="button" data-combo-back type="button">返回列表</button>';
-    if (route === 'sa-placement-manage') return '<button class="button primary" data-placement-new type="button">新增配置</button>';
     if (route === 'sa-placement-edit' || route === 'sa-placement-detail') return '<button class="button" data-placement-back type="button">返回列表</button>';
     return '';
   }
