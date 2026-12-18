@@ -1,5 +1,10 @@
 # 项目变更记录
 
+## 2026-12-18
+
+- “SA 动态二维码移动端”的说明页返回该原型，原型的“返回首页”回到 SA 业务时序页。
+- 对应发布提交为 [b7f8c04](https://github.com/Shevy-Z/activity-center-prototypes/commit/b7f8c04)。
+
 ## 2026-07-17
 
 - 创建项目基础框架。

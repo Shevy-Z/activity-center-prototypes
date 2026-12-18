@@ -1,5 +1,10 @@
 # 变更记录
 
+## 2026-12-18
+
+- “组合活动与 SIT 基线”的说明页通过“返回首页”回到本模块首页，模块首页可返回活动中心总首页。
+- 对应发布提交为 [b7f8c04](https://github.com/Shevy-Z/activity-center-prototypes/commit/b7f8c04)。
+
 ## 2026-11-18
 
 - 首页“组合活动与 SIT 基线”的业务时序入口移入“组合活动分级领取”模块，目标仍为 `sequences/p0-13.html`。
