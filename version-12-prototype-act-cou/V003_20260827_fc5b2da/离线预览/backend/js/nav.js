@@ -13,7 +13,15 @@
         if (item.passive) return '<div class="nav-link"><span class="nav-dot"></span>' + item.label + '</div>';
         return '<div class="nav-group"><button class="nav-group-title" type="button">' + item.label + '</button><div class="nav-sub">' +
           (item.children || []).map(function (child) {
+            if (child.route === 'activity-mutex') {
+              return '<span class="nav-link" data-route="activity-mutex" aria-disabled="true" style="cursor:default;pointer-events:none"><span class="nav-dot"></span>' + child.label + '</span>';
+            }
             var href = sidebarContext ? sidebarContext.backendHref + '#' + child.route : '#' + child.route;
+            if (child.route === 'activity-manage' || child.route === 'combo-manage') {
+              var accessBase = '../../../../prototypes/activity-coupon-access/V001_20261208/';
+              var accessPath = accessBase + (child.route === 'combo-manage' ? 'combination.html' : 'index.html#basic-info');
+              href = sidebarContext ? new URL(accessPath, sidebarContext.backendHref).href : accessPath;
+            }
             var link = '<a class="nav-link" data-route="' + child.route + '" href="' + href + '"><span class="nav-dot"></span>' + child.label + '</a>';
             if (child.route === 'activity-overview') {
               var poolHref = sidebarContext ? sidebarContext.poolHref : '../../../../prototypes/p0-12/index.html?sidebar=employee-sharing#sa-pool';

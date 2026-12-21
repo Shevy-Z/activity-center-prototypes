@@ -9,3 +9,81 @@
 @media(max-width:760px){.coupon-selection-dialog{max-width:calc(100vw - 20px);max-height:94vh}.coupon-dialog-heading{padding:14px 16px}.coupon-dialog-body{padding:18px 12px 12px}.coupon-search-form{grid-template-columns:1fr;gap:15px;margin-bottom:25px}.coupon-search-form .coupon-scene-field{max-width:none}.coupon-search-form label>span,.coupon-search-form .coupon-scene-field>span{flex-basis:108px;font-size:13px}.coupon-result-actions{gap:7px}.coupon-result-actions button{padding:5px 10px}.coupon-results-heading h3{font-size:14px}.coupon-dialog-footer{padding:12px 16px}.coupon-empty{height:140px}}
 
 .coupon-search-form .text-input,#coupon-demo-form .text-input{background:#fff}
+
+/* C 端主动参与活动 */
+.participation-form .extra-step-row {
+  gap: 0;
+  margin-bottom: 20px;
+}
+.participation-form .extra-step-label {
+  flex-basis: max(16.667%, 175px);
+  padding-top: 8px;
+  font-size: 14px;
+}
+.participation-form .radio-group {
+  gap: 10px 18px;
+  min-height: 36px;
+}
+.participation-form .radio-group label { gap: 8px; }
+.participation-form .radio-group label:has(:disabled):not(:has(:checked)) { color: #bfbfbf; }
+.participation-form .radio-group label:has(:checked) { color: #262626; }
+.participation-form .manual-method {
+  margin: 20px 0 0 102px;
+}
+.participation-form .first-submit-note { margin-top: 3px; }
+.participation-form .coupon-card {
+  margin: 26px 0 24px;
+  padding: 20px 8.333% 72px 0;
+}
+.participation-form .coupon-card .extra-step-label { flex-basis: max(27.27%, 175px); }
+.participation-form .coupon-card .extra-step-row:has(.coupon-selector) { margin-bottom: 44px; }
+.participation-form .coupon-card .extra-step-row:has([name^="period-"]) { margin-bottom: 44px; }
+.participation-form .coupon-selector .text-input { flex: 0 1 66.67%; }
+.participation-form .text-input { min-width: 0; min-height: 34px; padding: 6px 11px; }
+.participation-form button { min-height: 34px; padding: 5px 16px; }
+.participation-form .coupon-controls { margin-right: -6%; }
+.participation-form .coupon-amount {
+  display: flex;
+  min-width: 0;
+}
+.participation-form .coupon-amount .text-input { border-radius: 0; }
+.participation-form .coupon-amount span {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  background: #fafafa;
+  border: 1px solid #d9d9d9;
+  border-radius: 3px 0 0 3px;
+  border-right: 0;
+}
+.participation-form .coupon-amount span:last-child {
+  border-radius: 0 3px 3px 0;
+  border-width: 1px 1px 1px 0;
+}
+.participation-form .coupon-frequency {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.participation-form .add-coupon { margin-bottom: 45px; }
+.participation-form [data-view-mutex] { margin: 10px 0 8px 12.5%; }
+.participation-form .relation-selection { margin-left: 12px; overflow-wrap: anywhere; }
+.coupon-range-list { padding: 0; margin: 20px 0; list-style: none; }
+.coupon-range-list li { padding: 12px; border-bottom: 1px solid var(--line); }
+@media (max-width: 1220px) {
+  .participation-form .coupon-card { padding-right: 20px; }
+  .participation-form .coupon-controls { margin-right: 0; }
+}
+@media (max-width: 760px) {
+  .participation-form .extra-step-label,
+  .participation-form .coupon-card .extra-step-label { flex-basis: auto; padding: 0 0 8px; }
+  .participation-form .coupon-card { padding: 18px 12px; }
+  .participation-form .coupon-card .extra-step-row:has(.coupon-selector),
+  .participation-form .coupon-card .extra-step-row:has([name^="period-"]),
+  .participation-form .add-coupon { margin-bottom: 20px; }
+  .participation-form .manual-method { margin: 10px 0 0; }
+  .participation-form .coupon-selector .text-input { flex: 1 1 130px; }
+  .participation-form .coupon-frequency { grid-template-columns: 1fr; }
+  .participation-form [data-view-mutex] { margin-left: 0; }
+}

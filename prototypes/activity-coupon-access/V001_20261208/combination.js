@@ -16,7 +16,7 @@ const firstRows=[
 ['2125779770834202625','C组合认证活动_202611261031','2125779189805658113'],
 ['2125778649327644674','C组合绑车活动117_202611261026','2125777928150626306']];
 const group=()=>({activity:'',sort:'',audience:'',coupons:[]});
-const blank=()=>({brand:'',version:'v1',name:'',start:'',end:'',channels:[],link:'',identifier:'',images:{},appLink:'',miniLink:'',serviceLink:'',lottery:'',groups:[group()],beforeText:'',afterText:'',status:''});
+const blank=()=>({sharing:window.SharingScope.create(),brand:'',version:'v1',name:'',start:'',end:'',channels:[],link:'',identifier:'',images:{},appLink:'',miniLink:'',serviceLink:'',lottery:'',groups:[group()],beforeText:'',afterText:'',status:''});
 let records=Array.from({length:152},(_,i)=>{const f=firstRows[i]||['DEMO-COMBO-'+(i+1),'演示组合活动 '+(i+1),'DEMO-ACTIVITY-'+(i+1)];return {...blank(),id:f[0],name:f[1],brand:i%4===3?'venucia':'nissan',version:i%3===2?'v2':'v1',status:'enabled',groups:f[2].split(',').map(activity=>({...group(),activity,sort:'1',audience:'no'})),seed:true}});
 const catalog=records.slice(0,10).flatMap(r=>r.groups.map(g=>({id:g.activity,name:r.name+'（演示活动）'})));
 let db,formData,readOnly=false,editing=false,checkedLink='',page=1,size=10,collapsed=false,filters={brand:'',version:'',id:'',activity:'',name:''},toastTimer;
@@ -47,12 +47,16 @@ function renderForm(){
  document.title=readOnly?'查看组合活动':editing?'编辑组合活动':'新增组合活动';main.setAttribute('aria-label',document.title);$('.topbar-right a').href='docs.html#combination-create';
  const d=formData;
  let html=readOnly?'<p class="readonly-note">查看组合活动 · 当前配置只读</p>':'';
+ d.sharing??=window.SharingScope.create();
+ html+='<section aria-labelledby="combo-basic-title"><h2 id="combo-basic-title"><span>step1: 基本信息</span></h2>';
  html+=row('品牌',choices('brand',brands,d.brand)+'<div class="radio-group"><label class="combo-disabled-brand"><input type="radio" disabled>英菲尼迪</label></div>').replace('</div><div class="radio-group">','');
  html+=row('版本',choices('version',{v1:'v1',v2:'v2'},d.version,false,editing)+'<p class="help">创建后不可修改</p>');
  html+=row('活动名称',text('name',d.name,'请输入活动名称，不超过30个字符','maxlength="30"'));
  html+=row('组合活动时间','<div class="date-range">'+text('start',d.start,'开始日期','type="date"')+'<span>→</span>'+text('end',d.end,'结束日期','type="date"')+'</div><p class="help">开始时间默认为当天00:00:00，结束时间默认为当天23:59:59</p>');
+ html+=window.SharingScope.render(d.sharing,readOnly,row);
  html+=row('推广渠道',choices('channels',channels,d.channels,true)+'<p class="help">渠道与品牌对应，例：品牌选择了日产+渠道为APP，推广渠道为“日产APP”</p>');
  html+=row('活动链接','<div class="combo-link-check">'+text('link',d.link,'请输入',editing?'readonly':'')+text('identifier',d.identifier,'唯一标识',(editing?'readonly ':'')+'class="identifier"')+'<button type="button" data-check-link>检查</button><span id="combo-link-feedback" role="status"></span><p class="help">创建后不可二次更改，请仔细核对后填入；链接与移动端图片对应</p></div>');
+ html+='</section>';
  for(const [key,label] of imageFields.slice(0,5))html+=row(label,upload(key,label));
  for(const [key,label] of Object.entries(channels))html+=row('组合活动政策页跳转商城按钮'+(key==='app'?'app':key==='mini'?'小程序':label)+'跳转链接',text(key+'Link',d[key+'Link'],'请填写组合活动政策页跳转商城按钮'+label+'跳转链接'));
  for(const [key,label] of imageFields.slice(5))html+=row(label,upload(key,label));
@@ -63,6 +67,7 @@ function renderForm(){
  html+=row('活动状态',choices('status',{enabled:'启用',disabled:'禁用'},d.status));
  html+='<div class="bottom-actions">'+(!readOnly?'<button type="submit">保存活动</button>':'')+'<a class="button secondary" href="#list">返回组合活动列表</a></div><p class="combo-note">交互原型 · 保存内容仅存于当前浏览器；候选活动与卡券为演示数据。</p>';
  main.innerHTML='<form class="combo-form" id="combo-form" novalidate>'+html+'<datalist id="combo-activity-options">'+catalog.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</datalist></form>';
+ window.SharingScope.bind(main,d.sharing,readOnly);
  if(readOnly)main.querySelectorAll('input,button').forEach(e=>e.disabled=true);
  $('[data-check-link]').onclick=checkLink;
  if(!readOnly){
@@ -86,7 +91,7 @@ function validate(){
 }
 async function save(e){e.preventDefault();if(readOnly||!validate())return;const b=$('#combo-form button[type=submit]');b.disabled=true;const result=structuredClone(formData);result.id=result.id||'COMBO-'+Date.now();result.seed=false;try{await persist(result);const i=records.findIndex(r=>r.id===result.id);if(i<0)records.unshift(result);else records[i]=result;page=1;filters={brand:'',version:'',id:'',activity:'',name:''};location.hash='list';toast('组合活动已保存。')}catch{b.disabled=false;toast('保存失败，浏览器存储不可用或空间不足。当前填写内容仍保留。',true)}}
 main.addEventListener('input',e=>{if(!formData||readOnly)return;const el=e.target,{name,type,value}=el;if(!name||type==='file'||name.endsWith('-search'))return;const m=name.match(/^group-(\d+)-(sort|audience|coupon)-(\d+)?$/);if(m){const g=formData.groups[Number(m[1])];if(m[2]==='coupon')g.coupons[Number(m[3])].sort=value;else g[m[2]]=value}else if(name.startsWith('group-')){const parts=name.split('-');if(parts[2]==='sort'||parts[2]==='audience')formData.groups[Number(parts[1])][parts[2]]=value}else if(name==='channels')formData.channels=el.checked?[...new Set([...formData.channels,value])]:formData.channels.filter(v=>v!==value);else if(name in formData)formData[name]=value});
-main.addEventListener('change',e=>{if(readOnly||e.target.type!=='file')return;const el=e.target,file=el.files[0];if(!file)return;if(file.size>2*1024*1024||!['image/jpeg','image/png','image/gif'].includes(file.type)){toast('请上传不超过2M的JPG/PNG/GIF图片。',true);el.value='';return}const target=formData,imageKey=el.name.slice(6),reader=new FileReader();reader.onload=()=>{target.images[imageKey]={name:file.name,data:reader.result};if(formData===target)renderForm()};reader.onerror=()=>toast('图片读取失败，请重试。',true);reader.readAsDataURL(file)});
+main.addEventListener('change',e=>{if(readOnly||e.target.type!=='file'||!e.target.name.startsWith('image-'))return;const el=e.target,file=el.files[0];if(!file)return;if(file.size>2*1024*1024||!['image/jpeg','image/png','image/gif'].includes(file.type)){toast('请上传不超过2M的JPG/PNG/GIF图片。',true);el.value='';return}const target=formData,imageKey=el.name.slice(6),reader=new FileReader();reader.onload=()=>{target.images[imageKey]={name:file.name,data:reader.result};if(formData===target)renderForm()};reader.onerror=()=>toast('图片读取失败，请重试。',true);reader.readAsDataURL(file)});
 function route(){const hash=location.hash.slice(1);if(!hash||hash==='list'){formData=null;list();return}const [action,encoded]=hash.split('=');editing=action==='edit';readOnly=action==='view';if(action==='new'){formData=blank();editing=false;readOnly=false}else{const r=records.find(r=>r.id===decodeURIComponent(encoded||''));if(!r||(!editing&&!readOnly)){location.hash='list';return}if(editing&&r.status==='enabled'){toast('请先禁用活动，再进行编辑。',true);location.hash='list';return}formData=structuredClone(r)}checkedLink='';renderForm();window.scrollTo(0,0)}
 $('#combination-dialog .close').onclick=()=>$('#combination-dialog').close();$('[data-copy]').onclick=async()=>{try{await navigator.clipboard.writeText($('#combination-dialog input').value);toast('地址已复制。')}catch{$('#combination-dialog input').select();toast('请复制已选中的地址。')}};
 window.addEventListener('hashchange',route);

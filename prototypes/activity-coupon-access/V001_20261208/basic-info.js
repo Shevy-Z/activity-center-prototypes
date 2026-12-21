@@ -22,7 +22,7 @@ function businessRules(k,v){
 const legacyTypes=[['parts','备件'],['labor','工时'],['gift','赠品'],['package','套餐']];
 const legacyActivities=legacyTypes.flatMap(([type,label])=>[1,2].map(n=>({type,id:'DEMO-E3S-'+type.toUpperCase()+'-'+String(n).padStart(3,'0'),label:label+'活动'+n+'（演示）'})));
 const blankLegacy=()=>({type:'',activityId:'',issue:'closed',name:'',start:'',end:'',subjects:['factory'],trigger:'',policy:'',subsidy:'',status:''});
-const initial=()=>({legacy:'no',legacyConfig:blankLegacy(),brand:'',name:'测试',kind:'maintenance',start:'2026-12-23',end:'2026-12-25',policy:'',subsidy:'',status:'',submitted:false,variants:Object.fromEntries(kinds.map(([k])=>[k,blankVariant(k)]))});
+const initial=()=>({legacy:'no',legacyConfig:blankLegacy(),brand:'',name:'测试',kind:'maintenance',start:'2026-12-23',end:'2026-12-25',policy:'',subsidy:'',status:'',submitted:false,sharing:window.SharingScope.create(),variants:Object.fromEntries(kinds.map(([k])=>[k,blankVariant(k)]))});
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function normalize(raw){
  const s={...initial(),...raw};if(!rules[s.kind])s.kind='maintenance';
@@ -140,6 +140,7 @@ function render(){
  if(k!=='member')trigger+='<div class="trigger-line"><span>客户主动领取(需要用户点击领取)：</span>'+choices(manual,'trigger',v.trigger,b.triggers,false,locked)+'</div>';
  if(!(k==='renewal'&&v.prize==='renewal'))html+=row('trigger','触发方式',true,trigger);
  html+='</section>';
+ html+=window.SharingScope.render(data.sharing,data.sharing.locked);
  if(k==='delivery'&&v.trigger==='push')html+=row('issue-status','发放的卡券状态',true,choices([['inactive','发放未激活卡券'],['active','发放已激活卡券']],'issueStatus',v.issueStatus,['inactive','active']));
  if(rights){
   html+=row('max-subsidy','最大补贴金额',true,input('maxSubsidy',v.maxSubsidy,'number','请输入最大补贴金额').replace('type="number"','type="number" min="0" step="0.01"'));
@@ -151,6 +152,7 @@ function render(){
  html+=row('activity-status','活动状态',true,choices([['enabled','启用'],['disabled','禁用']],'status',data.status,['enabled','disabled']));
  html+='<div class="bottom-actions"><button type="button" data-basic-draft>保存草稿</button><button type="submit">下一步</button><button class="secondary" type="button" data-basic-cancel>取消</button>'+(locked?'<button type="button" class="secondary" data-basic-new>新建活动</button>':'')+'</div><p class="local-note">交互原型 · 草稿与确认状态仅保存在当前浏览器</p>';
  panel.innerHTML='<form id="basic-form" novalidate>'+html+'</form>';
+ window.SharingScope.bind(panel,data.sharing,data.sharing.locked);
  $('#share-step').hidden=!(k==='maintenance'&&!b.mall);
  const rightsStep=$('#rights-step');rightsStep.hidden=!(k==='renewal'&&v.prize==='combined');
  $('#object-tab').innerHTML='<i>*</i> step'+(k==='renewal'&&v.prize==='combined'?'4':'3')+': 活动对象';
@@ -230,13 +232,20 @@ function showSummary(){
  dialog.querySelector('p').textContent=data.legacy==='yes'?'请核对旧E3S关联关系与发券开关，避免重复发券。首次提交后，品牌、活动主体和触发方式不可修改。':'请核对配置。首次提交后，品牌、业务子版块、活动奖品、活动时间模式、活动主体、商城配置、触发方式及取送车子类型不可修改。';
  const legacy=data.legacyConfig;
  const rows=data.legacy==='yes'?[['是否旧E3S活动','是'],['旧E3S活动类型',legacyTypes.find(t=>t[0]===legacy.type)?.[1]],['关联旧E3S活动id',legacy.activityId],['活动中心执行发券',legacy.issue==='enabled'?'启用，由活动中心发券':'关闭，走旧E3S流程，由卡券中心发券'],['品牌',data.brand==='venucia'?'启辰':'东风日产'],['活动名称',legacy.name],['活动主体',legacy.subjects.map(id=>subjects.find(s=>s[0]===id)?.[1]).join('、')],['触发方式','后台统一推送'],['活动时间',legacy.start+' → '+legacy.end],['活动状态',legacy.status==='enabled'?'启用':'禁用']]:[['活动名称',data.name],['业务子版块',kinds.find(k=>k[0]===data.kind)[1]],['活动奖品',prizes.find(p=>p[0]===v.prize)[1]],['活动主体',v.subjects.map(s=>subjects.find(x=>x[0]===s)[1]).concat(v.syncMall?['同步至商城 不同步e3s']:[]).join('、')],['活动时间',v.timeMode==='periods'&&data.kind==='renewal'&&v.prize!=='coupon'?v.periods.map(p=>p.start+' → '+p.end).join('；'):data.start+' → '+data.end],['活动状态',data.status==='enabled'?'启用':'禁用']];
+ if(data.legacy==='no'){
+  rows.push(...window.SharingScope.summary(data.sharing));
+  if(data.status==='enabled')dialog.querySelector('p').textContent+='活动启用后，适用门店和允许分享角色不可调整。';
+ }
  rows.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('#basic-summary').append(dt,dd)});
  dialog.showModal();
 }
 dialog.querySelector('.close').addEventListener('click',()=>dialog.close());
 dialog.querySelector('[data-basic-back]').addEventListener('click',()=>dialog.close());
 dialog.querySelector('[data-basic-confirm]').addEventListener('click',()=>{
- const previous=data.submitted;data.submitted=true;if(!persist()){data.submitted=previous;return}
+ const previous=data.submitted,previousLock=data.sharing.locked;
+ data.submitted=true;
+ if(data.legacy==='no'&&data.status==='enabled')data.sharing.locked=true;
+ if(!persist()){data.submitted=previous;data.sharing.locked=previousLock;return}
  dialog.close();render();A.toast('基本信息已提交，首次提交后不可修改的字段已锁定。');
 });
 panel.addEventListener('input',e=>{
@@ -252,6 +261,7 @@ panel.addEventListener('input',e=>{
 });
 panel.addEventListener('change',async e=>{
  const {name,type}=e.target;
+ if(e.target.closest('.sharing-scope'))return;
  if(type==='file'){
   const file=e.target.files[0];if(!file)return;
   if(file.size>2*1024*1024||!['image/jpeg','image/png','image/gif'].includes(file.type)){A.toast('请上传不超过2M的JPG/PNG/GIF/JPEG图片。',true);e.target.value='';return}

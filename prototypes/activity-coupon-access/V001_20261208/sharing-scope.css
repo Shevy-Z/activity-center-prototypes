@@ -1,0 +1,207 @@
+.sharing-scope .combo-body,
+.sharing-scope .extra-step-body {
+  container-type: inline-size;
+}
+
+.sharing-scope .store-scope-control {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.sharing-scope .store-count-input {
+  width: 178px;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: #fff;
+}
+.sharing-scope button {
+  padding: 5px 16px;
+  gap: 7px;
+  white-space: nowrap;
+}
+.sharing-scope button:disabled {
+  background: #f5f5f5;
+  border-color: #d9d9d9;
+  color: #979da5;
+  cursor: not-allowed;
+}
+.sharing-scope .scope-error {
+  color: #cf1322;
+}
+.sharing-scope .role-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.sharing-scope .role-option {
+  min-height: 54px;
+  padding: 8px 10px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  border: 1px solid #dfe5eb;
+  border-radius: 2px;
+  background: #fff;
+  color: #4b5865;
+  cursor: pointer;
+}
+.sharing-scope .role-option:not(:has(:disabled)):hover {
+  background: #f8fcff;
+  border-color: #9fc8e8;
+}
+.sharing-scope .role-option:has(:checked) {
+  border-color: #86bae2;
+  background: #eef8ff;
+  box-shadow: inset 3px 0 var(--blue);
+  color: #286fa9;
+}
+.sharing-scope .role-option:has(:disabled) {
+  background: #f5f7f9;
+  color: #66727d;
+  cursor: not-allowed;
+}
+.sharing-scope .role-option input,
+.scope-store-dialog input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.sharing-scope .role-option strong,
+.sharing-scope .role-option small {
+  display: block;
+}
+.sharing-scope .role-option strong {
+  font-weight: 600;
+}
+.sharing-scope .role-option small {
+  margin-top: 2px;
+  color: #7d8895;
+  font-size: 10px;
+}
+@container (max-width: 708px) {
+  .sharing-scope .role-checkbox-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(136px, 100%), 1fr));
+  }
+  .sharing-scope .store-scope-control {
+    gap: 10px;
+  }
+}
+@container (max-width: 540px) {
+  .sharing-scope .store-scope-control {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .sharing-scope .store-count-input {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .sharing-scope button {
+    padding: 5px 4px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@container (max-width: 275px) {
+  .sharing-scope .store-scope-control {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scope-store-dialog {
+  width: 560px;
+  padding: 0;
+  border-radius: 4px;
+}
+.scope-store-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+.scope-store-dialog .dialog-heading {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.scope-store-dialog h2 {
+  font-size: 18px;
+}
+.scope-store-dialog .text-input {
+  width: auto;
+  margin: 18px 20px 10px;
+  flex-shrink: 0;
+}
+.scope-store-dialog [data-store-tree] {
+  height: min(390px, 54vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 20px 12px;
+}
+.scope-store-dialog .scope-store-children {
+  padding-left: 20px;
+}
+.scope-store-branch > div:first-child,
+.scope-store-dialog label,
+.scope-store-dialog footer {
+  display: flex;
+  align-items: center;
+}
+.scope-store-dialog label {
+  flex: 1;
+  min-height: 32px;
+  gap: 9px;
+  cursor: pointer;
+}
+.scope-store-dialog label:hover {
+  background: #f5f9fd;
+}
+.scope-store-dialog .scope-store-leaf {
+  padding-left: 24px;
+}
+.scope-store-leaf small {
+  display: inline-block;
+  margin-left: 10px;
+  color: #737f8b;
+}
+.scope-store-dialog [data-toggle-branch] {
+  min-height: 24px;
+  width: 24px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #516477;
+  font-size: 20px;
+  line-height: 1;
+}
+.scope-store-dialog [aria-expanded=true] {
+  transform: rotate(90deg);
+}
+.scope-store-dialog footer {
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.scope-store-dialog footer span {
+  margin-right: auto;
+}
+.scope-store-dialog footer strong {
+  color: var(--blue);
+}
+@media (max-width: 560px) {
+  .scope-store-dialog [data-store-tree],
+  .scope-store-dialog .dialog-heading,
+  .scope-store-dialog footer {
+    padding-inline: 12px;
+  }
+  .scope-store-dialog .scope-store-children {
+    padding-left: 12px;
+  }
+  .scope-store-leaf small {
+    display: block;
+    margin: 0;
+  }
+  .scope-store-dialog .scope-store-leaf {
+    padding-block: 4px;
+  }
+}
