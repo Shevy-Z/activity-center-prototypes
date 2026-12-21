@@ -1,11 +1,7 @@
 (() => {
   'use strict';
-  const sidebar = document.querySelector('aside.sidebar');
-  if (!sidebar) return;
-
-  const backend = sidebar.dataset.backend ||
-    '../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html';
-  sidebar.innerHTML = `
+  const base = new URL('./', document.currentScript.src);
+  const template = `
     <div class="brand"><span class="brand-emblem">NISSAN</span><strong>新零售营销系统</strong></div>
     <nav aria-label="后台菜单">
       <div class="muted-menu">智慧门店</div>
@@ -23,12 +19,12 @@
           <summary class="sub-menu">保客活动</summary>
           <details class="settings-menu" open>
             <summary class="sub-menu deeper">活动设置</summary>
-            <a class="leaf" data-entry="combination" href="combination.html">组合活动列表</a>
+            <a class="leaf" data-entry="combination" data-route="combo-manage" href="combination.html">组合活动列表</a>
             <div class="leaf">专属福利活动列表</div>
-            <a class="leaf" data-entry="activity" href="activity-list.html">保客活动创建</a>
-            <div class="leaf" aria-disabled="true">保客活动互斥关系</div>
+            <a class="leaf" data-entry="activity" data-route="activity-manage" href="activity-list.html">保客活动创建</a>
+            <div class="leaf" data-route="activity-mutex" aria-disabled="true">保客活动互斥关系</div>
             <a class="leaf" data-backend-route="sa-placement-manage">活动分享配置</a>
-            <a class="leaf" href="../../p0-12/index.html?sidebar=employee-sharing#sa-pool">SA活动池校验</a>
+            <a class="leaf" data-route="sa-pool" href="../../p0-12/index.html?sidebar=employee-sharing#sa-pool">SA活动池校验</a>
             <div class="leaf">保客活动一店一码_HD</div>
           </details>
           <details class="report-menu" open>
@@ -63,26 +59,75 @@
     </nav>
     <div class="sidebar-footer">活动中心 · 配置原型</div>`;
 
-  sidebar.querySelectorAll('[data-backend-route]').forEach(link => {
-    link.href = backend + '#' + link.dataset.backendRoute;
-  });
-  const page = sidebar.dataset.page || 'activity';
-  sidebar.querySelectorAll('[data-entry]').forEach(link => {
-    if (link.dataset.entry !== page) return;
-    link.classList.add('active');
-    link.setAttribute('aria-current', 'page');
-  });
+function mount(sidebar, backendHref) {
+    sidebar.classList.add('activity-sidebar');
+    sidebar.innerHTML = template;
+    // 入口相对组合活动原型解析。内嵌在其他目录时，使用对应后台的地址。
+    sidebar.querySelectorAll('a[href]').forEach(link => {
+      link.href = new URL(link.getAttribute('href'), base).href;
+    });
+    sidebar.querySelectorAll('[data-backend-route]').forEach(link => {
+      link.dataset.route = link.dataset.backendRoute;
+      link.href = new URL('#' + link.dataset.route, new URL(backendHref, location.href)).href;
+    });
 
-  // 窄屏下原侧栏默认隐藏，使用顶栏的菜单按钮展开同一个导航。
-  document.addEventListener('DOMContentLoaded', () => {
-    const toggle = document.querySelector('.sidebar-toggle');
-    if (!toggle) return;
+    let toggle;
+    if (sidebar.id === 'main-nav') {
+      toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'sidebar-toggle shared-menu-toggle';
+      toggle.setAttribute('aria-label', '打开菜单');
+      toggle.setAttribute('popovertarget', sidebar.id);
+      toggle.textContent = '☰';
+      sidebar.before(toggle);
+    }
     const narrow = matchMedia('(max-width: 760px)');
-    const layout = () => {
-      if (narrow.matches) sidebar.setAttribute('popover','auto');
+    function layout() {
+      if (narrow.matches) sidebar.setAttribute('popover', 'auto');
       else sidebar.removeAttribute('popover');
-    };
+    }
+    function reveal() {
+      const active = sidebar.querySelector('[aria-current=page]');
+      if (!active || !sidebar.clientHeight) return;
+      const bounds = sidebar.getBoundingClientRect();
+      const rect = active.getBoundingClientRect();
+      if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
+        sidebar.scrollTop += rect.top - bounds.top - (bounds.height - rect.height) / 2;
+      }
+    }
+    function setActive(page) {
+      sidebar.querySelectorAll('.leaf').forEach(link => {
+        const current = (link.dataset.entry || link.dataset.route) === page;
+        link.classList.toggle('active', current);
+        if (!current) {
+          link.removeAttribute('aria-current');
+          return;
+        }
+        link.setAttribute('aria-current', 'page');
+        for (let parent = link.parentElement; parent !== sidebar; parent = parent.parentElement) {
+          if (parent.tagName === 'DETAILS') parent.open = true;
+        }
+      });
+      if (sidebar.matches(':popover-open')) sidebar.hidePopover();
+      requestAnimationFrame(reveal);
+    }
     layout();
     narrow.addEventListener('change', layout);
-  });
+    sidebar.addEventListener('toggle', reveal);
+    return {
+      setActive,
+      unmount() {
+        narrow.removeEventListener('change', layout);
+        sidebar.removeEventListener('toggle', reveal);
+        toggle?.remove();
+        sidebar.removeAttribute('popover');
+        sidebar.classList.remove('activity-sidebar');
+        sidebar.scrollTop = 0;
+      }
+    };
+  }
+
+  window.ActivityNavigation = { mount };
+  const sidebar = document.querySelector('aside.sidebar[data-page]');
+  if (sidebar) mount(sidebar, sidebar.dataset.backend).setActive(sidebar.dataset.page);
 })();

@@ -28,7 +28,7 @@
         poolHref: location.href
       };
       var script = document.createElement('script');
-      script.src = new URL('js/nav.js?v=20261221-menu', backendURL).href;
+      script.src = new URL('js/nav.js?v=20261221-shared-nav', backendURL).href;
       document.head.appendChild(script);
       return;
     }
