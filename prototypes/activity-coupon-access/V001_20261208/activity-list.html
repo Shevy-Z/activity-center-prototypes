@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>保客活动创建 · 活动列表</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261209-legacy-e3s">
+<link rel="stylesheet" href="combination.css?v=20261221-scope">
+<link rel="stylesheet" href="reports.css?v=20261209-reports">
+<link rel="stylesheet" href="activity-nav.css?v=20261221">
+<link rel="stylesheet" href="activity-list.css?v=20261221">
+<style>@media(max-width:760px){.creation-topbar{height:auto;min-height:58px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:8px}.creation-topbar .topbar-right{flex-wrap:wrap;gap:6px 14px}.creation-topbar .topbar-right a{white-space:nowrap}}</style></head>
+<body>
+<aside id="activity-sidebar" class="sidebar" data-page="activity" data-backend="../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html"></aside>
+<script src="activity-nav.js?v=20261221"></script>
+<div class="workspace">
+<header class="topbar creation-topbar"><div class="topbar-left"><span aria-hidden="true">☰</span><button type="button" class="sidebar-toggle" aria-label="打开菜单" popovertarget="activity-sidebar">☰</button><span>▣ 菜单模式切换</span></div><div class="topbar-right"><a href="docs.html#activity-list" id="activity-create-docs">活动创建功能说明</a><a href="activity-object-feature-list-20261209.html" id="admission-docs">准入等级功能说明</a><a href="version.html">版本记录</a><span class="admin">超级管理员</span></div></header>
+<div class="breadcrumb">工作台 <b>›</b> 活动中心 <b>›</b> 保客活动 <b>›</b> 活动设置</div>
+<nav class="module-tabs" aria-label="业务模块"><a href="combination.html">组合活动列表</a><span>专属福利活动列表</span><a class="active" href="activity-list.html">保客活动创建</a><span>保客活动互斥关系</span><span>保客活动一店一码_HD</span></nav>
+<main class="page activity-list" aria-label="保客活动创建">
+  <form class="combo-filters" id="filters" aria-label="筛选活动" autocomplete="off">
+    <label>品牌：<select name="brand"></select></label>
+    <label>业务子版块：<select name="kind"></select></label>
+    <label class="more">触发方式：<select name="trigger"></select></label>
+    <label class="more">C端活动类型：<select name="type"></select></label>
+    <label class="more">活动名称：<input name="name" placeholder="请输入"></label>
+    <label class="more">活动ID：<input name="id" placeholder="请输入"></label>
+    <div class="more date-field" role="group" aria-label="活动时间">
+      活动时间：<div class="period">
+        <input type="date" name="start" aria-label="活动开始日期">
+        <span aria-hidden="true">→</span>
+        <input type="date" name="end" aria-label="活动结束日期">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3zM3 10h18M7 3v4m10-4v4"/></svg>
+      </div>
+    </div>
+    <label class="more">活动状态：<select name="status"></select></label>
+    <div class="combo-filter-actions">
+      <button type="reset" class="secondary">重置</button>
+      <button type="submit">查询</button>
+      <button type="button" class="text-button" id="collapse" aria-expanded="true">收起</button>
+    </div>
+  </form>
+  <h1>活动列表</h1>
+  <div class="list-tools">
+    <div class="list-tabs" role="group" aria-label="活动范围">
+      <button data-tab="all" aria-pressed="true">全部</button>
+      <button data-tab="draft" aria-pressed="false">草稿</button>
+    </div>
+    <button type="button" id="new-activity">新增</button>
+    <button class="report-icon-button" id="refresh" title="刷新" aria-label="刷新">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M21 10a9 9 0 1 0-1 7"/></svg>
+    </button>
+    <button class="report-icon-button" id="settings" title="列设置" aria-label="列设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l1-2h4l1 2 3 2 2-.3 2 3.5-1.7 1.6v2.4l1.7 1.6-2 3.5-2-.3-3 2-1 2h-4l-1-2-3-2-2 .3-2-3.5 1.7-1.6v-2.4L2 9.2l2-3.5L6 6z"/><circle cx="12" cy="12" r="3.5"/></svg>
+    </button>
+  </div>
+  <div class="report-grid-scroll" tabindex="0" role="region" aria-label="活动列表">
+    <table class="report-table" aria-label="活动列表"><thead></thead><tbody></tbody></table>
+  </div>
+  <nav class="combo-pagination" aria-label="活动列表分页"></nav>
+</main>
+<footer class="list-footer"><a href="../../../index.html">工作台</a><span>保客活动创建</span><a class="home-button" href="index.html">← 返回首页</a></footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="list-dialog" aria-labelledby="dialog-title">
+  <div class="dialog-heading"><h2 id="dialog-title"></h2><button class="close" aria-label="关闭">×</button></div>
+  <div id="dialog-body"></div>
+  <div class="dialog-actions"><button class="secondary" data-cancel>取消</button><button data-ok>确定</button></div>
+</dialog>
+<script src="activity-records.js?v=20261221"></script>
+<script src="activity-list.js?v=20261221"></script>
+</body></html>

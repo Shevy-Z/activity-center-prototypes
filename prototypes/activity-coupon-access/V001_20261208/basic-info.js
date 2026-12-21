@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const $=s=>document.querySelector(s),A=window.ActivityAdmission,key='activity-coupon-basic-v001';
+const $=s=>document.querySelector(s),A=window.ActivityAdmission,key=window.ActivityRecords.basicKey+window.ActivityRecords.scope;
 const kinds=[['member','会员权益'],['maintenance','维保活动'],['renewal','续保活动'],['delivery','取送车活动']];
 const prizes=[['coupon','卡券中心-卡券'],['renewal','续保权益'],['combined','续保权益&售后卡券']];
 const subjects=[['factory','厂家-->用户'],['joint','厂家+店端-->用户'],['dealer','店端-->用户'],['after','商城 售后'],['around','商城 周边']];
@@ -95,7 +95,7 @@ function renderLegacy(){
  }
  $('[data-basic-draft]').onclick=saveDraft;
  $('[data-basic-cancel]').onclick=()=>{data=normalize(lastSaved||initial());render();A.toast('已恢复最近保存的基本信息。')};
- const newButton=$('[data-basic-new]');if(newButton)newButton.onclick=()=>{data=initial();lastSaved=null;try{localStorage.removeItem(key)}catch{}A.reset();window.ActivitySteps?.reset();render();A.toast('已新建活动，可重新配置。')};
+ const newButton=$('[data-basic-new]');if(newButton)newButton.onclick=startNew;
  $('#basic-form').onsubmit=e=>{e.preventDefault();showSummary()};
 }
 function validateLegacy(){
@@ -170,9 +170,10 @@ function render(){
  panel.querySelectorAll('[data-remove-period]').forEach(btn=>btn.addEventListener('click',()=>{v.periods.splice(Number(btn.dataset.removePeriod),1);render()}));
  $('[data-basic-draft]').addEventListener('click',saveDraft);
  $('[data-basic-cancel]').addEventListener('click',()=>{data=normalize(lastSaved||initial());A.refreshEligibility();render();A.toast(lastSaved?'已恢复最近保存的基本信息。':'已取消未保存的基本信息修改。')});
- const newButton=$('[data-basic-new]');if(newButton)newButton.addEventListener('click',()=>{data=initial();lastSaved=null;try{localStorage.removeItem(key)}catch{}A.reset();window.ActivitySteps?.reset();render();A.toast('已新建活动，可重新配置。')});
+ const newButton=$('[data-basic-new]');if(newButton)newButton.addEventListener('click',startNew);
  $('#basic-form').addEventListener('submit',e=>{e.preventDefault();if(validate()&&persist()){setStep(k==='renewal'&&v.prize==='renewal'?3:2);A.toast('基本信息已保存。')}});
 }
+function startNew(){location.href=window.ActivityRecords.editor(window.ActivityRecords.newId())}
 function active(){return !panel.hidden}
 function setStep(step,updateHash=true){
  if(data.legacy==='yes'&&step!==1){step=1;updateHash=true}
@@ -222,7 +223,7 @@ function validate(){
  return true;
 }
 function persist(){
- try{localStorage.setItem(key,JSON.stringify(data));lastSaved=structuredClone(data);return true}catch{A.toast('浏览器存储空间不足，草稿未保存，请释放空间后重试。',true);return false}
+ try{data.savedAt=Date.now();localStorage.setItem(key,JSON.stringify(data));lastSaved=structuredClone(data);return true}catch{A.toast('浏览器存储空间不足，草稿未保存，请释放空间后重试。',true);return false}
 }
 function saveDraft(){if(persist()){render();A.toast('基本信息草稿已保存，可继续修改。')}}
 function showSummary(){

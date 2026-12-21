@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const $=s=>document.querySelector(s);
-const key='activity-coupon-access-v001';
+const key='activity-coupon-access-v001'+window.ActivityRecords.scope;
 const phases=[['claim','领券'],['view','看券'],['use','用券']];
 const grades=[['phone','号码级'],['bound','绑车级'],['verified','认证级']];
 const properties=[['person','选人（ONEID）'],['vehicle','选车(VIN)'],['both','选人+车(ONEID+VIN)']];
