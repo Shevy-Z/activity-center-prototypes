@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>业务流程图｜门店全员活动分享</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#f3f6fa;color:#20364e;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  header{min-height:56px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:10px 3%;background:#1d3048;color:white}
+  header strong{font-size:16px}nav,.actions,button,nav a{display:flex;align-items:center}nav{gap:24px}
+  nav a{font-size:14px;gap:6px;color:#e3edf9;text-decoration:none}nav a:hover{text-decoration:underline}
+  main{max-width:1680px;margin:auto;padding:22px 3% 36px}
+  .heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:25px;letter-spacing:.02em;margin:0;line-height:1.4}
+  .actions{gap:6px}
+  button{height:34px;min-width:34px;padding:0 9px;border:1px solid #cddae7;background:white;color:#274d71;font:inherit;border-radius:5px;cursor:pointer;justify-content:center;gap:5px}
+  button:hover{background:#eaf3fc;border-color:#a4c3e2}button:disabled{cursor:default;opacity:.45}
+  :focus-visible{outline:3px solid #69aff1;outline-offset:2px}
+  .diagram{overflow:auto;border:1px solid #cfdae5;border-radius:8px;box-shadow:0 4px 15px #25406008;background:white}
+  #flow{display:block;width:100%;min-width:1140px;height:auto}
+  #flow text{font-family:inherit;text-anchor:middle;fill:#1d354e}
+  #flow .stages text{font-size:18px;font-weight:600;fill:white}
+  #flow .stages .letter{font-weight:700;font-size:15px;fill:#c5e3ff}
+  #flow .roles text{font-weight:600;font-size:17px;fill:var(--ink)}
+  .roles use{color:var(--ink)}
+  .op{--tint:#edf4ff;--ink:#2456a5;--line:#85aceb}
+  .emp{--tint:#e7f6f3;--ink:#08796d;--line:#66bbad}
+  .user{--tint:#fff5e5;--ink:#97590b;--line:#e4b668}
+  .act{--tint:#eef3fa;--ink:#325c87;--line:#91b1cf}
+  .card{--tint:#f2effc;--ink:#614baa;--line:#a99bdc}
+  .node rect{fill:var(--tint);stroke:var(--line);stroke-width:1.4;rx:8}
+  #flow .node text{font-weight:600;font-size:17px;fill:var(--ink)}
+  #flow .node .sub{font-size:14px;fill:#475e75;font-weight:400}
+  .paths{fill:none;stroke:#526e8b;stroke-width:2;stroke-linejoin:round;marker-end:url(#arrow)}
+  @media(max-width:760px){header{padding:10px 14px}header strong{font-size:15px}nav{gap:14px}nav a{font-size:13px}main{padding:15px 10px}h1{font-size:21px}.heading{margin-bottom:12px}.actions{gap:4px}button{font-size:13px;padding:0 7px}}
+  @page{size:A4 landscape;margin:9mm}
+  @media print{header,.actions{display:none}main{padding:0;max-width:none}.heading{margin:0 0 8px}h1{font-size:18px}body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.diagram{border-radius:0;box-shadow:none;overflow:visible}#flow{width:100%!important;min-width:0!important}}
+</style>
+</head>
+<body>
+<header>
+  <strong>门店全员活动分享</strong>
+  <nav aria-label="页面导航">
+    <a href="sequence.html">查看业务时序图</a>
+    <a href="../index.html" data-activity-home-button aria-label="返回模块首页">← 返回首页</a>
+  </nav>
+</header>
+<main>
+  <div class="heading">
+    <h1>业务流程图</h1>
+    <div class="actions" aria-label="流程图工具">
+      <button id="smaller" type="button" aria-label="缩小" title="缩小">−</button>
+      <button id="fit" type="button" title="将整张图适配到可用宽度">适应宽度</button>
+      <button id="larger" type="button" aria-label="放大" title="放大">＋</button>
+      <button id="print" type="button"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM16 12h2"/></svg>打印</button>
+    </div>
+  </div>
+  <div class="diagram" tabindex="0" role="region" aria-label="活动分享业务泳道图，可左右滚动">
+  <svg id="flow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1420 720" role="img" aria-labelledby="diagram-title diagram-desc">
+    <title id="diagram-title">从活动授权到卡券核销与追踪</title>
+    <desc id="diagram-desc">运营人员创建并启用普通或组合活动，设置分享权限。员工从可分享活动中选择活动，生成二维码或海报。用户扫码，系统校验身份、车辆和活动资格，用户一键参与。活动成功后记录最后成功来源，卡券中心逐张发券，用户查看结果并到店用券。卡券中心同步核销或过期状态，员工和运营人员按权限查看。</desc>
+    <defs>
+      <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path fill="#526e8b" d="M0 0 9 4.5 0 9Z"/></marker>
+      <g id="person"><circle cx="12" cy="7.5" r="4"/><path d="M4 21v-2a7 6 0 0 1 7-6h2a7 6 0 0 1 7 6v2"/></g>
+      <g id="office"><rect x="4" y="6" width="16" height="15" rx="1.5"/><path d="M8 6V3h8v3M8 10h2m4 0h2m-8 4h2m4 0h2m-6 7v-3h4v3"/></g>
+      <g id="badge"><path d="M9 5H4v16h16V5h-5M10 2h4v5h-4z"/><circle cx="12" cy="12" r="2.3"/><path d="M8 18a4.5 4.5 0 0 1 8 0"/></g>
+      <g id="screen"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M12 18v3m-5 0h10M6 13l4-4 3 3 5-5"/></g>
+      <g id="ticket"><path d="M2 5h20v5a2.5 2.5 0 0 0 0 5v4H2v-4a2.5 2.5 0 0 0 0-5zM15 5v3m0 3v2m0 3v3"/></g>
+    </defs>
+    <rect width="1420" height="720" fill="white"/>
+    <path d="M0 188H1420V316H0ZM0 450H1420V592H0Z" fill="#f7fafd"/>
+    <rect width="124" height="720" fill="#eff4fa"/>
+    <path d="M0 60H1420M0 188H1420M0 316H1420M0 450H1420M0 592H1420M124 60V720" stroke="#cfdae5" fill="none"/>
+    <path d="M380 60V720M636 60V720M892 60V720M1148 60V720" stroke="#d6e1eb" stroke-dasharray="4 5"/>
+    <g class="stages">
+      <rect width="1420" height="60" fill="#254766"/>
+      <path d="M124 0V60M380 0V60M636 0V60M892 0V60M1148 0V60" stroke="#45637e"/>
+      <text x="62" y="37">业务角色</text>
+      <text x="252" y="37"><tspan class="letter">A　</tspan>活动与授权</text>
+      <text x="508" y="37"><tspan class="letter">B　</tspan>分享与扫码</text>
+      <text x="764" y="37"><tspan class="letter">C　</tspan>准入与参与</text>
+      <text x="1020" y="37"><tspan class="letter">D　</tspan>归因与发券</text>
+      <text x="1276" y="37"><tspan class="letter">E　</tspan>核销与追踪</text>
+    </g>
+    <g class="roles" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g class="op"><use href="#office" x="50" y="94" stroke="currentColor" stroke-width="1.8"/><text x="62" y="148">运营人员</text></g>
+      <g class="emp"><use href="#badge" x="50" y="222" stroke="currentColor" stroke-width="1.8"/><text x="62" y="276">分享员工</text></g>
+      <g class="user"><use href="#person" x="50" y="353" stroke="currentColor" stroke-width="1.8"/><text x="62" y="407">用户</text></g>
+      <g class="act"><use href="#screen" x="50" y="491" stroke="currentColor" stroke-width="1.8"/><text x="62" y="545">活动中心</text></g>
+      <g class="card"><use href="#ticket" x="50" y="626" stroke="currentColor" stroke-width="1.8"/><text x="62" y="680">卡券中心</text></g>
+    </g>
+
+    <!-- 主流程与两条并行的查询路径 -->
+    <g class="paths">
+      <path d="M252 172V473"/>
+      <path d="M252 620V571"/>
+      <path d="M356 521H374Q384 521 384 511V262Q384 252 394 252H402"/>
+      <path d="M508 292V333"/>
+      <path d="M508 415V479"/>
+      <path d="M612 521H658"/>
+      <path d="M764 475V417"/>
+      <path d="M868 375H882Q892 375 892 385V511Q892 521 902 521H914"/>
+      <path d="M1020 567V618"/>
+      <path d="M1100 620V613Q1100 604 1109 604H1139Q1148 604 1148 595V450Q1148 440 1138 440H1030Q1020 440 1020 430V417"/>
+      <path d="M1124 375H1170"/>
+      <path d="M1276 415V618"/>
+      <path d="M1124 656H1170" stroke-dasharray="5 3"/>
+      <path d="M1380 656H1390Q1400 656 1400 646V134Q1400 124 1390 124H1382"/>
+      <path d="M1400 252H1382"/>
+    </g>
+    <text x="1148" y="646" style="font-size:13px;fill:#506681">到期</text>
+    <circle cx="1400" cy="252" r="3.5" fill="#526e8b"/>
+    <g class="node">
+      <g class="op" transform="translate(252 124)">
+        <rect x="-104" y="-48" width="208" height="96"/>
+        <text y="-18">创建普通或组合活动</text>
+        <text class="sub" y="7">设置门店和分享角色</text><text class="sub" y="29">启用活动和分享投放</text>
+      </g>
+      <g class="act" transform="translate(252 521)">
+        <rect x="-104" y="-46" width="208" height="92"/>
+        <text y="-17">筛选可分享活动</text>
+        <text class="sub" y="7">门店匹配且任一角色命中</text><text class="sub" y="28">排除后台统一推券活动</text>
+      </g>
+      <g class="card" transform="translate(252 656)">
+        <rect x="-104" y="-36" width="208" height="72"/>
+        <text y="6">提供卡券模板与权益</text>
+      </g>
+      <g class="emp" transform="translate(508 252)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">选择活动和有效期</text><text class="sub" y="19">生成并分享二维码或海报</text>
+      </g>
+      <g class="user" transform="translate(508 375)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">扫码进入活动页</text><text class="sub" y="19">查看员工分享的活动</text>
+      </g>
+      <g class="act" transform="translate(508 521)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">校验二维码</text><text class="sub" y="19">读取分享来源和活动范围</text>
+      </g>
+      <g class="act" transform="translate(764 521)">
+        <title>无默认车辆时隐藏组合活动的卡券。绑车或认证后，用户需重新扫码。</title>
+        <rect x="-104" y="-46" width="208" height="92"/>
+        <text y="-17">判断参与资格</text>
+        <text class="sub" y="7">核对身份、车辆和互斥条件</text><text class="sub" y="28">组合活动匹配全部达标子活动</text>
+      </g>
+      <g class="user" transform="translate(764 375)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">一键参与</text><text class="sub" y="19">可参与项默认勾选，其余置灰</text>
+      </g>
+      <g class="act" transform="translate(1020 521)">
+        <title>只有活动成功执行才记录归属。用户只扫码时，原归属不变。</title>
+        <rect x="-104" y="-46" width="208" height="92"/>
+        <text y="-17">复核参与资格</text>
+        <text class="sub" y="7">执行领券或自动抽奖</text><text class="sub" y="28">按最后一次成功参与归因</text>
+      </g>
+      <g class="card" transform="translate(1020 656)">
+        <rect x="-104" y="-36" width="208" height="72"/>
+        <text y="-6">按结果发券</text><text class="sub" y="18">逐张记录并回传发放结果</text>
+      </g>
+      <g class="user" transform="translate(1020 375)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">查看参与结果</text><text class="sub" y="19">领券、抽奖或不可参与</text>
+      </g>
+      <g class="user" transform="translate(1276 375)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">到店用券</text><text class="sub" y="19">出示有效卡券</text>
+      </g>
+      <g class="card" transform="translate(1276 656)">
+        <rect x="-104" y="-36" width="208" height="72"/>
+        <text y="-6">更新卡券状态</text><text class="sub" y="18">使用即核销，逾期未用则过期</text>
+      </g>
+      <g class="emp" transform="translate(1276 252)">
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">查看本人分享成效</text><text class="sub" y="19">查询脱敏客户和核销状态</text>
+      </g>
+      <g class="op" transform="translate(1276 124)">
+        <title>普通活动按参与记录追踪，组合活动分子活动统计。已失效券不计入报表。</title>
+        <rect x="-104" y="-40" width="208" height="80"/>
+        <text y="-6">按权限查看报表</text><text class="sub" y="19">追踪活动来源和核销情况</text>
+      </g>
+    </g>
+  </svg>
+  </div>
+</main>
+<script>
+  const chart = document.getElementById('flow');
+  const frame = chart.parentElement;
+  const smaller = document.getElementById('smaller');
+  const larger = document.getElementById('larger');
+  function resize(factor) {
+    const width = factor ? Math.max(frame.clientWidth, Math.min(2840, Math.round(chart.clientWidth * factor))) : frame.clientWidth;
+    chart.style.minWidth = '0';
+    chart.style.width = width === frame.clientWidth ? '100%' : width + 'px';
+    smaller.disabled = width <= frame.clientWidth;
+    larger.disabled = width >= 2840;
+  }
+  smaller.disabled = chart.clientWidth <= frame.clientWidth;
+  smaller.onclick = () => resize(1/1.2);
+  larger.onclick = () => resize(1.2);
+  document.getElementById('fit').onclick = () => resize(0);
+  document.getElementById('print').onclick = () => window.print();
+</script>
+</body>
+</html>

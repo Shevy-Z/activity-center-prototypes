@@ -7822,6 +7822,18 @@ window.EmployeePageSpecs = {
       "fields": [
         {
           "module": "导航",
+          "name": "业务流程图",
+          "type": "URL",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "点击打开简版泳道图，按五个角色查看活动授权、员工分享、扫码参与、归因发券与核销追踪。支持缩放、适应宽度及打印。完整业务时序图仍可单独查看。",
+          "key": "docs/business-flow.html",
+          "origin": "业务时序图 A 至 E",
+          "source": "index.html",
+          "data": "docs/business-flow.html"
+        },
+        {
+          "module": "导航",
           "name": "后台运营端入口",
           "type": "Array<URL>",
           "required": "不适用（展示）",
