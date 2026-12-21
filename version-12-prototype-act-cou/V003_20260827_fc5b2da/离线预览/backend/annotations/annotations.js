@@ -173,15 +173,15 @@ window.AnnotationData = {
     title: '参与记录与券实例稳定关联',
     position: {placement:'top-right',offsetX:-12,offsetY:8},
     sections: {
-      functionName: '券实例来源反查',
-      functionDesc: '每张券实例保存来源参与记录ID；组合活动同时保存子活动执行明细ID。',
+      functionName: '券实例查询、导出与来源反查',
+      functionDesc: '一张券一行。卡券领取ID标识领取后生成的单张券，卡券ID标识该券使用的模板。',
       permissionScope: '员工分享卡券报表查询权限。',
       dataSource: '活动中心成功参与记录与卡券中心发券结果。',
       valueLogic: '普通活动为1参与记录对N券实例；组合活动为1父参与记录对N子执行、每个子执行再关联对应券实例。',
-      fieldDesc: 'participationRecordId、childExecutionId、couponInstanceId。',
-      interactionDesc: '券实例可反查活动参与详情与客户详情。',
+      fieldDesc: '核销码、核销状态、卡券名称、活动ID、卡券到期日期可用于筛选，并在列表、详情和导出中展示。',
+      interactionDesc: '查询后可导出当前结果（CSV），点击卡券领取ID可查看详情并追踪参与记录。',
       judgeRule: '仅对功能上线后的新数据建立稳定关联。',
-      exceptionRule: '历史记录继续展示原有字段，但不伪造关联。',
+      exceptionRule: '本页展示和导出完整VIN，未绑定车辆时显示“-”。手机号和oneID仍脱敏。',
       otherDesc: '需要研发补齐跨中心字段、回写和查询链路。'
     }
   }]

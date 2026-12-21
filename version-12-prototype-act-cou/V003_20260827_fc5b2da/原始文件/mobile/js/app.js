@@ -79,6 +79,8 @@
     reportCouponId: data.saReport.coupons[0].id,
     reportCustomerId: data.customerCoupons[0].id,
     customerQuery: '',
+    customerCouponName: '',
+    customerCouponStatus: '',
     saDetailActivityId: data.activities[0].id,
     currentSceneId: data.qr.nextSceneId,
     previousSceneId: data.source.sceneId,
@@ -527,61 +529,73 @@
     return mobileShell('卡券详情', '<div class="page-scroll detail-page-scroll"><section class="detail-hero coupon-detail-hero"><span>' + esc(item.owner) + ' · ' + esc(item.status) + '</span><h2>' + esc(item.name) + '</h2><p>' + esc(item.id) + '</p></section><section class="detail-metric-grid"><div><small>领券数</small><strong>' + item.issued + '</strong></div><div><small>已核销</small><strong>' + item.redeemed + '</strong></div><div><small>已过期</small><strong>' + item.expired + '</strong></div><div><small>核销率</small><strong>' + esc(item.redemptionRate) + '</strong></div></section><section class="mobile-detail-section"><h2>卡券信息</h2>' + detailRow('来源活动', item.activity) + detailRow('有效期', item.valid) + detailRow('跨店核销', item.cross + '张') + detailRow('最近领券', item.last) + '</section><section class="mobile-detail-section"><h2>最近生命周期</h2><ol class="coupon-timeline">' + timeline + '</ol></section><div class="privacy-note">仅展示当前员工账号权限范围内的汇总数据</div></div>');
   }
 
-  function trackableCouponInstances(item) {
-    return (item.couponInstances || []).filter(function (coupon) { return coupon.couponStatus !== '已失效'; });
-  }
-
-  function trackableCustomer(item) {
-    var instances = trackableCouponInstances(item);
-    if (!instances.length) return null;
-    return Object.assign({},item,{
-      couponInstances:instances,
-      couponCount:instances.length,
-      pendingCount:instances.filter(function (coupon) { return coupon.redemptionStatus === '未核销' && coupon.couponStatus !== '已过期'; }).length,
-      redeemedCount:instances.filter(function (coupon) { return coupon.redemptionStatus === '已核销'; }).length,
-      expiredCount:instances.filter(function (coupon) { return coupon.couponStatus === '已过期'; }).length,
-      expiringSoonCount:instances.filter(isExpiringSoonCoupon).length
-    });
-  }
-
-  function visibleCustomers() {
-    return data.customerCoupons.map(trackableCustomer).filter(Boolean);
-  }
-
-  function customerById(id) {
-    var customers = visibleCustomers();
-    return customers.find(function (item) { return item.id === id; }) || customers[0];
-  }
-
-  function filteredCustomers() {
-    var keyword = state.customerQuery.trim().toLowerCase();
-    var customers = visibleCustomers();
-    if (!keyword) return customers;
-    return customers.filter(function (item) {
-      return [item.mobile,item.id].concat(item.vins || []).some(function (value) {
-        return String(value).toLowerCase().indexOf(keyword) > -1;
-      });
-    });
-  }
-
   function customerCouponStatus(item) {
-    if (item.couponStatus === '已过期') return {label:'已过期',className:'expired'};
-    if (item.redemptionStatus === '已核销') return {label:'已核销',className:'redeemed'};
+    if (item.redemptionStatus === '已核销' || item.couponStatus === '已核销') return {label:'已核销',className:'redeemed'};
+    if (item.couponStatus === '已过期' || daysUntilExpiry(item) < 0) return {label:'已过期',className:'expired'};
     return {label:'待核销',className:'pending'};
   }
 
-  function renderCustomerList() {
-    var customers = filteredCustomers();
-    var cards = customers.map(function (item) {
-      return '<button class="customer-list-card" data-open-customer="' + esc(item.id) + '" type="button"><div class="customer-list-head"><span><strong>' + esc(item.mobile) + '</strong><small>最近领券 ' + esc(item.lastClaimed) + '</small></span><div class="customer-list-badges">' + (item.expiringSoonCount ? '<b class="expiry-soon-tag" data-expiry-customer="' + esc(item.id) + '">即将到期 ' + item.expiringSoonCount + '张</b>' : '') + '<em>' + item.couponCount + '张券</em></div></div><p>' + esc(item.vins.join('、')) + '</p><div class="customer-count-grid"><span><small>待核销</small><strong>' + item.pendingCount + '</strong></span><span><small>已核销</small><strong>' + item.redeemedCount + '</strong></span><span><small>已过期</small><strong>' + item.expiredCount + '</strong></span></div><div class="customer-list-link">查看客户券实例 <span>›</span></div></button>';
+  function visibleCustomers(filters) {
+    var keyword = filters && filters.customerQuery.toLowerCase();
+    var name = filters && filters.customerCouponName.toLowerCase();
+    var status = filters && filters.customerCouponStatus;
+    return data.customerCoupons.map(function (customer) {
+      if (keyword && ![customer.mobile,customer.id].concat(customer.vins || []).some(function (value) {
+        return String(value).toLowerCase().indexOf(keyword) !== -1;
+      })) return null;
+
+      // 先按单张券匹配，再汇总客户。列表与详情共用同一批券。
+      var instances = (customer.couponInstances || []).filter(function (coupon) {
+        if (coupon.couponStatus === '已失效' || coupon.couponStatus === '已作废') return false;
+        if (name && String(coupon.name || '').toLowerCase().indexOf(name) === -1) return false;
+        if (status === '即将到期') return isExpiringSoonCoupon(coupon);
+        if (status === '已领券未核销') return customerCouponStatus(coupon).className === 'pending';
+        return !status || customerCouponStatus(coupon).label === status;
+      });
+      if (!instances.length) return null;
+      var counts = {pending:0,redeemed:0,expired:0};
+      var lastClaimed = '';
+      instances.forEach(function (coupon) {
+        counts[customerCouponStatus(coupon).className] += 1;
+        if (coupon.claimedAt > lastClaimed) lastClaimed = coupon.claimedAt;
+      });
+      return Object.assign({},customer,{
+        couponInstances:instances, couponCount:instances.length, lastClaimed:lastClaimed,
+        pendingCount:counts.pending, redeemedCount:counts.redeemed, expiredCount:counts.expired,
+        expiringSoonCount:instances.filter(isExpiringSoonCoupon).length
+      });
+    }).filter(Boolean);
+  }
+
+  function customerFilters() {
+    var options = ['', '已领券未核销', '即将到期', '已核销', '已过期'].map(function (status) {
+      return '<option value="' + status + '"' + (state.customerCouponStatus === status ? ' selected' : '') + '>' + (status || '全部') + '</option>';
     }).join('');
-    var empty = '<section class="customer-empty"><strong>未找到客户</strong><span>请使用脱敏手机号、手机号后四位或VIN后四位重新查询</span><button data-clear-customer-query type="button">清除条件</button></section>';
+    return '<form class="customer-search" data-customer-filters>' +
+      '<label class="customer-search-key">查询客户<input type="search" name="customer" id="customerSearch" data-customer-search value="' + esc(state.customerQuery) + '" placeholder="脱敏手机号、客户编号或 VIN 后四位"></label>' +
+      '<label>卡券名称<input type="search" name="couponName" data-customer-coupon-name value="' + esc(state.customerCouponName) + '" placeholder="请输入卡券名称关键词"></label>' +
+      '<label>卡券状态<select name="couponStatus" data-customer-coupon-status>' + options + '</select></label>' +
+      '<button type="button" data-clear-customer-query>重置</button><button type="submit" data-customer-query>查询</button></form>';
+  }
+
+  function renderCustomerList() {
+    var customers = visibleCustomers(state);
+    var total = customers.reduce(function (count, item) { return count + item.couponCount; }, 0);
+    var cards = customers.map(function (item) {
+      var names = state.customerCouponName || state.customerCouponStatus ? item.couponInstances.map(function (coupon) { return coupon.name; }) : [];
+      var matching = names.length ? '<p class="customer-matching-coupons">' + esc(Array.from(new Set(names)).join('、')) + '</p>' : '';
+      return '<button class="customer-list-card" data-open-customer="' + esc(item.id) + '" type="button"><div class="customer-list-head"><span><strong>' + esc(item.mobile) + '</strong><small>最近领券 ' + esc(item.lastClaimed) + '</small></span><div class="customer-list-badges">' + (item.expiringSoonCount ? '<b class="expiry-soon-tag" data-expiry-customer="' + esc(item.id) + '">即将到期 ' + item.expiringSoonCount + '张</b>' : '') + '<em>' + item.couponCount + '张券</em></div></div><p>' + esc(item.vins.join('、')) + '</p>' + matching + '<div class="customer-count-grid"><span><small>待核销</small><strong>' + item.pendingCount + '</strong></span><span><small>已核销</small><strong>' + item.redeemedCount + '</strong></span><span><small>已过期</small><strong>' + item.expiredCount + '</strong></span></div><div class="customer-list-link">查看客户券实例 <span>›</span></div></button>';
+    }).join('');
+    var empty = '<section class="customer-empty"><strong>未找到客户</strong><span>请调整客户信息、卡券名称或卡券状态后重新查询</span><button data-clear-customer-query type="button">清除条件</button></section>';
     document.title = '我的分享数据-客户卡券';
-    return reportShell('customer', reportOwner() + '<section class="customer-scope-note"><strong>客户卡券</strong><span>仅展示最终来源员工账号为本人、且在 ' + esc(data.featureLaunchDate.slice(0,10)) + ' 功能上线后产生的券实例</span></section><section class="customer-search"><label for="customerSearch">查询客户</label><div><input id="customerSearch" data-customer-search value="' + esc(state.customerQuery) + '" placeholder="脱敏手机号 / 后四位 / VIN后四位"><button data-customer-query type="button">查询</button></div></section><div class="report-list-summary"><span>客户列表</span><strong>' + customers.length + '位客户</strong></div><div class="customer-list">' + (cards || empty) + '</div><div class="privacy-note">客户按当前员工账号 + oneID聚合；不展示oneID，不提供移动端导出</div>');
+    return reportShell('customer', reportOwner() + '<section class="customer-scope-note"><strong>客户卡券</strong><span>仅展示最终来源员工账号为本人、且在 ' + esc(data.featureLaunchDate.slice(0,10)) + ' 功能上线后产生的券实例</span></section>' + customerFilters() + '<div class="report-list-summary" role="status"><span>客户列表</span><strong>' + customers.length + '位客户 · ' + total + '张券</strong></div><div class="customer-list">' + (cards || empty) + '</div><div class="privacy-note">客户按当前员工账号 + oneID聚合；不展示oneID，不提供移动端导出</div>');
   }
 
   function renderCustomerDetail() {
-    var customer = customerById(state.reportCustomerId);
+    var customers = visibleCustomers(state);
+    var customer = customers.find(function (item) { return item.id === state.reportCustomerId; });
+    if (!customer) return mobileShell('客户卡券详情', '<section class="customer-empty"><strong>该客户没有符合条件的卡券</strong><button type="button" data-report-route="sa-customer-list">返回客户列表</button></section>');
+    var filtered = state.customerCouponName || state.customerCouponStatus;
     var couponCards = customer.couponInstances.map(function (item) {
       var lifecycle = customerCouponStatus(item);
       var source = item.comboId ? '<strong>' + esc(item.comboName) + '</strong><small>组合活动 · ' + esc(item.comboId) + '</small><small>子活动：' + esc(item.segment) + ' · ' + esc(item.activityName) + '</small>' : '<strong>' + esc(item.activityName) + '</strong><small>普通活动 · ' + esc(item.activityId) + '</small>';
@@ -590,7 +604,7 @@
       return '<article class="customer-coupon-instance"><div class="customer-coupon-head"><span><strong>' + esc(item.name) + '</strong><small>' + esc(item.id) + '</small></span><div class="customer-coupon-statuses">' + expiryTag + '<em class="' + lifecycle.className + '">' + lifecycle.label + '</em></div></div><div class="customer-coupon-source"><span>来源活动</span><div>' + source + '</div></div><div class="customer-coupon-meta"><span><small>归属VIN</small><strong>' + esc(item.vin) + '</strong></span><span><small>到期日</small><strong>' + esc(item.expiresAt || '-') + '</strong></span><span><small>领取时间</small><strong>' + esc(item.claimedAt) + '</strong></span></div><div class="customer-coupon-relation"><span>参与 / 子执行</span><strong>' + esc(relation) + '</strong></div>' + (item.redemptionStatus === '已核销' ? '<div class="customer-redeem-time">核销时间：' + esc(item.redeemedAt) + '</div>' : '') + '</article>';
     }).join('');
     document.title = '客户卡券详情';
-    return mobileShell('客户卡券详情', '<div class="page-scroll customer-detail-scroll"><section class="customer-detail-hero"><span>当前员工来源客户</span><h2>' + esc(customer.mobile) + '</h2><p>' + esc(customer.vins.join('、')) + '</p></section><section class="customer-detail-counts"><div><small>券实例</small><strong>' + customer.couponCount + '</strong></div><div><small>待核销</small><strong>' + customer.pendingCount + '</strong></div><div><small>已核销</small><strong>' + customer.redeemedCount + '</strong></div><div><small>已过期</small><strong>' + customer.expiredCount + '</strong></div></section><section class="customer-share-rule"><strong>再次分享说明</strong><span>是否需要再次促销由你自行判断；下方按钮只进入普通活动分享流程，不绑定本客户，也不建立原券到新券的特殊链路。</span></section><div class="customer-instance-title"><strong>券实例明细</strong><span>功能上线后 · ' + customer.couponCount + '张</span></div><div class="customer-coupon-list">' + couponCards + '</div><div class="privacy-note">已过期券仍保留追踪；真正已失效的券实例不进入客户列表或详情。新二维码可被转发，后续领券归属于实际扫码并成功参与的客户。</div></div>', '<footer class="bottom-action customer-follow-action"><p>从当前账号可分享活动池重新选择活动</p><button class="primary-action" data-customer-share type="button">发起活动分享</button></footer>');
+    return mobileShell('客户卡券详情', '<div class="page-scroll customer-detail-scroll"><section class="customer-detail-hero"><span>当前员工来源客户</span><h2>' + esc(customer.mobile) + '</h2><p>' + esc(customer.vins.join('、')) + '</p></section><section class="customer-detail-counts"><div><small>券实例</small><strong>' + customer.couponCount + '</strong></div><div><small>待核销</small><strong>' + customer.pendingCount + '</strong></div><div><small>已核销</small><strong>' + customer.redeemedCount + '</strong></div><div><small>已过期</small><strong>' + customer.expiredCount + '</strong></div></section><section class="customer-share-rule"><strong>再次分享说明</strong><span>是否需要再次促销由你自行判断；下方按钮只进入普通活动分享流程，不绑定本客户，也不建立原券到新券的特殊链路。</span></section><div class="customer-instance-title"><strong>券实例明细</strong><span>' + (filtered ? '符合筛选条件' : '功能上线后') + ' · ' + customer.couponCount + '张</span></div><div class="customer-coupon-list">' + couponCards + '</div><div class="privacy-note">已过期券仍保留追踪；真正已失效的券实例不进入客户列表或详情。新二维码可被转发，后续领券归属于实际扫码并成功参与的客户。</div></div>', '<footer class="bottom-action customer-follow-action"><p>从当前账号可分享活动池重新选择活动</p><button class="primary-action" data-customer-share type="button">发起活动分享</button></footer>');
   }
 
   function mutexNotice(activity, status, checked) {
@@ -846,14 +860,10 @@
       state.reportCustomerId = customerLink.getAttribute('data-open-customer');
       go('sa-customer-detail');
     }
-    if (event.target.closest('[data-customer-query]')) {
-      var customerSearch = document.querySelector('[data-customer-search]');
-      state.customerQuery = customerSearch ? customerSearch.value : state.customerQuery;
-      renderPreservingScroll();
-      common.showToast('客户查询完成');
-    }
     if (event.target.closest('[data-clear-customer-query]')) {
       state.customerQuery = '';
+      state.customerCouponName = '';
+      state.customerCouponStatus = '';
       renderPreservingScroll();
     }
     if (event.target.closest('[data-customer-share]')) {
@@ -949,12 +959,17 @@
     }
   });
 
+  document.addEventListener('submit', function (event) {
+    if (!event.target.matches('[data-customer-filters]')) return;
+    event.preventDefault();
+    var fields = event.target.elements;
+    state.customerQuery = fields.customer.value.trim();
+    state.customerCouponName = fields.couponName.value.trim();
+    state.customerCouponStatus = fields.couponStatus.value;
+    renderPreservingScroll();
+  });
+
   document.addEventListener('input', function (event) {
-    var customerSearch = event.target.closest('[data-customer-search]');
-    if (customerSearch) {
-      state.customerQuery = customerSearch.value;
-      return;
-    }
     var input = event.target.closest('[data-poster-input]');
     if (!input) return;
     var key = input.getAttribute('data-poster-input');

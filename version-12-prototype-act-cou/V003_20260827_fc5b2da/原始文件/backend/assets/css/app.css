@@ -102,6 +102,23 @@ body.sit-ui { min-width: 1180px; overflow: hidden; background: #fff; }
 .expand-toggle { min-width: auto; padding: 0 6px; color: var(--sit-blue-dark); background: transparent; border: 0; }
 .filter-hidden { display: none; grid-column: 1 / -1; grid-template-columns: repeat(4, minmax(190px, 1fr)); gap: 14px 28px; }
 .filter-panel.expanded .filter-hidden { display: grid; }
+#claim-filters .filter-grid, #claim-filters .filter-hidden {
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  column-gap: 16px;
+}
+#claim-filters .filter-field { grid-template-columns: 92px minmax(0,1fr); gap: 4px; }
+#claim-filters input { min-width: 0; }
+.claim-dates { display: flex; align-items: center; gap: 10px; }
+@media (max-width: 1310px) {
+  #claim-filters .filter-grid, #claim-filters .filter-hidden { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.data-table.claim-table { min-width: max-content; }
+.data-table.claim-table th, .data-table.claim-table td { text-align: center; }
+.claim-table .link-action { margin: 0; }
+.claim-table tr > :first-child:not([colspan]) { position: sticky; left: 0; box-shadow: 1px 0 #e4e8ed; }
+.claim-table td:first-child { background: #fff; }
+.claim-empty { position: sticky; left: 24px; width: fit-content; padding: 24px; color: var(--muted); }
+.detail-block-grid .store-default-note { display: block; margin-top: 5px; color: var(--muted); font-size: 12px; }
 
 .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(150px,1fr)); gap: 12px; margin-bottom: 16px; }
 .kpi-card { position: relative; padding: 16px 16px 14px; border: 1px solid #e4e9ee; border-top: 3px solid var(--sit-blue); background: #fff; cursor: pointer; }

@@ -125,7 +125,7 @@
       </div>
       <div class="actions">
         <button type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5zM14 9.5h2"/></svg>打印 / 保存 PDF</button>
-        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
+        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx?v=20261221-claim"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
       </div>
     </div>
     <div class="tools">
@@ -166,9 +166,9 @@
           <tr><td>13</td><td></td><td></td><td></td><td><a href="backend/index.html#coupon-customer-detail" target="_blank" rel="noopener" title="打开对应页面">客户卡券详情</a></td><td>进入单个客户，逐张核对来源活动、参与记录、组合子执行、VIN、领取及核销时间。</td><td>既有</td><td></td><td>web</td><td>详情限定所选员工与客户，可继续查看券实例和参与记录。导出演示沿用脱敏范围。</td></tr>
         </tbody>
         <tbody id="coupon-instances" data-area="backend">
-          <tr><td>14</td><td></td><td></td><td><span><a href="backend/index.html#coupon-claim" target="_blank" rel="noopener" title="打开原型">券实例明细</a><button class="info" aria-label="查看券实例明细的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-coupon-instances"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>逐券查询</td><td>按领取时间、券实例 ID、模板、来源活动、手机号、VIN 或场景 ID 核对领券明细。</td><td>既有</td><td></td><td>web</td><td>每个券实例单独列一行，分别展示券状态和核销状态。查询控件使用示例数据。</td></tr>
-          <tr><td>15</td><td></td><td></td><td></td><td>归属与来源</td><td>打开详情，区分领券用户与归属主体，查看归属 VIN、来源账号、角色、门店、sceneId 和 scanId。</td><td>既有</td><td></td><td>web</td><td>来源信息取自成功参与记录。一个参与记录可以关联多张券。</td></tr>
-          <tr><td>16</td><td></td><td></td><td></td><td>反查参与记录</td><td>从券实例进入关联的活动参与详情，核对参与主体与准入节点。</td><td>既有</td><td></td><td>web</td><td>发券前生成参与记录 ID。组合活动同时保留父参与记录 ID 和子活动执行 ID，旧数据不保证补齐。</td></tr>
+          <tr><td>14</td><td></td><td></td><td><span><a href="backend/index.html#coupon-claim" target="_blank" rel="noopener" title="打开原型">券实例明细</a><button class="info" aria-label="查看券实例明细的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-coupon-instances"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>逐券查询</td><td>按核销码、核销状态、卡券名称、活动ID、卡券到期日期筛选，列表逐张显示这五项和完整 VIN。可结合卡券领取ID、卡券ID、领取时间、来源活动、手机号和场景ID查询。</td><td>修改</td><td></td><td>web</td><td>到期日期按天筛选。活动ID匹配普通、组合或子活动。VIN 支持完整或部分匹配。</td></tr>
+          <tr><td>15</td><td></td><td></td><td></td><td>归属与参与记录</td><td>打开详情，核对领券用户、归属主体、完整 VIN、来源账号、角色、门店、sceneId 和 scanId。反查参与记录，查看参与主体和准入节点。</td><td>修改</td><td></td><td>web</td><td>一次成功参与可关联多张券。发券前生成参与记录ID，组合活动保留父参与记录ID和子活动执行ID。历史记录可能缺失。</td></tr>
+          <tr><td>16</td><td></td><td></td><td></td><td>导出查询结果</td><td>点击「导出」下载当前查询结果的 CSV 文件，包含核销码、核销状态、卡券名称、活动ID、卡券到期日期及完整 VIN。</td><td>新增</td><td></td><td>web</td><td>每个卡券领取ID对应一行。核销状态分为已核销和未核销。无关联车辆时，VIN 显示「-」。</td></tr>
         </tbody>
         <tbody id="coupon-report" data-area="backend">
           <tr><td>17</td><td></td><td></td><td><span><a href="backend/index.html#coupon-overview" target="_blank" rel="noopener" title="打开原型">员工分享卡券报表</a><button class="info" aria-label="查看员工分享卡券报表的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-coupon-report"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>发券与核销统计</td><td>按来源员工、门店、卡券模板及来源活动查看发放、激活、核销、过期和跨店核销数据。</td><td>既有</td><td></td><td>web</td><td>按最终来源账号归集券实例，组合活动按子活动拆分。核销率按已核销数除以发放数计算。</td></tr>
@@ -178,8 +178,8 @@
         <tbody id="ordinary" data-area="backend">
           <tr><td>20</td><td></td><td><span>活动管理</span></td><td><span><a href="backend/index.html#activity-manage" target="_blank" rel="noopener" title="打开原型">普通活动</a><button class="info" aria-label="查看普通活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-ordinary"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td><a href="backend/index.html#activity-detail" target="_blank" rel="noopener" title="打开对应页面">列表与详情</a></td><td>从保客活动创建列表新增、查看、编辑或复制活动，核对卡券、权益、准入、授权范围与状态。</td><td>既有</td><td></td><td>web</td><td>详情只读。复制生成新草稿，清空允许分享角色，不复制投放关系。</td></tr>
           <tr><td>21</td><td></td><td></td><td></td><td><a href="backend/index.html#activity-create" target="_blank" rel="noopener" title="打开对应页面">第 1 步 · 基本信息</a></td><td>设置活动名称、品牌、业务子版块、活动时间、类型与触发方式。</td><td>既有</td><td></td><td>web</td><td>领券和抽奖的默认校验节点不同。活动启用后锁定触发方式。</td></tr>
-          <tr><td>22</td><td></td><td></td><td></td><td>第 2 步 · 关联卡券</td><td>选择领券方式和门店来源，查看已关联卡券的模板 ID、名称、状态及适用范围。</td><td>既有</td><td></td><td>web</td><td>卡券表格只读，选择卡券按钮仅提供演示提示。</td></tr>
-          <tr><td>23</td><td></td><td></td><td></td><td>门店与分享角色</td><td>按组织树勾选门店，或下载模板、上传门店文件。可多选允许分享的服务助手角色。</td><td>既有</td><td></td><td>web</td><td>文件上传模拟回填 325 家门店。未选角色时无人可分享，启用后门店和角色锁定。</td></tr>
+          <tr><td>22</td><td></td><td></td><td></td><td>第 2 步 · 关联卡券</td><td>选择领券方式和门店来源，查看卡券ID、卡券名称、状态及适用范围。</td><td>修改</td><td></td><td>web</td><td>卡券表格只读，选择卡券按钮仅提供演示提示。</td></tr>
+          <tr><td>23</td><td></td><td></td><td></td><td>门店与分享角色</td><td>按组织树勾选门店，或下载模板、上传门店文件。可多选允许分享的服务助手角色。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。文件上传模拟回填 325 家门店。未选角色时无人可分享，启用后门店和角色锁定。</td></tr>
           <tr><td>24</td><td></td><td></td><td></td><td>第 3 步 · 活动对象</td><td>设置准入开关与等级。可多选进入活动、领券前、抽奖前或触发发券前校验。</td><td>既有</td><td></td><td>web</td><td>号码级按 oneID，绑车级按 VIN，认证级按认证关系。员工分享沿用该准入配置。</td></tr>
           <tr><td>25</td><td></td><td></td><td></td><td><a href="backend/index.html#activity-mutex" target="_blank" rel="noopener" title="打开对应页面">活动互斥关系</a></td><td>在活动对象中选择同级互斥活动，在互斥列表查看双方、主体、来源及生效状态。</td><td>既有</td><td></td><td>web</td><td>排除当前活动和后台统一推送活动。关闭准入或改变等级后清空互斥选择。</td></tr>
           <tr><td>26</td><td></td><td></td><td></td><td>第 4 步 · 分享与 SEO</td><td>填写分享标题、描述，分别上传 WAP/APP 和小程序图标，可选填 SEO 标题、关键词与描述。</td><td>既有</td><td></td><td>web</td><td>分享标题与描述必填。图标为 1∶1 的 JPG、PNG 或 GIF，每张不超过 2 MB。关键词用英文逗号分隔。</td></tr>
@@ -187,14 +187,14 @@
         </tbody>
         <tbody id="combo" data-area="backend">
           <tr><td>28</td><td></td><td></td><td><span><a href="backend/index.html#combo-manage" target="_blank" rel="noopener" title="打开原型">组合活动</a><button class="info" aria-label="查看组合活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-combo"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>组合活动管理</td><td>查看组合活动 ID、内部名称、用户端展示名称、子活动数量、门店、角色及状态，可新增、编辑或复制。</td><td>既有</td><td></td><td>web</td><td>复制为草稿，清空分享角色，不沿用原投放关系。</td></tr>
-          <tr><td>29</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-edit" target="_blank" rel="noopener" title="打开对应页面">父级授权</a></td><td>在父级统一维护展示名称、品牌、活动时间、适用门店与允许分享角色，保存草稿或启用。</td><td>既有</td><td></td><td>web</td><td>启用时至少选择一个分享角色。生效后锁定门店与角色，子活动不重复授权。</td></tr>
+          <tr><td>29</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-edit" target="_blank" rel="noopener" title="打开对应页面">父级授权</a></td><td>在父级统一维护展示名称、品牌、活动时间、适用门店与允许分享角色，保存草稿或启用。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。启用至少选一个角色，生效后锁定门店与角色，子活动沿用授权。</td></tr>
           <tr><td>30</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-detail" target="_blank" rel="noopener" title="打开对应页面">子活动与奖励</a></td><td>查看子活动对应的人群包、卡券和权益，核对用户展示名称及参与规则。</td><td>既有</td><td></td><td>web</td><td>新增子活动仅作演示。用户只看到一张组合卡，同一 VIN 命中的子活动全部执行。</td></tr>
           <tr><td>31</td><td></td><td></td><td></td><td>参与与报表</td><td>按组合活动 ID 和 VIN 判断是否已参与，报表可追踪父参与记录及各子执行记录。</td><td>既有</td><td></td><td>web</td><td>同一辆车在同一组合活动内限参与一次，统计时按命中子活动拆行。</td></tr>
         </tbody>
         <tbody id="placement" data-area="backend">
           <tr><td>32</td><td></td><td><span>分享投放</span></td><td><span><a href="backend/index.html#sa-placement-manage" target="_blank" rel="noopener" title="打开原型">活动分享配置</a><button class="info" aria-label="查看活动分享配置的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-placement"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>投放列表</td><td>查看配置名称、对象、活动数量、准入等级、范围、状态和操作人，进入新增、编辑或详情。</td><td>既有</td><td></td><td>web</td><td>活动本身的启用状态与员工分享投放状态分别维护。</td></tr>
           <tr><td>33</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-edit" target="_blank" rel="noopener" title="打开对应页面">选择投放对象</a></td><td>切换普通活动或组合活动，在候选与已选列表中选择、移除和确认对象。</td><td>既有</td><td></td><td>web</td><td>每条配置只关联一个对象。普通活动须已启用，排除后台统一推送和用户行为触发。</td></tr>
-          <tr><td>34</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-detail" target="_blank" rel="noopener" title="打开对应页面">查看继承范围</a></td><td>核对所选对象的适用门店、分享角色、准入、卡券和权益，组合活动还显示子活动。</td><td>既有</td><td></td><td>web</td><td>门店和角色只读继承自普通活动或组合父级。详情展示当前范围，生成二维码时另存快照。</td></tr>
+          <tr><td>34</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-detail" target="_blank" rel="noopener" title="打开对应页面">查看继承范围</a></td><td>核对所选对象的适用门店、分享角色、准入、卡券和权益，组合活动还显示子活动。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。门店和角色只读继承自普通活动或组合父级。详情展示当前范围，生成二维码时另存快照。</td></tr>
           <tr><td>35</td><td></td><td></td><td></td><td>生效与停用</td><td>保存草稿、保存并生效，或在列表停用和重新启用投放。</td><td>既有</td><td></td><td>web</td><td>未配置允许分享角色时拦截生效。草稿和停用状态不进入有效投放范围。</td></tr>
         </tbody>
         <tbody id="pool" data-area="backend">
@@ -208,9 +208,9 @@
           <tr><td>41</td><td></td><td></td><td></td><td>保存与恢复</td><td>保存后查看参数版本、更新时间和操作人，或恢复当前已保存的配置。</td><td>既有</td><td></td><td>web</td><td>新参数只适用于新生成的二维码。旧码保留原版本和截止时间。</td></tr>
         </tbody>
         <tbody id="customer-list" data-area="mobile">
-          <tr><td>42</td><td><span>服务助手与用户端</span></td><td><span>客户与卡券</span></td><td><span><a href="mobile/index.html#sa-customer-list" target="_blank" rel="noopener" title="打开原型">客户列表到期Tag</a><button class="info" aria-label="查看客户列表到期Tag的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-customer-list"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>查询本人客户</td><td>输入脱敏手机号、客户编号或 VIN 搜索，支持后四位匹配。未找到客户时可清除条件。</td><td>既有</td><td></td><td>服务助手</td><td>按来源账号和 oneID 汇总，仅展示上线后归属于本人的券。员工端隐藏 oneID。</td></tr>
-          <tr><td>43</td><td></td><td></td><td></td><td>客户到期提醒</td><td>按客户显示“即将到期 N 张”，同时查看待核销、已核销、已过期数量和最近领券时间。</td><td>新增</td><td></td><td>服务助手</td><td>从参考日到到期日相差 0 至 7 个自然日，含当天和第 7 天。示例参考日为 2026-08-27。</td></tr>
-          <tr><td>44</td><td></td><td></td><td></td><td>核对命中数量</td><td>搜索手机号后四位 6638，可看到即将到期 2 张。点击客户卡片查看对应券。</td><td>新增</td><td></td><td>服务助手</td><td>剔除已核销、已过期、已失效、已作废和缺少到期日的券。数量为 0 时隐藏标签。</td></tr>
+          <tr><td>42</td><td><span>服务助手与用户端</span></td><td><span>客户与卡券</span></td><td><span><a href="mobile/index.html#sa-customer-list" target="_blank" rel="noopener" title="打开原型">客户列表到期Tag</a><button class="info" aria-label="查看客户列表到期Tag的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-customer-list"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>查询本人客户</td><td>输入脱敏手机号、客户编号或 VIN 搜索，支持后四位匹配。可同时按卡券名称关键词和卡券状态查询，点击「重置」恢复全部。</td><td>修改</td><td></td><td>服务助手</td><td>按来源账号和 oneID 汇总，仅展示上线后归属于本人的券。员工端隐藏 oneID。无匹配时可清除条件。</td></tr>
+          <tr><td>43</td><td></td><td></td><td></td><td>客户到期提醒</td><td>按客户显示即将到期、待核销、已核销和已过期的券数及最近领券时间。</td><td>新增</td><td></td><td>服务助手</td><td>参考日为 2026-08-27。只统计 0 至 7 天内到期的待核销券，含当天和第 7 天。缺少到期日的券不计入，数量为零时隐藏标签。</td></tr>
+          <tr><td>44</td><td></td><td></td><td></td><td>筛选待跟进客户</td><td>卡券状态可选全部、已领券未核销、即将到期、已核销或已过期。输入「保养」并选择「已领券未核销」，可查到 2 位客户、3 张券。</td><td>新增</td><td></td><td>服务助手</td><td>同一张券须同时匹配名称和状态。已领券未核销只含未过期的待核销券。尾号 6638 有 2 张，尾号 2371 有 1 张。</td></tr>
         </tbody>
         <tbody id="coupon-list" data-area="mobile">
           <tr><td>45</td><td></td><td></td><td><span><a href="mobile/index.html#sa-coupon-list" target="_blank" rel="noopener" title="打开原型">卡券列表到期Tag</a><button class="info" aria-label="查看卡券列表到期Tag的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-coupon-list"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>模板汇总</td><td>按券模板查看来源、领券数、已核销数、核销率、跨店核销及最近领券情况。</td><td>既有</td><td></td><td>服务助手</td><td>只显示当前员工带来的数据。同一模板下的不同券实例分别计数。</td></tr>
@@ -218,7 +218,7 @@
           <tr><td>47</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-coupon-detail" target="_blank" rel="noopener" title="打开对应页面">卡券详情</a></td><td>点击模板，查看有效期、已过期数量、来源活动和最近的领取及核销记录。</td><td>既有</td><td></td><td>服务助手</td><td>详情展示模板汇总和最近状态变化。标签只作提示，不发送消息。</td></tr>
         </tbody>
         <tbody id="customer-coupons" data-area="mobile">
-          <tr><td>48</td><td></td><td></td><td><span><a href="mobile/index.html#sa-customer-detail" target="_blank" rel="noopener" title="打开原型">客户券实例到期Tag</a><button class="info" aria-label="查看客户券实例到期Tag的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-customer-coupons"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>客户持券明细</td><td>查看脱敏手机号、关联 VIN 和各状态数量，逐张核对券实例、来源活动、领取及核销时间。</td><td>既有</td><td></td><td>服务助手</td><td>组合活动同时展示命中子活动、父参与记录及子执行 ID。已过期券保留，已失效券不展示。</td></tr>
+          <tr><td>48</td><td></td><td></td><td><span><a href="mobile/index.html#sa-customer-detail" target="_blank" rel="noopener" title="打开原型">客户券实例到期Tag</a><button class="info" aria-label="查看客户券实例到期Tag的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-customer-coupons"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>客户持券明细</td><td>点击客户查看脱敏手机号、关联 VIN 和各状态数量。详情只展示符合条件的券、来源活动、领取和核销时间，返回保留筛选条件。</td><td>修改</td><td></td><td>服务助手</td><td>组合活动同时展示命中子活动、父参与记录及子执行 ID。已过期券保留，已失效或已作废的券不展示。</td></tr>
           <tr><td>49</td><td></td><td></td><td></td><td>逐券到期提醒</td><td>在符合条件的券上显示“即将到期”和到期日，区分待核销、已核销及已过期。</td><td>新增</td><td></td><td>服务助手</td><td>例如后四位 2371 的客户有 1 张即将到期、1 张已过期。到期提醒不会触发推送、短信、待办或补券。</td></tr>
           <tr><td>50</td><td></td><td></td><td></td><td>再次发起分享</td><td>由员工自行判断是否再次分享。点击“发起活动分享”返回活动列表，重新选活动并生成二维码。</td><td>既有</td><td></td><td>服务助手</td><td>新码可转发，不绑定当前客户或原券。归属以实际扫码并成功参与的用户为准。</td></tr>
         </tbody>

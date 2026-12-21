@@ -186,12 +186,12 @@ window.AnnotationData = {
       functionDesc: '按客户汇总最终来源员工账号为本人的上线后券实例。',
       permissionScope: '当前服务助手登录员工本人。',
       dataSource: '上线后参与记录、券实例与核销状态。',
-      valueLogic: '客户按当前账号 + oneID聚合，页面不展示oneID。',
-      fieldDesc: '脱敏手机号、脱敏VIN、券实例数、待核销/已核销/已过期数、即将到期数。',
-      interactionDesc: '可按脱敏手机号、后四位或VIN后四位查询并进入客户详情。',
-      judgeRule: '仅展示功能上线后产生的券实例，不回补历史。',
-      exceptionRule: '已核销、已过期、已失效或已作废券不计入即将到期数；无结果时可清除查询条件。',
-      otherDesc: '同客户多张券暂以“即将到期N张”演示，正式聚合方式待确认；移动端不提供导出。'
+      valueLogic: '按当前账号和 oneID 汇总符合条件的券。列表、最近领券时间、各状态数量与详情均以这些券为准。页面隐藏 oneID。',
+      fieldDesc: '查询客户、卡券名称、卡券状态。支持脱敏手机号、客户编号或 VIN 后四位，卡券名称按关键词匹配。',
+      interactionDesc: '选择全部、已领券未核销、即将到期、已核销或已过期，点击查询。进入客户详情后可返回保留条件，点击重置恢复全部。',
+      judgeRule: '同一张券须同时符合卡券名称和状态。已领券未核销只含未过期的待核销券，即将到期只含今天至第 7 天内到期的待核销券。',
+      exceptionRule: '已失效和已作废的券不参与统计。没有匹配客户时可清除条件。',
+      otherDesc: '移动端不提供导出。示例参考日为 2026-08-27。'
     }
   }],
   'sa-customer-detail': [{
@@ -221,7 +221,7 @@ window.AnnotationData = {
       functionDesc: '在客户详情券实例上展示即将到期Tag与到期日。',
       permissionScope: '当前员工本人的来源客户。',
       dataSource: '券实例到期日与生命周期状态。',
-      valueLogic: '按券实例独立判定，不因同客户其他券状态变化。',
+      valueLogic: '按券实例独立判定。从筛选后的客户列表进入时，详情和数量只包含符合条件的券。',
       fieldDesc: 'couponId、expiresAt、couponStatus、redemptionStatus。',
       interactionDesc: 'Tag无独立动作，不改变现有再次分享入口。',
       judgeRule: '参考日至到期日为0至7个自然日，且未核销、未过期、未失效、未作废。',

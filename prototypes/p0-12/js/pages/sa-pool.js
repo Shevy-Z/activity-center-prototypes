@@ -2,6 +2,7 @@
   'use strict';
 
   var data = window.MockData;
+  var emptyScopeHelp = '适用门店为空时，默认品牌对应的全部门店可参与。';
   var state = window.AppState;
   var ui = { shareActivityId: '' };
 
@@ -18,7 +19,7 @@
   function permission(activity, sa) {
     var scope = activity.storeScope;
     if (scope.mode === 'ALL' || !scope.storeIds.length) {
-      return { allowed: true, reason: '活动未指定门店，适用于全部门店' };
+      return { allowed: true, reason: '活动未指定门店，适用于该品牌全部门店' };
     }
     if (scope.storeIds.indexOf(sa.storeId) > -1) {
       return { allowed: true, reason: '当前 SA 所属门店命中活动适用门店' };
@@ -27,7 +28,7 @@
   }
 
   function scopeLabel(activity) {
-    if (activity.storeScope.mode === 'ALL' || !activity.storeScope.storeIds.length) return '全部门店';
+    if (activity.storeScope.mode === 'ALL' || !activity.storeScope.storeIds.length) return '品牌全部门店';
     return '指定 ' + activity.storeScope.storeIds.length + ' 家';
   }
 
@@ -85,10 +86,10 @@
   function renderPhonePreview(sa, candidateList) {
     var visible = candidateList.filter(function (activity) { return permission(activity, sa).allowed; });
     var renderList = state.diagnosticMode ? candidateList : visible;
-    return '<section class="pool-preview"><div class="preview-heading"><div><h2>SA 活动池</h2><p>模拟 SA 生成动态二维码前的活动选择页</p></div>' +
+    return '<section class="pool-preview"><div class="preview-heading"><div><h2>SA 活动池</h2><p>模拟 SA 生成动态二维码前的活动选择页。' + emptyScopeHelp + '</p></div>' +
       '<div class="view-switch" role="group" aria-label="活动池视图"><button class="' + (!state.diagnosticMode ? 'is-active' : '') + '" data-pool-view="normal">SA 正常视图</button>' +
       '<button class="' + (state.diagnosticMode ? 'is-active' : '') + '" data-pool-view="diagnostic">规则校验视图</button></div></div>' +
-      '<div class="filter-formula"><span>SA 投放配置有效</span><b>∩</b><span>活动已启用</span><b>∩</b><span>全部门店或所属门店命中</span><strong>= 可见 / 可分享</strong></div>' +
+      '<div class="filter-formula"><span>SA 投放配置有效</span><b>∩</b><span>活动已启用</span><b>∩</b><span>所属门店在活动范围内</span><strong>= 可见 / 可分享</strong></div>' +
       '<div class="phone-shell"><div class="phone-status"><span>9:41</span><strong>SA 活动分享</strong><span>•••</span></div>' +
       '<div class="phone-profile"><div class="sa-avatar">' + sa.name.slice(-1) + '</div><div><strong>' + sa.name + '</strong><p>' + window.escapeHtml(window.getStoreById(sa.storeId).name) + '</p></div>' +
       '<span>' + visible.length + ' 个可选活动</span></div>' +
@@ -112,9 +113,9 @@
     var stores = activity.storeScope.storeIds.map(window.getStoreById).filter(function (store) { return store && store.available; });
     return '<div class="modal-overlay share-overlay"><section class="scope-dialog" role="dialog" aria-modal="true" aria-labelledby="scope-title">' +
       '<button class="icon-btn" data-close-share aria-label="关闭">×</button><span class="share-eyebrow">活动适用门店</span><h2 id="scope-title">' + window.escapeHtml(activity.name) + '</h2>' +
-      '<div class="scope-dialog-summary"><strong>' + scopeLabel(activity) + '</strong><p>' + window.escapeHtml(scopeDetail(activity)) + '</p></div>' +
+      '<div class="scope-dialog-summary"><strong>' + scopeLabel(activity) + '</strong><p>' + emptyScopeHelp + '</p></div>' +
       (stores.length ? '<ul>' + stores.map(function (store) { return '<li><span>' + store.code + '</span><strong>' + window.escapeHtml(store.name) + '</strong></li>'; }).join('') + '</ul>' :
-      '<div class="all-store-illustration"><span>全</span><p>未配置指定门店，适用于所有门店。</p></div>') +
+      '<div class="all-store-illustration"><span>全</span><p>此活动未指定门店。</p></div>') +
       '<div><button class="btn" data-close-share>关闭</button><button class="btn btn-primary" data-go-config>去配置适用门店</button></div>' +
       '</section></div>';
   }

@@ -157,6 +157,8 @@
     return '<div class="activity-form-item ' + (full ? 'full' : '') + '"><label>' + label + '</label><div class="activity-control">' + control + (note ? '<small>' + note + '</small>' : '') + '</div></div>';
   }
 
+  var storeDefaultNote = '适用门店为空时，默认品牌对应的全部门店可参与。';
+
   function storeSelectionLabel(form) {
     return '已选择' + Number(form.storeCount || 0) + '家专营店';
   }
@@ -192,9 +194,9 @@
       '<div class="activity-form-grid">' +
       formItem('<em>*</em>领券方式','<select data-activity-field="claimMode">' + options(['一键领取','手动领取','自动抽奖','自动领取'],form.claimMode) + '</select>',false,'动态二维码只承接用户可主动执行的领券或抽奖活动。') +
       formItem('门店来源','<select><option>活动统一配置</option><option>沿用卡券中心</option></select>') +
-      formItem('适用门店',storeSelectionControl(form,locked),true,locked ? '活动生效后不可调整。' : '支持按组织树选择门店，也可下载模板后批量上传。') +
+      formItem('适用门店',storeSelectionControl(form,locked),true,storeDefaultNote + (locked ? '活动生效后不可调整。' : '支持按组织树选择门店，也可下载模板后批量上传。')) +
       formItem('允许分享角色',roleSelector(form,locked,'activity'),true,(locked ? '活动生效后不可调整。' : '候选角色读取服务助手；员工任一有效角色命中即可分享。') + ' 空值表示无人可分享。') +
-      '</div><div class="table-shell inline-table"><table class="data-table"><thead><tr><th>卡券模板ID</th><th>卡券名称</th><th>状态</th><th>适用范围</th><th>操作</th></tr></thead><tbody>' +
+      '</div><div class="table-shell inline-table"><table class="data-table"><thead><tr><th>卡券ID</th><th>卡券名称</th><th>状态</th><th>适用范围</th><th>操作</th></tr></thead><tbody>' +
       form.coupons.map(function (coupon,index) { return '<tr><td>' + esc(form.couponIds[index] || '-') + '</td><td>' + esc(coupon) + '</td><td>' + status('已生效') + '</td><td>' + esc(form.storeScope) + '</td><td><a class="link-action">查看</a></td></tr>'; }).join('') +
       '</tbody></table></div></section>';
   }
@@ -269,7 +271,7 @@
 
   function detailBlock(title, rows) {
     return '<section class="detail-block"><h2>' + esc(title) + '</h2><div class="detail-block-grid">' + rows.map(function (row) {
-      return '<div><label>' + esc(row[0]) + '</label><strong>' + (row[2] ? row[1] : esc(row[1])) + '</strong></div>';
+      return '<div><label>' + esc(row[0]) + '</label><strong>' + (row[2] ? row[1] : esc(row[1])) + '</strong>' + (row[0] === '适用门店' ? '<small class="store-default-note">' + storeDefaultNote + '</small>' : '') + '</div>';
     }).join('') + '</div></section>';
   }
 
@@ -344,7 +346,7 @@
   }
 
   function renderComboManage() {
-    return '<div class="rule-alert neutral"><strong>组合活动边界：</strong>适用门店与允许分享角色在组合活动父级配置，子活动不重复配置；用户端仍展示一张大活动卡片。</div>' + activityFilters() +
+    return '<div class="rule-alert neutral"><strong>组合活动边界：</strong>适用门店与允许分享角色在组合活动父级配置，子活动不重复配置；用户端仍展示一张大活动卡片。' + storeDefaultNote + '</div>' + activityFilters() +
       '<div class="panel"><div class="panel-head"><div class="panel-title">组合活动列表 <span class="panel-subtitle">父活动统一配置，命中子活动独立执行与统计</span></div><div class="toolbar"><button class="button primary" data-combo-new type="button">新增组合活动</button></div></div>' +
       '<div class="table-shell"><table class="data-table"><thead><tr><th>组合活动ID / 名称</th><th>用户端展示名称</th><th>品牌</th><th>子活动数</th><th>适用门店</th><th>允许分享角色</th><th>活动时间</th><th>状态</th><th>操作</th></tr></thead><tbody>' + data.comboActivities.map(function (row) {
         return '<tr><td class="wrap"><a class="link-action" data-combo-action="view" data-id="' + esc(row.id) + '">' + esc(row.id) + '</a><br>' + esc(row.name) + '</td><td>' + esc(comboDisplayName(row)) + '</td><td>' + esc(row.brand) + '</td><td>' + row.children.length + '</td><td class="wrap">' + esc(comboScopeSummary(row)) + '</td><td class="wrap">' + esc(roleSummary(row)) + '</td><td>' + esc(row.time) + '</td><td>' + status(row.active ? '已启用' : '草稿') + '</td><td class="operation-cell"><a class="link-action" data-combo-action="view" data-id="' + esc(row.id) + '">查看</a><a class="link-action" data-combo-action="edit" data-id="' + esc(row.id) + '">编辑</a><a class="link-action" data-combo-action="copy" data-id="' + esc(row.id) + '">复制</a></td></tr>';
@@ -363,7 +365,7 @@
       formItem('品牌','<select data-combo-field="brand">' + options(['东风日产','启辰'],form.brand) + '</select>') +
       formItem('活动时间','<input data-combo-field="time" value="' + esc(form.time) + '">') +
       formItem('准入等级','<input value="' + esc(form.level) + '" disabled>',false,'读取组合活动既有准入，不新增员工分享等级。') +
-      formItem('<em>*</em>适用门店',comboStoreSelector(form,locked),true,locked ? '组合活动生效后不可调整。' : '一个服务助手账号仅使用其唯一门店校验。') +
+      formItem('适用门店',comboStoreSelector(form,locked),true,storeDefaultNote + (locked ? '组合活动生效后不可调整。' : '一个服务助手账号仅使用其唯一门店校验。')) +
       formItem('<em>*</em>允许分享角色',roleSelector(form,locked,'combo'),true,(locked ? '组合活动生效后不可调整。' : '候选角色读取服务助手；任一角色命中即可分享。') + ' 空值表示无人可分享。') +
       '</div></section><section class="activity-form-section"><div class="form-section-head"><div><h2>子活动</h2><p>各子活动可以关联不同卡券和权益；不重复配置门店与分享角色。</p></div><button class="button" data-demo-action="add-child" type="button">新增子活动</button></div><div class="table-shell"><table class="data-table"><thead><tr><th>子活动ID</th><th>人群包</th><th>关联卡券</th><th>关联权益</th></tr></thead><tbody>' + form.children.map(function (child) {
         return '<tr><td>' + esc(child.id) + '</td><td>' + esc(child.segment) + '</td><td>' + esc(child.coupon) + '</td><td>' + esc(child.benefit) + '</td></tr>';
@@ -395,7 +397,7 @@
 
   function comboScopeSummary(combo) {
     var stores = comboScopeStores(combo);
-    if (!stores.length) return '全部门店';
+    if (!stores.length) return '品牌对应的全部门店';
     return '指定' + stores.length + '家：' + stores.map(function (store) { return store.name; }).join('、');
   }
 
@@ -431,7 +433,7 @@
       '<div class="filter-field"><label>品牌：</label><select><option>东风日产</option><option>启辰</option></select></div>' +
       '<div class="filter-field"><label>活动时间：</label><input value="2026-07-01 至 2026-09-30"></div></div>' +
       '<div class="filter-actions"><button class="button" data-reset type="button">重置</button><button class="button primary" data-query type="button">查询</button></div></div>';
-    return placementTabs('placement') + '<div class="rule-alert"><strong>独立配置：</strong>本页只维护普通活动和组合活动是否进入员工可分享池；适用门店、允许分享角色、准入、卡券和互斥关系均读取投放对象配置。</div>' + filters +
+    return placementTabs('placement') + '<div class="rule-alert"><strong>独立配置：</strong>本页只维护普通活动和组合活动是否进入员工可分享池；适用门店、允许分享角色、准入、卡券和互斥关系均读取投放对象配置。' + storeDefaultNote + '</div>' + filters +
       '<div class="panel" data-anno="sa-placement-list"><div class="panel-head"><div class="panel-title">活动分享配置列表 <span class="panel-subtitle">一个配置对应一个普通活动或一个组合活动</span></div><div class="toolbar"><button class="button primary" data-placement-new type="button">新增配置</button></div></div>' +
       '<div class="table-shell"><table class="data-table"><thead><tr><th>配置ID / 名称</th><th>投放对象</th><th>对象ID / 名称</th><th>活动数</th><th>准入等级</th><th>适用门店（只读）</th><th>允许分享角色（只读）</th><th>活动时间</th><th>状态</th><th>更新时间 / 操作人</th><th>操作</th></tr></thead><tbody>' + data.saPlacements.map(function (row) {
         var originalName = row.objectType === '组合活动' && placementSource(row) ? '<br><span class="panel-subtitle">原名：' + esc(placementSource(row).name) + '</span>' : '';
@@ -500,7 +502,7 @@
         return '<tr class="' + (item.id === state.placementCandidateId ? 'selected-row' : '') + '"><td><input type="radio" name="placementCandidate" data-placement-candidate value="' + item.id + '"' + (item.id === state.placementCandidateId ? ' checked' : '') + '></td><td>' + esc(item.id) + '</td><td>' + esc(item.name) + (item.originalName && item.originalName !== item.name ? '<br><span class="panel-subtitle">原名：' + esc(item.originalName) + '</span>' : '') + '</td><td>' + status(item.type) + '</td><td>' + status(item.status) + '</td><td>' + status(item.level) + '</td><td>' + item.count + '</td><td class="wrap">' + esc(item.scope) + '</td><td class="wrap">' + esc(roleSummary(source)) + '</td><td>' + esc(item.time) + '</td></tr>';
       }).join('') + '</tbody></table></div>' + common.pagination(rows.length);
     var selectedTable = selected ? '<div class="selector-table-title"><strong>已选投放对象（1）</strong><span>确认后回填配置页</span></div><div class="table-shell"><table class="data-table"><thead><tr><th>对象ID</th><th>对象名称</th><th>类型</th><th>准入等级</th><th>活动数</th><th>操作</th></tr></thead><tbody><tr><td>' + esc(selected.id) + '</td><td>' + esc(selected.name) + (selected.originalName && selected.originalName !== selected.name ? '<br><span class="panel-subtitle">原名：' + esc(selected.originalName) + '</span>' : '') + '</td><td>' + status(selected.type) + '</td><td>' + status(selected.level) + '</td><td>' + selected.count + '</td><td><a class="link-action danger-link" data-remove-placement-candidate>移除</a></td></tr></tbody></table></div>' : '<div class="selector-empty"><strong>暂无已选投放对象</strong><span>请切换到“可选”页签选择一个活动</span></div>';
-    var body = '<div class="selector-tabs"><button class="' + (state.placementSelectorTab === 'available' ? 'active' : '') + '" data-placement-selector-tab="available" type="button">可选</button><button class="' + (state.placementSelectorTab === 'selected' ? 'active' : '') + '" data-placement-selector-tab="selected" type="button">已选' + (selected ? '（1）' : '') + '</button></div><div class="selector-tip"><strong>选择说明：</strong>普通活动与组合活动分开选择；适用门店、允许分享角色、卡券、权益、准入和互斥关系均读取投放对象配置。</div>' + (state.placementSelectorTab === 'available' ? availableTable : selectedTable);
+    var body = '<div class="selector-tabs"><button class="' + (state.placementSelectorTab === 'available' ? 'active' : '') + '" data-placement-selector-tab="available" type="button">可选</button><button class="' + (state.placementSelectorTab === 'selected' ? 'active' : '') + '" data-placement-selector-tab="selected" type="button">已选' + (selected ? '（1）' : '') + '</button></div><div class="selector-tip"><strong>选择说明：</strong>普通活动与组合活动分开选择；适用门店、允许分享角色、卡券、权益、准入和互斥关系均读取投放对象配置。' + storeDefaultNote + '</div>' + (state.placementSelectorTab === 'available' ? availableTable : selectedTable);
     common.openModal('选择分享活动', body, '<button class="button" data-close-modal type="button">取消</button><button class="button primary" data-confirm-placement-object type="button"' + (selected ? '' : ' disabled') + '>确认</button>', 'wide-modal placement-selector-modal');
   }
 
@@ -513,12 +515,12 @@
   function placementSnapshot(form) {
     if (form.objectType === '组合活动') {
       var combo = findCombo(form.objectId) || data.comboActivities[0];
-      return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>用户端展示名称</label><strong>' + esc(comboDisplayName(combo)) + '</strong><small>' + (String(combo.displayName || '').trim() ? '读取组合活动展示名称' : '未配置展示名称，已回退原组合活动名称') + '</small></div><div><label>原组合活动名称</label><strong>' + esc(combo.name) + '</strong><small>保留后台识别与追溯</small></div><div><label>适用门店</label><strong>' + esc(comboScopeSummary(combo)) + '</strong><small>读取组合活动配置</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(combo)) + '</strong><small>读取组合活动配置</small></div><div><label>活动时间</label><strong>' + esc(combo.time) + '</strong></div></div><div class="rule-alert neutral"><strong>员工可见与分享规则：</strong>活动分享配置有效 ∩ 组合活动启用 ∩ 当前账号唯一门店命中适用门店 ∩ 任一有效角色命中允许分享角色。</div><div class="rule-alert neutral"><strong>组合活动展示规则：</strong>用户端只展示一张大活动卡片；绑车并匹配VIN后，在原卡片内汇总展示所有命中子活动的卡券和权益。参与唯一键为“组合活动ID + VIN”。</div><div class="table-shell"><table class="data-table"><thead><tr><th>子活动ID</th><th>人群包</th><th>关联卡券</th><th>关联权益</th></tr></thead><tbody>' + combo.children.map(function (child) {
+      return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>用户端展示名称</label><strong>' + esc(comboDisplayName(combo)) + '</strong><small>' + (String(combo.displayName || '').trim() ? '读取组合活动展示名称' : '未配置展示名称，已回退原组合活动名称') + '</small></div><div><label>原组合活动名称</label><strong>' + esc(combo.name) + '</strong><small>保留后台识别与追溯</small></div><div><label>适用门店</label><strong>' + esc(comboScopeSummary(combo)) + '</strong><small>读取组合活动配置。' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(combo)) + '</strong><small>读取组合活动配置</small></div><div><label>活动时间</label><strong>' + esc(combo.time) + '</strong></div></div><div class="rule-alert neutral"><strong>员工可见与分享规则：</strong>活动分享配置有效 ∩ 组合活动启用 ∩ 当前账号唯一门店命中适用门店 ∩ 任一有效角色命中允许分享角色。</div><div class="rule-alert neutral"><strong>组合活动展示规则：</strong>用户端只展示一张大活动卡片；绑车并匹配VIN后，在原卡片内汇总展示所有命中子活动的卡券和权益。参与唯一键为“组合活动ID + VIN”。</div><div class="table-shell"><table class="data-table"><thead><tr><th>子活动ID</th><th>人群包</th><th>关联卡券</th><th>关联权益</th></tr></thead><tbody>' + combo.children.map(function (child) {
         return '<tr><td>' + esc(child.id) + '</td><td>' + esc(child.segment) + '</td><td>' + esc(child.coupon) + '</td><td>' + esc(child.benefit) + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="placement-match-rule"><strong>多子活动命中规则：</strong>同一VIN满足多个子活动时，命中的卡券与权益全部发放；不阻断、不记为异常，不设优先级和执行顺序。组合活动只生成一条参与主记录，发放明细按命中子活动记录。</p></div>';
     }
     var activity = findActivity(form.objectId) || data.activityConfigs[0];
-    return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>活动状态</label><strong>' + status(activity.status) + '</strong></div><div><label>准入配置</label><strong>' + esc(activity.level) + ' · ' + esc(activity.checkpoints.join('、')) + '</strong></div><div><label>适用门店</label><strong>' + esc(activity.storeScope) + '</strong><small>读取活动配置</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(activity)) + '</strong><small>读取活动配置</small></div><div><label>领券方式</label><strong>' + esc(activity.claimMode) + '</strong></div><div><label>关联卡券/权益</label><strong>' + esc(activity.coupons.join('、') + (activity.rights.length ? '；' + activity.rights.join('、') : '')) + '</strong></div></div></div>';
+    return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>活动状态</label><strong>' + status(activity.status) + '</strong></div><div><label>准入配置</label><strong>' + esc(activity.level) + ' · ' + esc(activity.checkpoints.join('、')) + '</strong></div><div><label>适用门店</label><strong>' + esc(activity.storeScope) + '</strong><small>读取活动配置。' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(activity)) + '</strong><small>读取活动配置</small></div><div><label>领券方式</label><strong>' + esc(activity.claimMode) + '</strong></div><div><label>关联卡券/权益</label><strong>' + esc(activity.coupons.join('、') + (activity.rights.length ? '；' + activity.rights.join('、') : '')) + '</strong></div></div></div>';
   }
 
   function renderPlacementEdit() {
@@ -632,7 +634,7 @@
   }
 
   function enableBody(row) {
-    return '<div class="modal-rule-card"><strong>发布前确认</strong><p>启用后，触发方式、适用门店和允许分享角色将锁定；是否进入员工可分享池由独立配置决定。</p></div>' + common.detailGrid([
+    return '<div class="modal-rule-card"><strong>发布前确认</strong><p>启用后，触发方式、适用门店和允许分享角色将锁定；是否进入员工可分享池由独立配置决定。' + storeDefaultNote + '</p></div>' + common.detailGrid([
       ['活动',row.id + ' / ' + row.name],['触发方式',row.trigger],['领券方式',row.claimMode],['准入等级',row.level],['适用门店',row.storeScope],['允许分享角色',roleSummary(row)],['互斥主体',row.mutexSubject]
     ]) + '<div class="rule-alert neutral"><strong>说明：</strong>启用活动不会自动创建活动分享配置；允许分享角色为空时无人可分享。</div>';
   }
@@ -728,7 +730,7 @@
 
   function openStoreSelector() {
     state.storeSelectionDraftCount = Number((state.form && state.form.storeCount) || 0);
-    var foot = '<div class="store-modal-count">已选择 <strong data-store-selected-count>' + state.storeSelectionDraftCount + '</strong> 家门店</div>' +
+    var foot = '<div class="store-modal-count">已选择 <strong data-store-selected-count>' + state.storeSelectionDraftCount + '</strong> 家门店　' + storeDefaultNote + '</div>' +
       '<div class="store-modal-actions"><button class="button primary" data-confirm-store-selector type="button">确认</button><button class="button" data-close-modal type="button">取消</button></div>';
     common.openModal('关联门店',storeSelectorBody(),foot,'store-selector-modal');
   }

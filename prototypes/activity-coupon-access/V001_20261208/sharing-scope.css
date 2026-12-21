@@ -182,7 +182,7 @@
   padding: 12px 20px;
   border-top: 1px solid var(--line);
 }
-.scope-store-dialog footer span {
+.scope-store-dialog footer > div {
   margin-right: auto;
 }
 .scope-store-dialog footer strong {

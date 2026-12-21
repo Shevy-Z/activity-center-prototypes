@@ -2,6 +2,7 @@
   'use strict';
 
   var data = window.MockData;
+  var emptyScopeHelp = '适用门店为空时，默认品牌对应的全部门店可参与。';
   var state = window.AppState;
   var ui = {
     modalOpen: false,
@@ -19,7 +20,7 @@
 
   function storeNames(ids, limit) {
     var names = ids.map(window.getStoreById).filter(function (store) { return store && store.available; }).map(function (store) { return store.name; });
-    if (!names.length) return '未指定门店，适用于全部门店';
+    if (!names.length) return '未指定门店';
     var visible = names.slice(0, limit || 3);
     return visible.join('、') + (names.length > visible.length ? ' 等 ' + names.length + ' 家' : '');
   }
@@ -63,13 +64,13 @@
       '<div class="field-content">' +
         '<div class="scope-summary ' + (specified ? 'is-specified' : 'is-all') + '">' +
           '<div class="scope-icon">' + (specified ? '店' : '全') + '</div>' +
-          '<div class="scope-copy"><div><strong>' + (specified ? '指定 ' + draft.storeScope.storeIds.length + ' 家门店' : '全部门店') + '</strong>' +
+          '<div class="scope-copy"><div><strong>' + (specified ? '指定 ' + draft.storeScope.storeIds.length + ' 家门店' : '品牌全部门店') + '</strong>' +
           '<span class="scope-pill ' + (specified ? 'scope-pill--specified' : 'scope-pill--all') + '">' + (specified ? '已配置' : '默认') + '</span></div>' +
           '<p>' + window.escapeHtml(storeNames(draft.storeScope.storeIds, 3)) + '</p></div>' +
           '<div class="scope-actions"><button class="btn btn-primary" data-open-store-modal>' + (specified ? '重新配置' : '配置适用门店') + '</button>' +
           (specified ? '<button class="btn btn-text-danger" data-clear-scope>清空</button>' : '') + '</div>' +
         '</div>' +
-        '<div class="field-help"><span>i</span><p><strong>不配置即适用于所有门店。</strong> 该范围将用于 SA 动态二维码活动池过滤：仅适用门店的 SA 可查看并分享。</p></div>' +
+        '<div class="field-help"><span>i</span><p><strong>' + emptyScopeHelp + '</strong> 仅适用门店的 SA 可在活动池中查看并分享活动。</p></div>' +
       '</div>' +
     '</div>';
   }
@@ -163,7 +164,7 @@
       '<section class="store-modal" role="dialog" aria-modal="true" aria-labelledby="store-modal-title">' +
         '<header class="store-modal-header"><div><span>活动级通用配置</span><h2 id="store-modal-title">选择适用门店</h2></div><button class="icon-btn" data-close-modal aria-label="关闭">×</button></header>' +
         '<div class="store-modal-body">' +
-          '<div class="modal-info"><span>i</span><p>列表仅展示可用门店。选择指定门店后，仅这些门店的 SA 可查看并分享活动；不选择任何门店则适用于所有门店。</p></div>' +
+          '<div class="modal-info"><span>i</span><p>' + emptyScopeHelp + '列表仅展示可用门店。指定门店后，仅这些门店的 SA 可查看并分享活动。</p></div>' +
           '<div class="tree-search"><input class="form-input" data-store-search placeholder="输入门店名称或编码" value="' + window.escapeHtml(ui.keyword) + '"><button class="btn btn-primary" data-search-store>搜索</button><button class="btn" data-reset-search>重置</button></div>' +
           '<div class="store-tree-toolbar"><div class="store-tree-tabs"><button class="' + (ui.modalTab === 'all' ? 'is-active' : '') + '" data-modal-tab="all">全部门店</button>' +
           '<button class="' + (ui.modalTab === 'selected' ? 'is-active' : '') + '" data-modal-tab="selected">已选门店 <span>' + ui.draftSelection.size + '</span></button></div>' +
@@ -172,7 +173,7 @@
           '<div class="store-tree" data-testid="store-tree">' + renderStoreTree() + '</div>' +
         '</div>' +
         '<footer class="store-modal-footer"><div><span>当前已选</span><strong>' + ui.draftSelection.size + '</strong><span>家门店</span>' +
-        '<small>' + (ui.draftSelection.size ? '确认后按指定门店生效' : '零家将按全部门店生效') + '</small></div>' +
+        '<small>' + (ui.draftSelection.size ? '确认后按指定门店生效' : '未选择时按品牌全部门店生效') + '</small></div>' +
         '<div><button class="btn" data-close-modal>取消</button><button class="btn btn-primary" data-confirm-stores>确定</button></div></footer>' +
       '</section></div>';
   }
@@ -218,7 +219,7 @@
 
   function renderClearConfirm() {
     return '<div class="modal-overlay confirm-overlay"><section class="confirm-dialog" role="dialog" aria-modal="true">' +
-      '<div class="confirm-icon">!</div><h3>清空已配置门店？</h3><p>清空后，活动将恢复为适用于<strong>全部门店</strong>，所有已进入 SA 投放池的门店 SA 均可查看并分享。</p>' +
+      '<div class="confirm-icon">!</div><h3>清空已配置门店？</h3><p>' + emptyScopeHelp + '清空后，该品牌下符合投放条件的门店 SA 均可查看并分享活动。</p>' +
       '<div><button class="btn" data-cancel-clear>取消</button><button class="btn btn-primary" data-confirm-clear>确认清空</button></div>' +
       '</section></div>';
   }
@@ -353,7 +354,7 @@
       var ids = Array.from(ui.draftSelection);
       state.getDraft().storeScope = ids.length ? { mode: 'SPECIFIED', storeIds: ids } : { mode: 'ALL', storeIds: [] };
       ui.modalOpen = false;
-      window.showToast(ids.length ? '已配置 ' + ids.length + ' 家适用门店' : '未选择门店，已按全部门店处理', 'success');
+      window.showToast(ids.length ? '已配置 ' + ids.length + ' 家适用门店' : '未选择门店，已按品牌全部门店处理', 'success');
       rerender();
     });
 
@@ -364,7 +365,7 @@
       state.getDraft().storeScope = { mode: 'ALL', storeIds: [] };
       ui.clearConfirmOpen = false;
       state.publishDraftToPreview();
-      window.showToast('已清空，活动恢复为适用于全部门店', 'success');
+      window.showToast('已清空，活动恢复为适用于该品牌的全部门店', 'success');
       rerender();
     });
 

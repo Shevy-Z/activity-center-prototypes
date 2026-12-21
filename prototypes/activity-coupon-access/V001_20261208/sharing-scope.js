@@ -20,6 +20,7 @@
     ['客服专员', 'ROLE_CS'], ['门店经理', 'ROLE_MANAGER']
   ];
   const create = () => ({stores: [], roles: []});
+  const storeHint = '适用门店为空时，默认品牌对应的全部门店可参与';
   const countLabel = codes => '已选择' + codes.length + '家专营店';
   const field = (title, body) => `
     <div class="extra-step-row" role="group" aria-label="${title}">
@@ -38,6 +39,7 @@
         <button type="button" data-store-upload${disabled}><span aria-hidden="true">↥</span>上传文件</button>
         <input type="file" data-store-file-upload accept=".csv" aria-label="上传门店 CSV 文件" hidden${disabled}>
       </div>
+      <p class="help">${storeHint}</p>
       <p class="help">${locked ? storedNames || '未选择门店' : '支持按组织树选择门店，也可下载模板后批量上传。'}</p>
       <p class="help" role="status" data-store-feedback></p>`;
     const roleControls = `
@@ -61,7 +63,10 @@
       <input class="text-input" type="search" data-store-search placeholder="输入关键词搜索" aria-label="搜索组织、门店名称或编码" autofocus>
       <div data-store-tree></div>
       <footer>
-        <span aria-live="polite">已选择 <strong data-store-selected-count></strong> 家门店</span>
+        <div>
+          <span aria-live="polite">已选择 <strong data-store-selected-count></strong> 家门店</span>
+          <p class="help">${storeHint}</p>
+        </div>
         <button type="button" data-confirm-store-selector>确认</button>
         <button type="button" class="secondary" data-close-modal>取消</button>
       </footer>`;
@@ -214,7 +219,7 @@
 
   function summary(scope) {
     const selected = roles.filter(([, code]) => scope.roles.includes(code)).map(([name]) => name);
-    return [['适用门店', countLabel(scope.stores)], ['允许分享角色', selected.join('、') || '未选择（无人可分享）']];
+    return [['适用门店', countLabel(scope.stores) + '。' + storeHint + '。'], ['允许分享角色', selected.join('、') || '未选择（无人可分享）']];
   }
 
   window.SharingScope = {create, render, bind, summary};

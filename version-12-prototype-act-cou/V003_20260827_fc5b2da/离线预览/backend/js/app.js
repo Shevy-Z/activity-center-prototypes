@@ -81,16 +81,23 @@
     var hasActivityMulti = fields.some(function (field) { return field.type === 'activity-multi'; });
     function renderField(field) {
       var control;
+      var attrs = field.key ? ' id="claim-' + field.key + '" name="' + field.key + '"' : '';
+      var labelFor = field.key ? ' for="claim-' + field.key + '"' : '';
       if (field.type === 'activity-multi') control = renderActivityMultiControl();
-      else if (field.type === 'select') control = '<select>' + optionList(field.options || [], field.placeholder) + '</select>';
-      else control = '<input type="' + (field.type || 'text') + '" placeholder="' + esc(field.placeholder || '请输入') + '" value="' + esc(field.value || '') + '">';
-      return '<div class="filter-field"><label>' + esc(field.label) + '：</label>' + control + '</div>';
+      else if (field.type === 'select') control = '<select' + attrs + '>' + optionList(field.options || [], field.placeholder) + '</select>';
+      else if (field.type === 'date-range') {
+        control = '<div class="claim-dates"><input type="date"' + attrs + ' aria-label="领取开始日期">至<input type="date" name="claimedTo" aria-label="领取结束日期"></div>';
+      } else {
+        if (field.list) attrs += ' list="' + field.list + '"';
+        control = '<input type="' + (field.type || 'text') + '"' + attrs + ' placeholder="' + esc(field.placeholder || '请输入') + '" value="' + esc(field.value || '') + '">';
+      }
+      return '<div class="filter-field' + (field.type === 'date-range' ? ' span-2' : '') + '"><label' + labelFor + '>' + esc(field.label) + '：</label>' + control + '</div>';
     }
     return '<div class="filter-panel ' + (filtersExpanded ? 'expanded' : '') + '"><div class="filter-grid">' +
       visible.map(renderField).join('') +
       (hidden.length ? '<div class="filter-hidden">' + hidden.map(renderField).join('') + '</div>' : '') +
       '</div>' + (hasActivityMulti ? '<div class="filter-logic-note"><strong>多活动查询：</strong>活动之间按“或”匹配，与其他筛选条件按“且”匹配；未选择时查询全部有权限活动。</div>' : '') +
-      '<div class="filter-actions"><button class="button" data-reset type="button">重置</button><button class="button primary" data-query type="button">查询</button>' +
+      '<div class="filter-actions"><button class="button" data-reset type="button">重置</button><button class="button primary" data-query type="' + (page === 'coupon-claim' ? 'submit' : 'button') + '">查询</button>' +
       (hidden.length ? '<button class="expand-toggle" data-filter-toggle type="button">' + (filtersExpanded ? '收起' : '展开') + ' ' + (filtersExpanded ? '⌃' : '⌄') + '</button>' : '') +
       '</div></div>';
   }
@@ -401,39 +408,160 @@
     return renderFilters(couponOverviewFields()) + renderKpis(data.couponOverview.kpis) +
       '<div class="overview-grid">' + renderFunnel(data.couponOverview.funnel) + renderRanks('员工领券排行（可切换核销数 / 核销率）', data.couponOverview.ranks) + '</div>' +
       '<div class="panel"><div class="panel-head"><div class="panel-title">员工分享卡券汇总 <span class="panel-subtitle">默认按来源员工账号 + 卡券模板汇总；组合活动按子活动拆行</span></div><div class="toolbar"><span class="data-updated">数据更新时间：2026-08-20 16:30</span><button class="button" data-export type="button">导出</button></div></div>' +
-      '<div class="table-shell"><table class="data-table"><thead><tr><th>来源员工 / 账号</th><th>主角色</th><th>来源门店</th><th>卡券模板ID / 名称</th><th>来源活动 / 子活动</th><th>发券方式</th><th>发放数</th><th>激活数</th><th>核销数</th><th>过期数</th><th>核销率</th><th>跨店核销数</th><th>最后发放时间</th><th>操作</th></tr></thead><tbody>' + renderCouponOverviewRows() + '</tbody></table></div>' + window.SACommon.pagination(1986) + '</div>';
+      '<div class="table-shell"><table class="data-table"><thead><tr><th>来源员工 / 账号</th><th>主角色</th><th>来源门店</th><th>卡券ID / 名称</th><th>来源活动 / 子活动</th><th>发券方式</th><th>发放数</th><th>激活数</th><th>核销数</th><th>过期数</th><th>核销率</th><th>跨店核销数</th><th>最后发放时间</th><th>操作</th></tr></thead><tbody>' + renderCouponOverviewRows() + '</tbody></table></div>' + window.SACommon.pagination(1986) + '</div>';
   }
 
+  var claimResults = data.claimRows;
+  var claimColumns = [
+    {key:'id', label:'卡券领取ID', render:function (row) {
+      return '<a class="link-action" data-view-claim="' + esc(row.id) + '">' + esc(row.id) + '</a>';
+    }},
+    {key:'templateId', label:'卡券ID'},
+    {key:'coupon', label:'卡券名称'},
+    {key:'activityId', label:'活动ID'},
+    {key:'redemptionCode', label:'核销码'},
+    {key:'redemptionStatus', label:'核销状态', badge:true},
+    {key:'expiryDate', label:'卡券到期日期'},
+    {key:'vin', label:'归属VIN'},
+    {label:'来源活动 / 组合子活动', fields:[['来源活动','activity'],['组合活动ID','comboId'],['组合活动名称','comboName'],['命中人群','segment']], render:function (row) {
+      return row.comboId ? '<strong>' + esc(row.comboName) + '</strong><br>' + esc(row.activity) + '<br><span class="panel-subtitle">' + esc(row.comboId) + ' · ' + esc(row.segment) + '</span>' : esc(row.activity);
+    }},
+    {key:'mode', label:'发券方式'},
+    {label:'手机号 / oneID', fields:[['手机号','mobile'],['oneID','oneId']], render:function (row) {
+      return esc(row.mobile) + '<br><span class="panel-subtitle">' + esc(row.oneId) + '</span>';
+    }},
+    {key:'owner', label:'券归属主体', badge:true},
+    {label:'来源员工 / 账号', fields:[['来源员工','employee'],['来源账号','sourceAccountId'],['来源员工类型','sourceType']], render:employeeCell},
+    {label:'主角色 / 命中角色', fields:[['主角色','primaryRole'],['命中角色','matchedRoles']], render:roleCell},
+    {key:'store', label:'来源门店'},
+    {label:'参与记录 / 子执行', fields:[['参与记录ID','participationId'],['子活动执行明细ID','childExecutionId']], render:function (row) {
+      var child = row.childExecutionId && row.childExecutionId !== '-' ? row.childExecutionId : '';
+      return '<a class="link-action" data-cross-participation="' + esc(child || row.participationId) + '">' + esc(row.participationId) + '</a>' +
+        (child ? '<br><span class="panel-subtitle">子执行：' + esc(child) + '</span>' : '');
+    }},
+    {key:'sceneId', label:'sceneId'},
+    {key:'claimed', label:'领取时间'},
+    {key:'confirmed', label:'来源确认时间'},
+    {key:'status', label:'券状态', badge:true}
+  ];
+
   function claimFields() {
+    var activities = new Set();
+    data.claimRows.forEach(function (row) {
+      activities.add(row.activity);
+      if (row.comboName) activities.add(row.comboName);
+    });
     return [
-      {label:'领取时间',type:'text',value:'2026-07-11 至 2026-07-17'},
-      {label:'券实例ID',placeholder:'请输入券实例ID'},
-      {label:'卡券模板',type:'select',options:data.meta.coupons},
-      {label:'来源活动',type:'select',options:data.meta.activities},
-      {label:'来源员工',placeholder:'姓名 / 工号 / 账号，模糊匹配'},
-      {label:'来源门店',type:'select',options:data.meta.stores},
-      {label:'券状态',type:'select',options:['未激活','已激活','已核销','已过期']},
-      {label:'归属主体',type:'select',options:['oneID','VIN','认证关系']},
-      {label:'手机号码',placeholder:'请输入脱敏手机号'},
-      {label:'VIN',placeholder:'请输入VIN后四位'},
-      {label:'sceneId',placeholder:'请输入场景ID'},
-      {label:'参与流水',placeholder:'请输入参与流水'},
-      {label:'员工主角色',type:'select',options:data.meta.roles},
-      {label:'来源员工类型',type:'select',options:['当前员工','历史SA数据']}
+      {key:'id',label:'卡券领取ID',placeholder:'请输入卡券领取ID'},
+      {key:'templateId',label:'卡券ID',placeholder:'请输入或选择卡券ID',list:'claim-coupons'},
+      {key:'coupon',label:'卡券名称',placeholder:'请输入卡券名称关键字'},
+      {key:'activityId',label:'活动ID',placeholder:'请输入活动ID'},
+      {key:'redemptionCode',label:'核销码',placeholder:'请输入核销码'},
+      {key:'redemptionStatus',label:'核销状态',type:'select',options:['未核销','已核销']},
+      {key:'expiryDate',label:'卡券到期日期',type:'date'},
+      {key:'vin',label:'VIN',placeholder:'请输入完整或部分VIN'},
+      {key:'claimedFrom',label:'领取时间',type:'date-range'},
+      {key:'activity',label:'来源活动',type:'select',options:Array.from(activities)},
+      {key:'employee',label:'来源员工',placeholder:'姓名 / 工号 / 账号'},
+      {key:'store',label:'来源门店',type:'select',options:data.meta.stores},
+      {key:'status',label:'券状态',type:'select',options:['未激活','已激活','已核销','已过期']},
+      {key:'owner',label:'归属主体',type:'select',options:['oneID','VIN','认证关系']},
+      {key:'mobile',label:'手机号码',placeholder:'请输入脱敏手机号'},
+      {key:'sceneId',label:'sceneId',placeholder:'请输入场景ID'},
+      {key:'participationId',label:'参与流水',placeholder:'请输入参与流水'},
+      {key:'primaryRole',label:'员工主角色',type:'select',options:data.meta.roles},
+      {key:'sourceType',label:'来源员工类型',type:'select',options:['当前员工','历史SA数据']}
     ];
   }
 
+  function claimData(row) {
+    var employee = employeeInfo(row);
+    return Object.assign({}, row, {
+      redemptionStatus:row.redemptionStatus || (row.status === '已核销' ? '已核销' : '未核销'),
+      mode:row.mode.replace('直接','').replace('中奖',''),
+      employee:employee.name, employeeNo:employee.employeeNo, sourceAccountId:employee.accountId,
+      sourceType:employee.sourceType, primaryRole:employee.primaryRole, matchedRoles:employee.matchedRoles
+    });
+  }
+
+  function queryClaims(form) {
+    var values = Object.fromEntries(new FormData(form));
+    if (values.claimedFrom && values.claimedTo && values.claimedFrom > values.claimedTo) {
+      window.SACommon.showToast('领取开始日期不能晚于结束日期');
+      return;
+    }
+    var filters = Array.from(form.elements).filter(function (field) { return field.name && field.value.trim(); });
+    claimResults = data.claimRows.filter(function (record) {
+      var row = claimData(record);
+      return filters.every(function (field) {
+        var key = field.name;
+        var value = field.value.trim();
+        if (key === 'claimedFrom') return row.claimed.slice(0,10) >= value;
+        if (key === 'claimedTo') return row.claimed.slice(0,10) <= value;
+        if (key === 'activity') return row.activity === value || row.comboName === value;
+        if (field.tagName === 'SELECT' || field.type === 'date') return row[key] === value;
+        var candidates = [row[key]];
+        if (key === 'activityId') candidates.push(row.comboId);
+        if (key === 'employee') candidates.push(row.employeeNo,row.sourceAccountId,row.sa);
+        return candidates.some(function (item) { return item && item !== '-' && item.toLowerCase().includes(value.toLowerCase()); });
+      });
+    });
+    document.querySelector('.claim-table tbody').innerHTML = renderClaimRows();
+    document.querySelector('[data-claim-count]').textContent = '共 ' + claimResults.length + ' 条';
+    window.SACommon.showToast('查询完成，共 ' + claimResults.length + ' 条');
+  }
+
   function renderClaimRows() {
-    return data.claimRows.map(function (row) {
-      var redemption = row.redemptionStatus || (row.status === '已核销' ? '已核销' : '未核销');
-      var relation = '<a class="link-action" data-cross-participation="' + esc(row.childExecutionId && row.childExecutionId !== '-' ? row.childExecutionId : row.participationId) + '">' + esc(row.participationId) + '</a>' + (row.childExecutionId && row.childExecutionId !== '-' ? '<br><span class="panel-subtitle">子执行：' + esc(row.childExecutionId) + '</span>' : '');
-      return '<tr><td><a class="link-action" data-view-claim="' + row.id + '">' + row.id + '</a></td><td class="wrap">' + row.templateId + '<br>' + esc(row.coupon) + '</td><td class="wrap">' + claimActivityCell(row) + '</td><td>' + esc(row.mode.replace('直接','').replace('中奖','')) + '</td><td>' + row.mobile + '<br><span class="panel-subtitle">' + row.oneId + '</span></td><td>' + status(row.owner) + '</td><td>' + row.vin + '</td><td>' + employeeCell(row) + '</td><td>' + roleCell(row) + '</td><td>' + esc(row.store) + '</td><td class="wrap">' + relation + '</td><td>' + row.sceneId + '</td><td>' + row.claimed + '</td><td>' + row.confirmed + '</td><td>' + status(row.status) + '</td><td>' + status(redemption) + '</td><td><a class="link-action" data-view-claim="' + row.id + '">查看券实例</a>' + (row.customerKey ? '<br>' + customerAction(row,'查看客户') : '') + '</td></tr>';
+    if (!claimResults.length) return '<tr><td colspan="' + (claimColumns.length + 1) + '"><div class="claim-empty">暂无匹配的券实例，请调整筛选条件。</div></td></tr>';
+    return claimResults.map(function (record) {
+      var row = claimData(record);
+      var cells = claimColumns.map(function (col) {
+        var value = row[col.key];
+        return '<td>' + (col.render ? col.render(row) : col.badge ? status(value) : esc(value)) + '</td>';
+      }).join('');
+      return '<tr>' + cells + '<td><a class="link-action" data-view-claim="' + esc(row.id) + '">查看券实例</a>' +
+        (row.customerKey ? '<br>' + customerAction(row,'查看客户') : '') + '</td></tr>';
     }).join('');
   }
 
+  function exportClaims() {
+    if (!claimResults.length) {
+      window.SACommon.showToast('当前查询结果为空，暂无可导出的记录');
+      return;
+    }
+    // 列表合并展示的字段在 CSV 中逐列写出，方便后续筛选。
+    var fields = claimColumns.flatMap(function (col) { return col.fields || [[col.label,col.key]]; });
+    function csvCell(value) {
+      var text = Array.isArray(value) ? value.join('、') : String(value || '-');
+      return '"' + text.replace(/"/g,'""') + '"';
+    }
+    var lines = [fields.map(function (field) { return csvCell(field[0]); }).join(',')];
+    claimResults.forEach(function (record) {
+      var row = claimData(record);
+      lines.push(fields.map(function (field) { return csvCell(row[field[1]]); }).join(','));
+    });
+    var link = document.createElement('a');
+    var url = URL.createObjectURL(new Blob(['\uFEFF',lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));
+    link.href = url;
+    link.download = '员工分享卡券报表-券实例明细.csv';
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(url); },1000);
+    window.SACommon.showToast('已导出 ' + claimResults.length + ' 条券实例记录');
+  }
+
   function renderClaimPage() {
-    return renderFilters(claimFields()) + '<div class="panel"><div class="panel-head"><div class="panel-title">券实例记录 <span class="panel-subtitle">一张券一行；功能上线后新增参与记录ID与券实例ID稳定关联</span></div><div class="toolbar"><span class="data-updated">数据更新时间：2026-08-21 14:00</span><button class="button" data-export type="button">导出</button></div></div>' +
-      '<div class="table-shell"><table class="data-table"><thead><tr><th>券实例ID</th><th>模板ID / 卡券名称</th><th>来源活动 / 组合子活动</th><th>发券方式</th><th>手机号 / oneID</th><th>券归属主体</th><th>归属VIN</th><th>来源员工 / 账号</th><th>主角色 / 命中角色</th><th>来源门店</th><th>参与记录 / 子执行</th><th>sceneId</th><th>领取时间</th><th>来源确认时间</th><th>券状态</th><th>核销状态</th><th>操作</th></tr></thead><tbody>' + renderClaimRows() + '</tbody></table></div>' + window.SACommon.pagination(1994) + '</div>';
+    claimResults = data.claimRows;
+    var coupons = new Map(data.claimRows.map(function (row) { return [row.templateId,row.coupon]; }));
+    var options = Array.from(coupons,function (item) { return '<option value="' + esc(item[0]) + '">' + esc(item[1]) + '</option>'; }).join('');
+    var head = claimColumns.map(function (col) { return '<th>' + col.label + '</th>'; }).join('');
+    return '<form id="claim-filters">' + renderFilters(claimFields()) + '<datalist id="claim-coupons">' + options + '</datalist></form>' +
+      '<div class="panel"><div class="panel-head"><div class="panel-title">券实例记录 <span class="panel-subtitle">一张券一行，按卡券领取ID关联参与记录</span></div><div class="toolbar"><span class="data-updated">数据更新时间：2026-08-21 14:00</span><button class="button" data-export type="button">导出</button></div></div>' +
+      '<div class="table-shell"><table class="data-table claim-table"><thead><tr>' + head + '<th>操作</th></tr></thead><tbody>' + renderClaimRows() +
+      '</tbody></table></div><div class="pagination-row" data-claim-count aria-live="polite">共 ' + claimResults.length + ' 条</div></div>';
+  }
+
+  function claimVin(row) {
+    return page === 'coupon-claim' || row.vin === '-' ? row.vin : row.vin.slice(0,3) + '******' + row.vin.slice(-4);
   }
 
   function customerFields() {
@@ -501,19 +629,19 @@
     var expiredCount = instances.filter(function (row) { return row.status === '已过期'; }).length;
     var rows = instances.map(function (row) {
       var relationTarget = row.childExecutionId && row.childExecutionId !== '-' ? row.childExecutionId : row.participationId;
-      return '<tr><td><a class="link-action" data-view-claim="' + esc(row.id) + '">' + esc(row.id) + '</a></td><td class="wrap"><strong>' + esc(row.coupon) + '</strong><br><span class="panel-subtitle">' + esc(row.templateId) + '</span></td><td class="wrap">' + claimActivityCell(row) + '</td><td class="wrap"><a class="link-action" data-cross-participation="' + esc(relationTarget) + '">' + esc(row.participationId) + '</a>' + (row.childExecutionId && row.childExecutionId !== '-' ? '<br><span class="panel-subtitle">' + esc(row.childExecutionId) + '</span>' : '') + '</td><td>' + esc(row.vin) + '</td><td>' + esc(row.claimed) + '</td><td>' + status(row.status) + '</td><td>' + status(row.redemptionStatus || '未核销') + '<br><span class="panel-subtitle">' + esc(row.redeemedAt || '-') + '</span></td><td><a class="link-action" data-view-claim="' + esc(row.id) + '">查看券实例</a></td></tr>';
+      return '<tr><td><a class="link-action" data-view-claim="' + esc(row.id) + '">' + esc(row.id) + '</a></td><td class="wrap"><strong>' + esc(row.coupon) + '</strong><br><span class="panel-subtitle">' + esc(row.templateId) + '</span></td><td class="wrap">' + claimActivityCell(row) + '</td><td class="wrap"><a class="link-action" data-cross-participation="' + esc(relationTarget) + '">' + esc(row.participationId) + '</a>' + (row.childExecutionId && row.childExecutionId !== '-' ? '<br><span class="panel-subtitle">' + esc(row.childExecutionId) + '</span>' : '') + '</td><td>' + esc(claimVin(row)) + '</td><td>' + esc(row.claimed) + '</td><td>' + status(row.status) + '</td><td>' + status(row.redemptionStatus || '未核销') + '<br><span class="panel-subtitle">' + esc(row.redeemedAt || '-') + '</span></td><td><a class="link-action" data-view-claim="' + esc(row.id) + '">查看券实例</a></td></tr>';
     }).join('');
     return '<div class="customer-detail-banner"><div><span>客户卡券详情 · 功能上线后数据</span><h2>' + esc(customer.mobile) + '</h2><p>' + esc(customer.oneId) + ' · ' + esc(customer.vins.join('、')) + '</p></div><div class="customer-source-card"><small>来源员工账号</small><strong>' + esc(customer.employee) + ' / ' + esc(customer.sourceAccountId) + '</strong><span>' + esc(customer.store) + '</span></div></div>' +
       '<div class="detail-summary customer-detail-summary"><div><span>券实例数</span><strong>' + instances.length + '</strong></div><div><span>未核销</span><strong>' + pendingCount + '</strong></div><div><span>已核销</span><strong>' + redeemedCount + '</strong></div><div><span>已过期</span><strong>' + expiredCount + '</strong></div></div>' +
       '<div class="feature-scope-note"><strong>查看口径：</strong>只展示最终来源员工账号为当前行员工、且在功能上线后产生的有效或已过期券实例；真正已失效的券实例不纳入。普通活动按参与记录关联，组合活动同时保留父参与记录与子活动执行明细。</div>' +
-      '<div class="panel"><div class="panel-head"><div class="panel-title">客户券实例 <span class="panel-subtitle">共 ' + instances.length + ' 张；导出时一张券实例一行</span></div><div class="toolbar"><button class="button" data-export type="button">导出当前客户</button></div></div><div class="table-shell"><table class="data-table"><thead><tr><th>券实例ID</th><th>卡券</th><th>来源活动 / 组合子活动</th><th>参与记录 / 子执行</th><th>归属VIN</th><th>领取时间</th><th>券状态</th><th>核销状态 / 时间</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+      '<div class="panel"><div class="panel-head"><div class="panel-title">客户券实例 <span class="panel-subtitle">共 ' + instances.length + ' 张；导出时一张券实例一行</span></div><div class="toolbar"><button class="button" data-export type="button">导出当前客户</button></div></div><div class="table-shell"><table class="data-table"><thead><tr><th>卡券领取ID</th><th>卡券</th><th>来源活动 / 组合子活动</th><th>参与记录 / 子执行</th><th>归属VIN</th><th>领取时间</th><th>券状态</th><th>核销状态 / 时间</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
 
   function redemptionFields() {
     return [
       {label:'核销时间',type:'text',value:'2026-07-11 至 2026-07-17'},
       {label:'核销流水',placeholder:'请输入核销流水'},
-      {label:'券实例ID',placeholder:'请输入券实例ID'},
+      {label:'卡券领取ID',placeholder:'请输入卡券领取ID'},
       {label:'卡券名称',type:'select',options:data.meta.coupons},
       {label:'来源员工',placeholder:'姓名 / 工号 / 账号，模糊匹配'},
       {label:'来源门店',type:'select',options:data.meta.stores},
@@ -534,7 +662,7 @@
 
   function renderRedemptionPage() {
     return renderFilters(redemptionFields()) + '<div class="panel"><div class="panel-head"><div class="panel-title">卡券核销记录 <span class="panel-subtitle">同时保留来源门店和实际核销门店</span></div><div class="toolbar"><button class="button" data-export type="button">导出</button></div></div>' +
-      '<div class="table-shell"><table class="data-table"><thead><tr><th>核销流水</th><th>券实例ID / 名称</th><th>来源活动</th><th>来源员工 / 账号</th><th>主角色</th><th>来源门店</th><th>归属主体 / 实际核销用户</th><th>实际核销门店</th><th>跨店核销</th><th>业务单号</th><th>核销时间</th><th>订单金额</th><th>补贴金额</th><th>状态</th><th>操作</th></tr></thead><tbody>' + renderRedemptionRows() + '</tbody></table></div>' + window.SACommon.pagination(682) + '</div>';
+      '<div class="table-shell"><table class="data-table"><thead><tr><th>核销流水</th><th>卡券领取ID / 名称</th><th>来源活动</th><th>来源员工 / 账号</th><th>主角色</th><th>来源门店</th><th>归属主体 / 实际核销用户</th><th>实际核销门店</th><th>跨店核销</th><th>业务单号</th><th>核销时间</th><th>订单金额</th><th>补贴金额</th><th>状态</th><th>操作</th></tr></thead><tbody>' + renderRedemptionRows() + '</tbody></table></div>' + window.SACommon.pagination(682) + '</div>';
   }
 
   function renderContent(current) {
@@ -556,7 +684,7 @@
     if (!app) return;
     var originalActivityPage = window.ActivityConfigPages && window.ActivityConfigPages.isPage(page);
     var pageActions = originalActivityPage ? window.ActivityConfigPages.pageActions(page) : (page === 'coupon-customer-detail' ? '<button class="button" data-customer-back type="button">返回客户列表</button><button class="button primary" data-export type="button">导出当前客户</button>' : '<button class="button" data-export type="button">导出</button>');
-    var infoStrip = originalActivityPage ? window.ActivityConfigPages.infoStrip(page) : '数据范围：总部 / 东风日产 / 全部授权区域 <span class="permission-note">演示数据均已脱敏</span>' + (page === 'coupon-customer' || page === 'coupon-customer-detail' ? ' <span class="permission-note">仅功能上线后数据</span>' : '');
+    var infoStrip = originalActivityPage ? window.ActivityConfigPages.infoStrip(page) : '数据范围：总部 / 东风日产 / 全部授权区域 <span class="permission-note">' + (page === 'coupon-claim' ? '演示数据：VIN 完整显示，手机号与 oneID 已脱敏' : '演示数据均已脱敏') + '</span>' + (page === 'coupon-customer' || page === 'coupon-customer-detail' ? ' <span class="permission-note">仅功能上线后数据</span>' : '');
     app.innerHTML = '<div class="workspace">' +
       '<div class="crumb-bar"><span>工作台</span><span class="crumb-sep">›</span><span>' + current.center + '</span><span class="crumb-sep">›</span><span>' + current.menu + '</span></div>' +
       centerTabs(current) +
@@ -589,6 +717,12 @@
 
   window.getCurrentPage = function () { return page; };
   window.SAApp = { navigate:navigate, render:render, pages:pageMap };
+
+  document.addEventListener('submit', function (event) {
+    if (!event.target.matches('#claim-filters')) return;
+    event.preventDefault();
+    queryClaims(event.target);
+  });
 
   document.addEventListener('click', function (event) {
     var reportTarget;
@@ -634,6 +768,24 @@
       return;
     }
     var isActivityReport = page === 'activity-overview' || page === 'activity-participation' || page === 'coupon-customer';
+    if (page === 'coupon-claim') {
+      if (event.target.closest('[data-export]')) { exportClaims(); return; }
+      if (event.target.closest('[data-query]')) return; // 表单提交统一处理点击和回车。
+      if (event.target.closest('[data-reset]')) {
+        var form = document.getElementById('claim-filters');
+        form.reset();
+        queryClaims(form);
+        window.SACommon.showToast('筛选条件已重置');
+        return;
+      }
+      var toggle = event.target.closest('[data-filter-toggle]');
+      if (toggle) {
+        filtersExpanded = toggle.closest('.filter-panel').classList.toggle('expanded');
+        toggle.textContent = filtersExpanded ? '收起 ⌃' : '展开 ⌄';
+        toggle.setAttribute('aria-expanded',String(filtersExpanded));
+        return;
+      }
+    }
     if (event.target.closest('[data-export]')) {
       window.SACommon.showToast(isActivityReport
         ? '原型演示：已按当前条件导出' + (reportActivityFilter.selectedIds.length ? reportActivityFilter.selectedIds.length + '个活动' : '全部活动') + '数据'
@@ -727,7 +879,7 @@
     ]);
     var validation = '<div class="timeline">' + row.validation.map(function (item) { return '<div class="timeline-item"><strong>' + esc(item) + '</strong><span>' + row.participated + '</span></div>'; }).join('') + '</div>';
     var coupons = row.coupons.length ? row.coupons.map(function (coupon) { return '<a class="link-action" data-cross-coupon="' + coupon + '">' + coupon + '</a>'; }).join('<br>') : '<span class="panel-subtitle">未中奖，本活动已参与且来源已确认</span>';
-    var scope = row.dataScope ? window.SACommon.detailSection('数据范围','<div class="feature-scope-note in-drawer"><strong>' + esc(row.dataScope) + '</strong>：本记录参与ID与券实例ID关联为新增目标能力，不代表现网接口已完成。</div>') : '';
+    var scope = row.dataScope ? window.SACommon.detailSection('数据范围','<div class="feature-scope-note in-drawer"><strong>' + esc(row.dataScope) + '</strong>：本记录参与ID与卡券领取ID关联为新增目标能力，不代表现网接口已完成。</div>') : '';
     window.SACommon.openDrawer('活动参与详情', window.SACommon.detailSection('参与信息',basic) + window.SACommon.detailSection('来源信息',source) + window.SACommon.detailSection('准入校验节点',validation) + window.SACommon.detailSection('关联卡券',coupons) + scope);
   }
 
@@ -735,11 +887,12 @@
     var row = data.claimRows.find(function (item) { return item.id === id; });
     if (!row) return;
     var coupon = window.SACommon.detailGrid([
-      ['券实例ID',row.id],['券状态',status(row.status),true],['模板ID',row.templateId],['卡券名称',row.coupon],
-      ['来源活动',row.comboId ? row.comboId + ' / ' + row.comboName + ' → ' + row.activityId + ' / ' + row.activity : row.activityId + ' / ' + row.activity],['发券方式',row.mode],['领取时间',row.claimed],['来源确认时间',row.confirmed],['核销状态',status(row.redemptionStatus || (row.status === '已核销' ? '已核销' : '未核销')),true],['核销时间',row.redeemedAt || '--']
+      ['卡券领取ID',row.id],['券状态',status(row.status),true],['卡券ID',row.templateId],['卡券名称',row.coupon],
+      ['活动ID',row.activityId],['核销码',row.redemptionCode],['卡券到期日期',row.expiryDate],
+      ['来源活动',row.comboId ? row.comboId + ' / ' + row.comboName + ' → ' + row.activityId + ' / ' + row.activity : row.activityId + ' / ' + row.activity],['发券方式',row.mode],['领取时间',row.claimed],['来源确认时间',row.confirmed],['核销状态',status(row.redemptionStatus || (row.status === '已核销' ? '已核销' : '未核销')),true],['核销时间',row.redeemedAt || '-']
     ]);
     var owner = window.SACommon.detailGrid([
-      ['手机号',row.mobile],['oneID',row.oneId],['券归属主体',status(row.owner),true],['归属VIN',row.vin],['当前VIN可绑定oneID数',String(row.boundCount)]
+      ['手机号',row.mobile],['oneID',row.oneId],['券归属主体',status(row.owner),true],['归属VIN',claimVin(row)],['当前VIN可绑定oneID数',String(row.boundCount)]
     ]);
     var source = window.SACommon.detailGrid([
       ['来源渠道','SA动态二维码'],['来源员工',employeeInfo(row).name],['来源账号',employeeInfo(row).accountId],['员工主角色',employeeInfo(row).primaryRole],['实际命中角色',employeeInfo(row).matchedRoles.join('、')],['来源门店',row.store],['sceneId',row.sceneId],['scanId',row.scanId],['活动参与记录ID','<a class="link-action" data-cross-participation="' + (row.childExecutionId && row.childExecutionId !== '-' ? row.childExecutionId : row.participationId) + '">' + row.participationId + '</a>',true],['子活动执行明细ID',row.childExecutionId || '--']
@@ -752,7 +905,7 @@
     var row = data.redemptionRows.find(function (item) { return item.id === id; });
     if (!row) return;
     var basic = window.SACommon.detailGrid([
-      ['核销流水',row.id],['核销状态',status(row.status),true],['券实例ID',row.couponId],['卡券名称',row.coupon],
+      ['核销流水',row.id],['核销状态',status(row.status),true],['卡券领取ID',row.couponId],['卡券名称',row.coupon],
       ['来源活动',row.activity],['归属主体',row.owner],['实际核销用户',row.actualUser],['业务单号',row.order]
     ]);
     var stores = window.SACommon.detailGrid([
