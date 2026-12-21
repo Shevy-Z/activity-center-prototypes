@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>工作台｜SA选择活动</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#eceef1; color:#161616; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif }
+    .canvas { display:grid; justify-items:center; align-content:center; min-height:100vh; padding:24px }
+    .phone { container-type:inline-size; width:min(390px,100%); box-shadow:0 18px 45px rgba(28,34,41,.18) }
+    .screen { display:flex; flex-direction:column; min-height:216.41cqw; background:#edeff4 }
+    /* 图标和系统栏取自原图，应用名称及链接由页面排版。坐标以原图宽度 1170 为基准。 */
+    .system, .icon { background-image:url("assets/images/enterprise-workbench.jpg"); background-repeat:no-repeat; background-size:100cqw auto }
+    h1 { margin:0; height:23.33cqw; font-size:0 }
+    .tabs { margin-top:auto; height:23.25cqw; background-position:center bottom }
+    .group { background:white; border-radius:2.3cqw; margin:2.56cqw 2.82cqw 0 }
+    .apps { margin-top:.51cqw; padding-top:4.1cqw }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:27.18cqw }
+    .app { display:flex; flex-direction:column; align-items:center; padding-top:2.05cqw; border-radius:2cqw; text-align:center; color:inherit; text-decoration:none }
+    .icon { display:block; flex:none; width:11.795cqw; height:11.795cqw; background-position:calc(-1cqw * var(--x) / 11.7) calc(-1cqw * var(--y) / 11.7) }
+    .label { width:5.12em; margin-top:3cqw; font-size:3.59cqw; line-height:1.14; overflow-wrap:anywhere }
+    .service:hover, .service:active { background:#f0f6ff }
+    .service:focus-visible { outline:2px solid #2478ea; outline-offset:-2px }
+    .recent h2 { height:12.82cqw; margin:0; padding:2.82cqw; color:#a9a9a9; font-size:3.59cqw; font-weight:400 }
+    .recent h2::after { content:""; float:right; width:1.65cqw; height:1.65cqw; margin:.95cqw .75cqw 0 0; border:solid #c9c9c9; border-width:.36cqw .36cqw 0 0; transform:rotate(45deg) }
+    .recent .icon { border-radius:50% }
+    .more { padding-top:4.1cqw; margin-bottom:7.5cqw }
+    .tools { position:fixed; right:20px; bottom:20px; display:flex; gap:10px }
+    .tools a,.tools button { font:inherit; font-size:14px; line-height:1.4; font-weight:600; padding:10px 16px; border:1px solid #d2def6; border-radius:24px; color:#315efb; background:white; text-decoration:none; cursor:pointer }
+    .tools a { background:#315efb; color:white; box-shadow:0 8px 24px rgba(49,94,251,.2) }
+    @media(max-width:920px) { .tools { position:static; justify-content:center; padding:16px 0 max(16px,env(safe-area-inset-bottom)) } }
+    @media(max-width:430px) {
+      .canvas { display:block; padding:0 }
+      .phone { width:100%; box-shadow:none }
+      .screen { min-height:100dvh }
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <main class="phone">
+      <div class="screen">
+        <h1 class="system">工作台</h1>
+        <section class="group grid apps" aria-label="企业应用">
+          <div class="app"><span class="icon" style="--x:102;--y:351"></span><span class="label">车管家应用助手</span></div>
+          <div class="app"><span class="icon" style="--x:378;--y:351"></span><span class="label">企业名片</span></div>
+          <div class="app"><span class="icon" style="--x:654;--y:351"></span><span class="label">门店群</span></div>
+          <div class="app"><span class="icon" style="--x:930;--y:351"></span><span class="label">东风南方</span></div>
+          <div class="app"><span class="icon" style="--x:102;--y:669"></span><span class="label">东风日产官方小程序</span></div>
+          <a class="app service" href="sa-workbench.html"><span class="icon" style="--x:378;--y:669"></span><span class="label">东风日产售后服务助手</span></a>
+          <div class="app"><span class="icon" style="--x:654;--y:669"></span><span class="label">交付工作提醒</span></div>
+          <div class="app"><span class="icon" style="--x:930;--y:669"></span><span class="label">NEV交付助手</span></div>
+          <div class="app"><span class="icon" style="--x:102;--y:987"></span><span class="label">NEV数据分析助手</span></div>
+          <div class="app"><span class="icon" style="--x:378;--y:987"></span><span class="label">社区问答</span></div>
+          <div class="app"><span class="icon" style="--x:654;--y:987"></span><span class="label">SOP任务提醒</span></div>
+        </section>
+        <section class="group recent">
+          <h2>用过的小程序</h2>
+          <div class="grid">
+            <div class="app"><span class="icon" style="--x:102;--y:1485"></span><span class="label">群发消息功能助手</span></div>
+            <div class="app"><span class="icon" style="--x:378;--y:1485"></span><span class="label">微信发票助手</span></div>
+          </div>
+        </section>
+        <div class="group grid more"><div class="app"><span class="icon" style="--x:102;--y:1878"></span><span class="label">更多</span></div></div>
+        <div class="system tabs" role="img" aria-label="消息、文档、通讯录、工作台（当前）、我"></div>
+      </div>
+    </main>
+  </div>
+  <nav class="tools" aria-label="原型导航">
+    <button type="button" data-page-spec>功能说明</button>
+    <a href="../index.html" data-activity-home-button>← 返回首页</a>
+  </nav>
+  <script src="../docs/page-spec-entry.js?v=20261123" data-page="mobile.sa-workbench"></script>
+</body>
+</html>

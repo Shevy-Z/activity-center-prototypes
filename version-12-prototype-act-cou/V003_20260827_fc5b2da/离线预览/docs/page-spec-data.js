@@ -7949,10 +7949,22 @@ window.EmployeePageSpecs = {
     },
     "mobile.sa-workbench": {
       "id": "mobile.sa-workbench",
-      "title": "售后服务助手工作台 · 一人一码",
+      "title": "SA选择活动 · 工作台与售后服务助手",
       "area": "mobile",
       "route": "sa-workbench",
       "fields": [
+        {
+          "module": "工作台",
+          "name": "东风日产售后服务助手",
+          "type": "URL / Action",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "从原型首页点击“SA选择活动”进入工作台。点击应用区第二行第二列的图标或名称，打开东风日产售后服务助手。其余应用、小程序和底部导航仅作展示。",
+          "key": "a.service.href",
+          "origin": "工作台应用入口",
+          "source": "mobile/enterprise-workbench.html",
+          "data": "mobile/sa-workbench.html"
+        },
         {
           "module": "员工身份",
           "name": "员工姓名",
@@ -7991,8 +8003,8 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "工作台依据交接截图呈现；姓名周凯为当前原型展示值，尚未接服务助手人员接口。",
-        "商城订单右侧“一人一码”进入原有员工选择活动页面，不直接生成sceneId。",
+        "工作台按应用网格展示入口。售后服务助手中的周凯为演示员工。",
+        "点击“商城订单”右侧的“一人一码”进入活动选择页，确认活动和有效期后再生成二维码。",
         "权益核销、商城订单、角色切换和底部导航保留截图展示，不承诺均可点击或已接业务。"
       ],
       "pending": [],
@@ -8034,7 +8046,7 @@ window.EmployeePageSpecs = {
           "type": "Array<URL>",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "依次展示员工选择活动、用户扫码聚合页、我的二维码、我的分享数据。",
+          "description": "依次展示“SA选择活动”“用户扫码聚合页”“我的二维码”“我的分享数据”。",
           "key": "index.links",
           "origin": "活动中心/服务助手既有数据",
           "source": "index.html",
@@ -8043,7 +8055,7 @@ window.EmployeePageSpecs = {
       ],
       "rules": [
         "原型导航入口只负责跳转，不维护活动、角色、来源或券数据。",
-        "员工选择活动入口先到工作台，再经一人一码进入选择页。"
+        "点击“SA选择活动”先进入工作台，点击“东风日产售后服务助手”，再点“一人一码”进入活动选择页。"
       ],
       "pending": [],
       "source": "index.html"

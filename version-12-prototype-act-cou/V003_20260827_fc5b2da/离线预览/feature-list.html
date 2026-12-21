@@ -125,7 +125,7 @@
       </div>
       <div class="actions">
         <button type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5zM14 9.5h2"/></svg>打印 / 保存 PDF</button>
-        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx?v=20261221-claim"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
+        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx?v=20261221-workbench"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
       </div>
     </div>
     <div class="tools">
@@ -228,7 +228,7 @@
           <tr><td>53</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-poster-preview" target="_blank" rel="noopener" title="打开对应页面">预览与分享</a></td><td>生成海报后可以继续编辑、保存到相册或发起微信分享。</td><td>既有</td><td></td><td>服务助手</td><td>客户海报隐藏员工账号、工号、角色及二维码期限。保存与分享仅模拟反馈。</td></tr>
         </tbody>
         <tbody id="select" data-area="mobile">
-          <tr><td>54</td><td></td><td></td><td><span><a href="mobile/sa-workbench.html" target="_blank" rel="noopener" title="打开原型">员工选择活动</a><button class="info" aria-label="查看员工选择活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-select"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>工作台入口</td><td>在售后服务助手工作台点击“商城订单”右侧的“一人一码”，进入选择活动页。</td><td>既有</td><td></td><td>服务助手</td><td>工作台用截图演示入口。进入后先查看活动，不直接生成二维码。</td></tr>
+          <tr><td>54</td><td></td><td></td><td><span><a href="mobile/enterprise-workbench.html" target="_blank" rel="noopener" title="打开原型">SA选择活动</a><button class="info" aria-label="查看SA选择活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-select"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>企业工作台入口</td><td>从「SA选择活动」进入企业工作台，点击第二行的「东风日产售后服务助手」。在助手工作台点击「一人一码」，进入选择活动页。</td><td>修改</td><td></td><td>服务助手</td><td>「一人一码」位于售后服务助手工作台的「商城订单」右侧。进入后先选择活动，再生成二维码。</td></tr>
           <tr><td>55</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-select" target="_blank" rel="noopener" title="打开对应页面">员工分享权限</a></td><td>查看账号、门店、有效角色和主角色。活动已启用、投放有效且员工有权限时才可选。</td><td>既有</td><td></td><td>服务助手</td><td>员工须在职、账号有效，唯一所属门店须在范围内，且至少一个有效角色匹配。</td></tr>
           <tr><td>56</td><td></td><td></td><td></td><td>选择与全选</td><td>按号码级、绑车级和认证级查看普通及组合活动。默认全选，可单独勾选或取消。</td><td>既有</td><td></td><td>服务助手</td><td>未命中的活动不参与全选。选择数无业务上限，未选择时禁用生成按钮。</td></tr>
           <tr><td>57</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-select-activity-detail" target="_blank" rel="noopener" title="打开对应页面">活动详情</a></td><td>查看名称、时间、适用范围、领券方式、参与规则、卡券、权益与互斥关系。</td><td>既有</td><td></td><td>服务助手</td><td>查看详情不改变勾选。组合活动的实际奖励由客户扫码时的车辆决定。</td></tr>
@@ -352,8 +352,8 @@
         <button type="button" data-page-spec data-spec-key="mobile.sa-poster-preview">预览与分享</button>
       </section>
       <section id="refs-select" hidden>
-        <h2>员工选择活动 · 字段说明</h2>
-        <button type="button" data-page-spec data-spec-key="mobile.sa-workbench">工作台</button>
+        <h2>SA选择活动 · 字段说明</h2>
+        <button type="button" data-page-spec data-spec-key="mobile.sa-workbench">企业工作台与售后服务助手</button>
         <button type="button" data-page-spec data-spec-key="mobile.sa-select">选择活动</button>
         <button type="button" data-page-spec data-spec-key="mobile.sa-select-activity-detail">活动详情</button>
         <button type="button" data-page-spec data-spec-key="mobile.sa-empty">无活动</button>
