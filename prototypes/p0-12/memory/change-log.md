@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- 活动表单、选择门店和清空确认弹窗、SA 活动池及门店范围说明统一提示。适用门店为空时，默认品牌对应的全部门店可参与。选店弹窗打开时暂时隐藏悬浮的返回首页按钮，避免遮挡确认操作。 [活动表单](../index.html#activity-form) · [SA 活动池](../index.html?sidebar=employee-sharing#sa-pool) · [79c8d00](https://github.com/Shevy-Z/activity-center-prototypes/commit/79c8d00)
 - 通过员工分享入口打开 SA 活动池校验时，左侧使用组合活动列表的完整菜单并高亮“SA活动池校验”。普通入口的侧栏保持不变。点击“保客活动创建”先打开活动列表，点击“新增”进入基本信息。点击“组合活动列表”打开组合活动列表。 [活动池校验](../index.html?sidebar=employee-sharing#sa-pool) · [290b991](https://github.com/Shevy-Z/activity-center-prototypes/commit/290b991)
 - 从 V001 左侧的“保客活动”展开“活动设置”，点击“SA活动池校验”即可打开 P0-12 的活动池校验页，显示员工分享后台侧栏并选中“SA活动池校验”。 [V001 活动列表](../../activity-coupon-access/V001_20261208/activity-list.html) · [活动池校验](../index.html?sidebar=employee-sharing#sa-pool) · [bf54e77](https://github.com/Shevy-Z/activity-center-prototypes/commit/bf54e77)
 - 从 SA 后台打开活动池校验时，共享侧栏的“保客活动创建”和“组合活动列表”分别进入 V001 基本信息页和组合活动列表。“保客活动互斥关系”只显示名称，不再跳转。常规入口的菜单保持原样。
