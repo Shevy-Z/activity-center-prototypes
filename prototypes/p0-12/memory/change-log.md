@@ -2,6 +2,7 @@
 
 ## 2026-12-21
 
+- 从 V001 左侧的“保客活动”展开“活动设置”，点击“SA活动池校验”即可打开 P0-12 的活动池校验页，显示员工分享后台侧栏并选中“SA活动池校验”。 [V001 活动列表](../../activity-coupon-access/V001_20261208/activity-list.html) · [活动池校验](../index.html?sidebar=employee-sharing#sa-pool) · [bf54e77](https://github.com/Shevy-Z/activity-center-prototypes/commit/bf54e77)
 - 从 SA 后台打开活动池校验时，共享侧栏的“保客活动创建”和“组合活动列表”分别进入 V001 基本信息页和组合活动列表。“保客活动互斥关系”只显示名称，不再跳转。常规入口的菜单保持原样。
 - 对应发布提交为 [ca91d72](https://github.com/Shevy-Z/activity-center-prototypes/commit/ca91d72)。
 
