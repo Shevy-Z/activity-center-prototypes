@@ -388,16 +388,6 @@
     ];
   }
 
-  function renderFunnel(items) {
-    var max = Math.max.apply(null, items.map(function (item) { return item.value; }));
-    return '<div class="panel"><div class="panel-head"><div class="panel-title">卡券转化漏斗 <span class="panel-subtitle">按员工来源券实例统计</span></div></div><div class="panel-body"><div class="funnel-list">' + items.map(function (item, index) {
-      var percent = Math.round(item.value / max * 100);
-      var previous = index ? items[index - 1].value : max;
-      var stepRate = index ? (item.value / previous * 100).toFixed(1) + '%' : '100%';
-      return '<div class="funnel-row"><span class="funnel-label">' + esc(item.label) + '</span><span class="funnel-track"><span class="funnel-fill" style="width:' + percent + '%"></span></span><strong>' + item.value.toLocaleString() + '</strong><small>' + stepRate + '</small></div>';
-    }).join('') + '</div></div></div>';
-  }
-
   function renderCouponOverviewRows() {
     return data.couponOverview.rows.map(function (row) {
       return '<tr><td>' + employeeCell(row) + '</td><td>' + roleCell(row) + '</td><td>' + esc(row.store) + '</td><td class="wrap">' + esc(row.couponId) + '<br>' + esc(row.coupon) + '</td><td class="wrap">' + (row.comboId ? '<strong>' + esc(row.comboId) + ' / ' + esc(row.comboName) + '</strong><br>' + esc(row.activity) + '<br><span class="panel-subtitle">' + esc(row.segment) + '</span>' : esc(row.activity)) + '</td><td>' + esc(row.mode) + '</td><td class="number"><a class="link-action" href="#coupon-claim">' + row.issued + '</a></td><td class="number">' + row.active + '</td><td class="number"><a class="link-action" href="#coupon-redeem">' + row.redeemed + '</a></td><td class="number">' + row.expired + '</td><td>' + row.redemptionRate + '</td><td class="number">' + row.cross + '</td><td>' + row.last + '</td><td><a class="link-action" href="#coupon-claim">查看明细</a></td></tr>';
@@ -405,8 +395,7 @@
   }
 
   function renderCouponOverview() {
-    return renderFilters(couponOverviewFields()) + renderKpis(data.couponOverview.kpis) +
-      '<div class="overview-grid">' + renderFunnel(data.couponOverview.funnel) + renderRanks('员工领券排行（可切换核销数 / 核销率）', data.couponOverview.ranks) + '</div>' +
+    return renderFilters(couponOverviewFields()) +
       '<div class="panel"><div class="panel-head"><div class="panel-title">员工分享卡券汇总 <span class="panel-subtitle">默认按来源员工账号 + 卡券模板汇总；组合活动按子活动拆行</span></div><div class="toolbar"><span class="data-updated">数据更新时间：2026-08-20 16:30</span><button class="button" data-export type="button">导出</button></div></div>' +
       '<div class="table-shell"><table class="data-table"><thead><tr><th>来源员工 / 账号</th><th>主角色</th><th>来源门店</th><th>卡券ID / 名称</th><th>来源活动 / 子活动</th><th>发券方式</th><th>发放数</th><th>激活数</th><th>核销数</th><th>过期数</th><th>核销率</th><th>跨店核销数</th><th>最后发放时间</th><th>操作</th></tr></thead><tbody>' + renderCouponOverviewRows() + '</tbody></table></div>' + window.SACommon.pagination(1986) + '</div>';
   }

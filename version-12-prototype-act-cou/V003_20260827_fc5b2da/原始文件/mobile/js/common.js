@@ -19,6 +19,7 @@
   function openSheet(content, options) {
     var root = document.getElementById('sheetRoot');
     if (!root) return;
+    clearTimeout(closeSheet.timer);
     var extraClass = options && options.className ? ' ' + options.className : '';
     root.innerHTML = '<div class="sheet-mask" data-close-sheet></div><section class="bottom-sheet' + extraClass + '" role="dialog" aria-modal="true">' + content + '</section>';
     requestAnimationFrame(function () { root.classList.add('open'); });
@@ -28,7 +29,8 @@
     var root = document.getElementById('sheetRoot');
     if (!root) return;
     root.classList.remove('open');
-    setTimeout(function () { root.innerHTML = ''; }, 180);
+    clearTimeout(closeSheet.timer);
+    closeSheet.timer = setTimeout(function () { root.innerHTML = ''; }, 180);
   }
 
   document.addEventListener('click', function (event) {

@@ -32,18 +32,14 @@
       nextSceneId: 'SCN-20260820-10045-0032',
       snapshotVersion: 'V3',
       generatedAt: '2026-08-20 16:10:00',
-      expiresAt: '2026-08-20 16:40:00',
+      expiresAt: '2026-08-20 16:15:00',
       configVersion: 'QR-TTL-V6',
       durationOptions: [
-        {minutes:5,label:'5分钟'},
-        {minutes:30,label:'30分钟'},
-        {minutes:60,label:'1小时'},
-        {minutes:360,label:'6小时'},
-        {minutes:720,label:'12小时'},
-        {minutes:1440,label:'1天'},
-        {minutes:-1,label:'长期有效',note:'至活动有效期'}
+        {minutes:5,label:'5分钟',note:'5分钟后失效'},
+        {minutes:1440,label:'1天',note:'24小时后失效'},
+        {minutes:-1,label:'长期有效',note:'至所选活动全部结束'}
       ],
-      defaultMinutes: 30,
+      defaultMinutes: 5,
       minMinutes: 5,
       maxMinutes: 1440,
       allowActivityEnd: true

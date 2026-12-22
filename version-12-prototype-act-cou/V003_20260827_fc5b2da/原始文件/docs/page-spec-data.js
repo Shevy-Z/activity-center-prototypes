@@ -1,6 +1,6 @@
 window.EmployeePageSpecs = {
   "project": "SA个人动态二维码获客与归因",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "modelNote": "类型是当前原型的逻辑数据模型，不是已确定的数据库列或接口契约。必填区分人工输入与只读展示；未实现与待确认规则在说明中明确标注。",
   "specs": {
     "backend.activity-overview": {
@@ -1363,69 +1363,10 @@ window.EmployeePageSpecs = {
           "key": "generatedAt / expiresAt / participated / confirmed / claimed / redeemedAt / updated",
           "source": "backend/js/app.js",
           "data": "backend/mock/data.js"
-        },
-        {
-          "module": "员工分享卡券报表",
-          "name": "领券数",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Integer ≥0",
-          "description": "按实际生成券实例计数；一参与可发多张券，不能用参与记录数直接代替券数。",
-          "origin": "卡券实例记录",
-          "key": "coupons / issued / couponCount / instances.length",
-          "source": "backend/js/app.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "员工分享卡券报表",
-          "name": "已激活数",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Integer ≥0",
-          "description": "读取激活实例汇总；与已核销数、已过期数分别展示，完整状态集合口径待正式统计接口。",
-          "origin": "卡券实例生命周期汇总",
-          "key": "active",
-          "source": "backend/js/app.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "员工分享卡券报表",
-          "name": "已核销数",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Integer ≥0",
-          "description": "按成功核销券实例统计，展示词统一使用核销；是否撤销冲回由核销业务接口确认。",
-          "origin": "成功核销实例汇总",
-          "key": "redeemed / redeemedCount",
-          "source": "backend/js/app.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "员工分享卡券报表",
-          "name": "卡券核销率",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Percent / Decimal",
-          "description": "示例按已核销/已发放；展示读取统计值，零分母与撤销重算策略待正式接口确认。",
-          "origin": "卡券统计",
-          "key": "redemptionRate / redeemed / issued",
-          "source": "backend/js/app.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "员工分享卡券报表",
-          "name": "跨店核销数",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Boolean / Integer",
-          "description": "查询是/否为布尔筛选，汇总数按来源门店不等于实际核销门店的券/核销记录统计；不调整来源归属。",
-          "origin": "来源门店与核销门店比较",
-          "key": "cross / sourceStore / redeemStore",
-          "source": "backend/js/app.js",
-          "data": "backend/mock/data.js"
         }
       ],
       "rules": [
+        "数据总览在筛选区下方直接展示员工分享卡券汇总表。",
         "按最终来源员工账号和券实例汇总；组合活动按子活动拆行。",
         "核销口径使用已核销/核销率；报表示例值不替代真实聚合接口。"
       ],
@@ -5091,7 +5032,7 @@ window.EmployeePageSpecs = {
           "type": "Array<Integer>",
           "required": "是（至少1项）",
           "editable": "是",
-          "description": "固定5—1440分钟，-1表示长期ACTIVITY_END；示例候选5、30、60、360、720、1440、-1。",
+          "description": "仅支持5分钟（5）、1天（1440）、长期有效（-1，ACTIVITY_END）。",
           "key": "durationOptions",
           "origin": "活动中心/服务助手既有数据",
           "source": "backend/js/activity-config.js",
@@ -5103,7 +5044,7 @@ window.EmployeePageSpecs = {
           "type": "Integer",
           "required": "是",
           "editable": "是",
-          "description": "默认值必须属于已启用候选；员工生成前抽屉默认选中，不允许自由输入任意时长。",
+          "description": "初始默认5分钟，默认值必须为已启用的时长。员工生成前自动选中该值，不支持自由输入。",
           "key": "defaultMinutes",
           "origin": "活动中心/服务助手既有数据",
           "source": "backend/js/activity-config.js",
@@ -5123,7 +5064,7 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "固定有效时长为5分钟至1440分钟；-1表示ACTIVITY_END长期有效。",
+        "固定时长仅可选5分钟或1天。长期有效（-1）以所选活动中最晚的结束时间为准。",
         "至少保留一个可选时长，默认值必须属于已启用选项。",
         "仅影响新码；长期有效按本次冻结活动中最晚截止时间计算expiresAt，旧码保持生成版本。"
       ],
@@ -5413,7 +5354,7 @@ window.EmployeePageSpecs = {
           "type": "Integer / Enum",
           "required": "是（默认预选）",
           "editable": "是",
-          "description": "候选读取后台durationOptions/defaultMinutes，固定5分钟到1天；长期按冻结集合最晚结束。取消不生成，确认才提交。",
+          "description": "候选和默认值取自后台 durationOptions 和 defaultMinutes。可选5分钟、1天、长期有效，初始默认5分钟。长期有效的二维码在所选活动全部结束时失效。取消不生成，确认才提交。",
           "key": "pendingDurationMinutes",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -5832,7 +5773,7 @@ window.EmployeePageSpecs = {
           "type": "Integer / Enum",
           "required": "是（默认预选）",
           "editable": "是",
-          "description": "候选读取后台durationOptions/defaultMinutes，固定5分钟到1天；长期按冻结集合最晚结束。取消不生成，确认才提交。",
+          "description": "候选和默认值取自后台 durationOptions 和 defaultMinutes。可选5分钟、1天、长期有效，初始默认5分钟。长期有效的二维码在所选活动全部结束时失效。取消不生成，确认才提交。",
           "key": "pendingDurationMinutes",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",

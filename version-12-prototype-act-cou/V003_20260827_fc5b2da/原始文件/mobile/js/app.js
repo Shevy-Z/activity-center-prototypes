@@ -774,11 +774,10 @@
     state.pendingDurationMinutes = data.qr.defaultMinutes;
     var options = data.qr.durationOptions.map(function (item) {
       var checked = item.minutes === state.pendingDurationMinutes;
-      var note = item.minutes === -1 ? item.note : item.minutes + '分钟';
-      return '<label class="duration-choice ' + (checked ? 'active' : '') + '"><input type="radio" name="qrDuration" data-duration-choice value="' + item.minutes + '"' + (checked ? ' checked' : '') + '><span><strong>' + esc(item.label) + '</strong><small>' + esc(note) + '</small></span><i></i></label>';
+      return '<label class="duration-choice ' + (checked ? 'active' : '') + '"><input type="radio" name="qrDuration" data-duration-choice value="' + item.minutes + '"' + (checked ? ' checked' : '') + '><span><strong>' + esc(item.label) + '</strong><small>' + esc(item.note) + '</small></span><i></i></label>';
     }).join('');
     var warning = state.durationAction === 'regenerate' ? '<div class="leave-note compact"><strong>重新生成规则</strong><span>新码生效后旧码不再接受新扫码；已建立会话提交时仍会重新校验。</span></div>' : '';
-    common.openSheet('<div class="duration-drawer"><div class="sheet-head"><h2>选择二维码有效期</h2><button data-close-sheet type="button">关闭</button></div><p>可选5分钟至1天，或长期有效至所选活动结束</p><div class="duration-choice-grid">' + options + '</div><div class="duration-preview"><span>默认已选</span><strong data-duration-preview>' + durationLabel(state.pendingDurationMinutes) + '</strong><small data-duration-expiry>预计失效：' + qrExpiryText(state.pendingDurationMinutes) + '</small></div>' + warning + '<button class="sheet-primary" data-confirm-duration="' + state.durationAction + '" type="button">' + (state.durationAction === 'regenerate' ? '按此有效期重新生成' : '确认并生成二维码') + '</button><button class="sheet-secondary" data-close-sheet type="button">取消</button></div>', {className:'duration-sheet'});
+    common.openSheet('<div class="duration-drawer"><div class="sheet-head"><h2>选择二维码有效期</h2><button data-close-sheet type="button">关闭</button></div><p>可选5分钟、1天或长期有效</p><div class="duration-choice-grid">' + options + '</div><div class="duration-preview"><span>当前选择</span><strong data-duration-preview>' + durationLabel(state.pendingDurationMinutes) + '</strong><small data-duration-expiry>预计失效：' + qrExpiryText(state.pendingDurationMinutes) + '</small></div>' + warning + '<button class="sheet-primary" data-confirm-duration="' + state.durationAction + '" type="button">' + (state.durationAction === 'regenerate' ? '按此有效期重新生成' : '确认并生成二维码') + '</button><button class="sheet-secondary" data-close-sheet type="button">取消</button></div>', {className:'duration-sheet'});
   }
 
   function regenerateQr() {

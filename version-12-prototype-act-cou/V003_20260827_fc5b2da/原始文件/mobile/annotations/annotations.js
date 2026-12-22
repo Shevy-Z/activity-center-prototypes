@@ -26,7 +26,7 @@ window.AnnotationData = {
       functionDesc: '生成前从后台候选项选择固定时长或长期有效，默认值预选。',
       permissionScope: '当前有分享权限的员工。',
       dataSource: '后台二维码参数配置。',
-      valueLogic: '固定时长5分钟至1天；长期有效截止到冻结活动中最晚结束时间。',
+      valueLogic: '可选5分钟、1天、长期有效，初始默认5分钟。长期有效的二维码在所选活动全部结束时失效。',
       fieldDesc: '有效期模式、时长、预计失效时间。',
       interactionDesc: '确认后生成；取消不生成。',
       judgeRule: '不可自由输入。',

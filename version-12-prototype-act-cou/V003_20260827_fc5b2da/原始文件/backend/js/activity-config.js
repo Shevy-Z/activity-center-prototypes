@@ -544,6 +544,8 @@
       '<div class="detail-page-footer"><button class="button" data-placement-back type="button">返回列表</button><button class="button primary" data-placement-edit="' + row.id + '" type="button">编辑配置</button></div>';
   }
 
+  var durationChoices = data.saQrSettings.durationOptions.slice();
+
   function durationLabel(minutes) {
     if (minutes === -1) return '长期有效';
     if (minutes === 1440) return '1天';
@@ -554,11 +556,15 @@
   function renderQrSettings() {
     var settings = data.saQrSettings;
     return placementTabs('qr') + '<div class="rule-alert"><strong>生效范围：</strong>配置只影响之后新生成的二维码；既有二维码保留生成时的有效期和配置版本。</div>' +
-      '<section class="activity-form-section" data-anno="qr-duration-settings"><div class="form-section-head"><div><h2>二维码有效时长</h2><p>分享员工生成前只能从已启用选项中选择，默认勾选默认值。</p></div><span class="lock-badge">固定5分钟—1天 / 长期有效</span></div>' +
-      '<div class="qr-setting-layout"><div class="qr-setting-block"><h3>可选时长</h3><p>固定时长限制为5分钟至1天；长期有效截止到本次二维码冻结活动中最晚结束时间。</p><div class="duration-option-grid">' + settings.durationOptions.map(function (minutes) {
-        var note = minutes === -1 ? '至活动有效期' : minutes + '分钟';
-        return '<label class="duration-setting-card' + (minutes === -1 ? ' activity-end' : '') + '"><input type="checkbox" data-ttl-option value="' + minutes + '" checked><span><strong>' + durationLabel(minutes) + '</strong><small>' + note + '</small></span></label>';
-      }).join('') + '</div></div><div class="qr-setting-block default-setting"><h3>默认值</h3><p>服务助手打开有效期抽屉时默认选中。</p><select data-ttl-default>' + settings.durationOptions.map(function (minutes) { return '<option value="' + minutes + '"' + (minutes === settings.defaultMinutes ? ' selected' : '') + '>' + durationLabel(minutes) + '</option>'; }).join('') + '</select><div class="setting-meta"><span>当前版本</span><strong>' + esc(settings.version) + '</strong><span>最后更新</span><strong>' + settings.updated + ' · ' + esc(settings.operator) + '</strong></div></div></div>' +
+      '<section class="activity-form-section" data-anno="qr-duration-settings"><div class="form-section-head"><div><h2>二维码有效时长</h2><p>员工生成二维码时，只能选择已启用的时长。</p></div><span class="lock-badge">5分钟 / 1天 / 长期有效</span></div>' +
+      '<div class="qr-setting-layout"><div class="qr-setting-block"><h3>可选时长</h3><p>至少启用一项。选择长期有效时，二维码在所选活动全部结束时失效。</p><div class="duration-option-grid">' + durationChoices.map(function (minutes) {
+        var note = minutes === -1 ? '至活动结束' : (minutes === 1440 ? '24小时后失效' : '5分钟后失效');
+        var enabled = settings.durationOptions.indexOf(minutes) !== -1;
+        return '<label class="duration-setting-card' + (minutes === -1 ? ' activity-end' : '') + '"><input type="checkbox" data-ttl-option value="' + minutes + '"' + (enabled ? ' checked' : '') + '><span><strong>' + durationLabel(minutes) + '</strong><small>' + note + '</small></span></label>';
+      }).join('') + '</div></div><div class="qr-setting-block default-setting"><h3>默认值</h3><p>服务助手打开有效期抽屉时默认选中。</p><select data-ttl-default>' + durationChoices.map(function (minutes) {
+        var disabled = settings.durationOptions.indexOf(minutes) === -1;
+        return '<option value="' + minutes + '"' + (minutes === settings.defaultMinutes ? ' selected' : '') + (disabled ? ' disabled' : '') + '>' + durationLabel(minutes) + '</option>';
+      }).join('') + '</select><div class="setting-meta"><span>当前版本</span><strong>' + esc(settings.version) + '</strong><span>最后更新</span><strong>' + settings.updated + ' · ' + esc(settings.operator) + '</strong></div></div></div>' +
       '<div class="activity-form-footer qr-setting-footer"><span>固定时长保存durationMinutes；长期有效保存ACTIVITY_END模式并按活动截止时间计算expiresAt</span><div><button class="button" data-ttl-reset type="button">恢复当前配置</button><button class="button primary" data-ttl-save type="button">保存配置</button></div></div></section>';
   }
 
@@ -872,7 +878,7 @@
       var defaultDuration = Number(document.querySelector('[data-ttl-default]').value);
       if (!enabledDurations.length) { common.showToast('请至少保留一个可选时长'); return true; }
       if (enabledDurations.indexOf(defaultDuration) === -1) { common.showToast('默认值必须属于已启用时长'); return true; }
-      if (enabledDurations.some(function (minutes) { return minutes !== -1 && (minutes < 5 || minutes > 1440); })) { common.showToast('固定有效时长必须在5分钟至1天之间'); return true; }
+      if (enabledDurations.some(function (minutes) { return durationChoices.indexOf(minutes) === -1; })) { common.showToast('可选时长仅支持5分钟、1天或长期有效'); return true; }
       data.saQrSettings.durationOptions = enabledDurations;
       data.saQrSettings.defaultMinutes = defaultDuration;
       data.saQrSettings.allowActivityEnd = enabledDurations.indexOf(-1) >= 0;
@@ -1018,6 +1024,11 @@
   }
 
   function handleChange(event) {
+    if (event.target.matches('[data-ttl-option]')) {
+      var option = document.querySelector('[data-ttl-default] option[value="' + event.target.value + '"]');
+      if (option) option.disabled = !event.target.checked;
+      return;
+    }
     if (event.target.matches('[data-activity-share-icon]')) {
       var iconInput = event.target;
       var iconFile = iconInput.files && iconInput.files[0];

@@ -69,10 +69,10 @@ window.AnnotationData = {
       functionDesc: '配置员工生成前可选择的固定时长、长期有效选项和默认值。',
       permissionScope: '活动分享运营管理员。',
       dataSource: '二维码参数配置。',
-      valueLogic: '固定时长5—1440分钟；长期有效截止到冻结活动最晚结束时间。',
+      valueLogic: '可选5分钟、1天、长期有效，初始默认5分钟。长期有效的二维码在所选活动全部结束时失效。',
       fieldDesc: '固定候选时长、长期有效、默认值、配置版本。',
       interactionDesc: '保存后只影响新生成二维码。',
-      judgeRule: '默认值必须属于候选集合。',
+      judgeRule: '至少启用一个时长，默认值必须属于已启用选项。',
       exceptionRule: '既有码不回写新参数。',
       otherDesc: 'sceneId生成时冻结员工、账号、角色、门店和活动集合。'
     }

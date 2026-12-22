@@ -583,10 +583,14 @@ body.sa-blue-context { --brand: #2f80c5; --brand-dark: #24679d; --brand-soft: #e
 .vehicle-unbound-card strong { margin: 3px 0; color: #6f561f; font-size: 14px; }
 .vehicle-unbound-card em { color: #9a7a3e; font-style: normal; font-size: 9px; }
 .vehicle-unbound-card button { flex: 0 0 auto; height: 32px; padding: 0 12px; color: #fff; background: var(--brand); border-radius: 16px; }
+@media (max-width: 640px) {
+  #sheetRoot.open:has(.duration-sheet) ~ [data-activity-home-button] { visibility: hidden; }
+}
 .duration-sheet { max-height: 88vh; overflow-y: auto; }
 .duration-drawer > p { margin: 5px 0 14px; color: var(--text-3); font-size: 11px; }
 .duration-choice-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .duration-choice { min-height: 58px; padding: 9px 11px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); border-radius: 6px; }
+.duration-choice:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .duration-choice.active { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 1px rgba(47,128,197,.06); }
 .duration-choice input { position: absolute; opacity: 0; pointer-events: none; }
 .duration-choice span { min-width: 0; flex: 1; }

@@ -54,8 +54,8 @@
     saQrSettings: {
       minMinutes: 5,
       maxMinutes: 1440,
-      durationOptions: [5,30,60,360,720,1440,-1],
-      defaultMinutes: 30,
+      durationOptions: [5,1440,-1],
+      defaultMinutes: 5,
       allowActivityEnd: true,
       version: 'QR-TTL-V6',
       updated: '2026-08-14 10:20:00',
