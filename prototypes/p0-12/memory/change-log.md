@@ -1,5 +1,9 @@
 # 项目变更记录
 
+## 2026-12-25
+
+- 从员工分享入口进入“SA活动池校验”时，共用侧栏的“活动分享配置”更名为“SA分享配置”。点击后进入 V003 的配置列表，常规入口的侧栏保持不变。 [SA 活动池](../index.html?sidebar=employee-sharing#sa-pool) · [SA分享配置](../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html#sa-placement-manage) · [46e42d8](https://github.com/Shevy-Z/activity-center-prototypes/commit/46e42d8)
+
 ## 2026-12-21
 
 - 活动表单、选择门店和清空确认弹窗、SA 活动池及门店范围说明统一提示。适用门店为空时，默认品牌对应的全部门店可参与。选店弹窗打开时暂时隐藏悬浮的返回首页按钮，避免遮挡确认操作。 [活动表单](../index.html#activity-form) · [SA 活动池](../index.html?sidebar=employee-sharing#sa-pool) · [79c8d00](https://github.com/Shevy-Z/activity-center-prototypes/commit/79c8d00)
