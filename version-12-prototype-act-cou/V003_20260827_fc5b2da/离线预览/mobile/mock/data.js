@@ -140,8 +140,8 @@
     ],
     // Display-only examples until this employee has a product scan in this browser.
     productCustomerExamples: [
-      {customer:{id:'CUS-20261224-007721',oneId:'OID****7721',mobile:'136****7721'}, at:'2026-12-24 15:08', items:['1','3'], ordered:[]},
-      {customer:{id:'CUS-20260821-006638',oneId:'OID****6638',mobile:'135****6638'}, at:'2026-12-24 14:22', items:['2'], ordered:['2']}
+      {customer:{id:'CUS-20261224-007721',oneId:'OID****7721',mobile:'136****7721',vins:['LVH******4528']}, at:'2026-12-24 15:08', items:['1','3'], ordered:[]},
+      {customer:{id:'CUS-20260821-006638',oneId:'OID****6638',mobile:'135****6638',vins:['LVH******9216']}, at:'2026-12-24 14:22', items:['2'], ordered:['2']}
     ],
     customerCoupons: [
       {

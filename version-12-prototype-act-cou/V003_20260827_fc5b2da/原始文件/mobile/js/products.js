@@ -107,6 +107,14 @@ window.createProductSharing = function createProductSharing(ui) {
     return {id:customerId, oneId, mobile};
   }
 
+  // Resolve the demo user's vehicles at read time, including scans saved before VIN display.
+  function scanCustomer(scan) {
+    const person = scan.customer || visitor();
+    const {user, vehicles} = window.SAFrontData;
+    if (person.oneId !== user.oneId) return person;
+    return {...person, vins:[...(person.vins || []), ...vehicles.map(vehicle=>vehicle.vin)]};
+  }
+
   // One visit may cover several products. Attribute each order to the exact visit and SKU.
   function customerVisits() {
     load();
@@ -122,7 +130,7 @@ window.createProductSharing = function createProductSharing(ui) {
       // Earlier demo visits used the same simulated customer and encoded the timestamp in the visit ID.
       const created = scan.created || parseInt(scan.id.split('-')[0],36);
       return {
-        customer:scan.customer || visitor(), at:stamp(created).slice(0,16), items:scan.items,
+        customer:scanCustomer(scan), at:stamp(created).slice(0,16), items:scan.items,
         ordered:(ordersByVisit.get(scan.id) || []).filter(o=>o.code===scan.code).map(o=>o.item)
       };
     });

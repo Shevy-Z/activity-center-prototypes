@@ -548,6 +548,16 @@
     return {label:'待核销',className:'pending'};
   }
 
+  function maskedVin(value) {
+    const vin = String(value || '').trim().toUpperCase();
+    return /^[A-Z0-9]{3}[A-Z0-9*]+[A-Z0-9]{4}$/.test(vin) ? vin.slice(0,3)+'******'+vin.slice(-4) : '';
+  }
+
+  function customerVinLine(customer) {
+    if (!customer.vins.length && !customer.scanCount) return '';
+    return `<p class="customer-vins">VIN　${esc(customer.vins.join('、') || '暂无关联车辆')}</p>`;
+  }
+
   function visibleCustomers(filters = {}) {
     const scope = filters.customerScope || 'all';
     const keyword = (filters.customerQuery || '').toLowerCase();
@@ -558,12 +568,17 @@
     function profile(person) {
       if (!byCustomer.has(person.oneId)) {
         byCustomer.set(person.oneId, {
-          id:person.id, mobile:person.mobile, vins:person.vins || [],
+          id:person.id, mobile:person.mobile, vins:new Set(),
           couponInstances:[], lastClaimed:'', pendingCount:0, redeemedCount:0, expiredCount:0,
           goods:new Map(), lastScan:'', scanCount:0, orderCount:0
         });
       }
-      return byCustomer.get(person.oneId);
+      const item = byCustomer.get(person.oneId);
+      for (const value of person.vins || []) {
+        const vin = maskedVin(value);
+        if (vin) item.vins.add(vin);
+      }
+      return item;
     }
 
     // Join by customer within the current employee account, never by a masked phone number.
@@ -607,6 +622,7 @@
     const customers = [];
     for (const item of byCustomer.values()) {
       if (!item.scanCount && !item.couponInstances.length) continue;
+      item.vins = Array.from(item.vins);
       if (keyword && ![item.mobile,item.id,...item.vins].some(v=>v.toLowerCase().includes(keyword))) continue;
       item.orderStatus = item.orderCount ? '已下单' : '未下单';
       if (filters.customerOrderStatus && filters.customerOrderStatus !== item.orderStatus) continue;
@@ -673,7 +689,7 @@
         ${item.example?'<small>示例</small>':''}
         <span aria-hidden="true">›</span>
       </div>
-      ${item.vins.length?`<p>VIN　${esc(item.vins.join('、'))}</p>`:''}
+      ${customerVinLine(item)}
       ${item.scanCount?`<div class="customer-scan-time">最近扫码 ${esc(item.lastScan)} ${orderBadge(item.orderCount)}</div>`:''}
       ${scanInfo(item)}${coupons}
     </button>`;
@@ -729,7 +745,7 @@
     const hero = `<section class="customer-detail-hero">
       <span>当前员工来源客户</span><h2>${esc(customer.mobile)}</h2>
       <p>客户编号　${esc(customer.id)}</p>
-      ${customer.vins.length?`<p>VIN　${esc(customer.vins.join('、'))}</p>`:''}
+      ${customerVinLine(customer)}
     </section>`;
     const coupons = customer.couponCount ? `<div class="customer-instance-title"><strong>券实例明细</strong>
       <span>${filtered?'符合筛选条件':'功能上线后'} · ${customer.couponCount} 张</span></div>
