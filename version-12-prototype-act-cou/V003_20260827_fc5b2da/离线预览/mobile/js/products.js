@@ -25,7 +25,7 @@ window.createProductSharing = function createProductSharing(ui) {
     if (!persisted) return;
     try {
       const raw = localStorage.getItem(storageKey);
-      if (raw) ledger = JSON.parse(raw);
+      ledger = raw ? JSON.parse(raw) : {shares:[], scans:[], orders:[]};
     } catch (_) { persisted = false; }
   }
   function save() {
@@ -43,8 +43,9 @@ window.createProductSharing = function createProductSharing(ui) {
       render();
       return;
     }
-    if (event.key !== storageKey) return;
+    if (event.key !== storageKey && event.key !== null) return;
     load();
+    if (['sa-customer-list','sa-customer-detail'].includes(route())) return ui.refreshCustomers();
     if (['sa-product-list','sa-product-qr','sa-qr-list','sa-data-overview'].includes(route())) render();
   });
 
@@ -97,10 +98,36 @@ window.createProductSharing = function createProductSharing(ui) {
   function arrive(share) {
     if (visitFor(share)) return;
     const id = uid();
-    ledger.scans.push({id, code:share.code, items:share.products.map(p=>p.id)});
+    ledger.scans.push({id, code:share.code, items:share.products.map(p=>p.id), created:Date.now(), customer:visitor()});
     save();
     history.replaceState(null,'','#product-list?share=' + share.code + '&visit=' + id);
   }
+  function visitor() {
+    const {customerId, oneId, mobile} = window.SAFrontData.user;
+    return {id:customerId, oneId, mobile};
+  }
+
+  // One visit may cover several products. Attribute each order to the exact visit and SKU.
+  function customerVisits() {
+    load();
+    if (!ledger.scans.length) {
+      return window.SAFrontData.productCustomerExamples.map(visit=>({...visit, example:true}));
+    }
+    const ordersByVisit = new Map();
+    for (const order of ledger.orders) {
+      if (!ordersByVisit.has(order.visit)) ordersByVisit.set(order.visit, []);
+      ordersByVisit.get(order.visit).push(order);
+    }
+    return ledger.scans.map(scan=>{
+      // Earlier demo visits used the same simulated customer and encoded the timestamp in the visit ID.
+      const created = scan.created || parseInt(scan.id.split('-')[0],36);
+      return {
+        customer:scan.customer || visitor(), at:stamp(created).slice(0,16), items:scan.items,
+        ordered:(ordersByVisit.get(scan.id) || []).filter(o=>o.code===scan.code).map(o=>o.item)
+      };
+    });
+  }
+
   function customerRoute(page, product) {
     return `${page}?share=${hashParam('share')}&visit=${hashParam('visit')}` + (product ? '&item=' + product.id : '');
   }
@@ -419,6 +446,6 @@ window.createProductSharing = function createProductSharing(ui) {
     if (action==='submit') placeOrder(share,p);
   });
 
-  return {routes, view, tabs, generate, historyItems, historyRows, expiry, back, afterRender,
+  return {routes, view, tabs, generate, historyItems, historyRows, expiry, back, afterRender, customerVisits, photo,
     selection:()=>selectionMode, count:()=>ledger.orders.length};
 };

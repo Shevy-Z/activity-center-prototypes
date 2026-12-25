@@ -63,6 +63,7 @@
       guideMaxLength: 24
     },
     user: {
+      customerId: 'CUS-20260821-008862',
       oneId: 'OID****8862',
       mobile: '138****5678',
       defaultVehicleId: 'vehicle-1'
@@ -136,6 +137,11 @@
         coupons:[{name:'认证车主精品代金券',quantity:'1张',valid:'领取后60天'}],
         benefits:[{name:'认证车主专属服务标识',note:'认证关系有效期内'}]
       }
+    ],
+    // Display-only examples until this employee has a product scan in this browser.
+    productCustomerExamples: [
+      {customer:{id:'CUS-20261224-007721',oneId:'OID****7721',mobile:'136****7721'}, at:'2026-12-24 15:08', items:['1','3'], ordered:[]},
+      {customer:{id:'CUS-20260821-006638',oneId:'OID****6638',mobile:'135****6638'}, at:'2026-12-24 14:22', items:['2'], ordered:['2']}
     ],
     customerCoupons: [
       {

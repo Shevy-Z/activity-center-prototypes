@@ -6585,6 +6585,18 @@ window.EmployeePageSpecs = {
           "origin": "服务助手 · 我的分享数据",
           "source": "mobile/js/app.js",
           "data": "mobile/js/products.js"
+        },
+        {
+          "module": "数据入口",
+          "name": "客户",
+          "type": "Tab",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "进入客户列表，查看扫过商品码或通过活动领券的客户。",
+          "key": "#sa-customer-list",
+          "origin": "服务助手 · 我的分享数据",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
         }
       ],
       "rules": [
@@ -7231,11 +7243,23 @@ window.EmployeePageSpecs = {
     },
     "mobile.sa-customer-list": {
       "id": "mobile.sa-customer-list",
-      "title": "我的分享数据",
+      "title": "我的分享数据 · 客户",
       "area": "mobile",
       "route": "sa-customer-list",
       "step": 0,
       "fields": [
+        {
+          "module": "我的分享数据",
+          "name": "客户来源",
+          "required": "否",
+          "editable": "是",
+          "type": "Enum<String>",
+          "description": "默认显示“全部客户”。切换至“商品扫码”查看扫码客户，或切换至“活动领券”查看领券客户。",
+          "origin": "客户筛选",
+          "key": "state.customerScope",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
         {
           "module": "我的分享数据",
           "name": "查询客户",
@@ -7250,11 +7274,35 @@ window.EmployeePageSpecs = {
         },
         {
           "module": "我的分享数据",
+          "name": "商品名称",
+          "required": "否",
+          "editable": "是",
+          "type": "String",
+          "description": "在“商品扫码”中输入商品名称关键词，查找扫过含该商品的二维码的客户。留空时不限商品。",
+          "origin": "商品扫码筛选",
+          "key": "state.customerProductName",
+          "source": "mobile/js/app.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "我的分享数据",
+          "name": "下单状态",
+          "required": "否",
+          "editable": "是",
+          "type": "Enum<String>",
+          "description": "先按商品名称筛选，再汇总每位客户在匹配商品上的下单数。有成功订单即为“已下单”，零单为“未下单”。“全部”不限下单状态。",
+          "origin": "商品扫码筛选",
+          "key": "state.customerOrderStatus",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "我的分享数据",
           "name": "卡券名称",
           "required": "否",
           "editable": "是",
           "type": "String",
-          "description": "按卡券名称进行关键词包含匹配，不区分大小写。留空时不限名称。",
+          "description": "在“活动领券”中按卡券名称关键词匹配，不区分大小写。留空时不限名称。",
           "origin": "服务助手/用户端",
           "key": "state.customerCouponName",
           "source": "mobile/js/app.js",
@@ -7266,7 +7314,7 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "是",
           "type": "Enum<String>",
-          "description": "可选全部、已领券未核销、即将到期、已核销、已过期。已领券未核销仅包含尚未过期、仍可跟进的未核销券。即将到期为其中距到期日 0 至 7 天的券。",
+          "description": "在“活动领券”中可选全部、已领券未核销、即将到期、已核销、已过期。已领券未核销仅包含尚未过期、仍可跟进的未核销券。即将到期为其中距到期日 0 至 7 天的券。",
           "origin": "服务助手/用户端",
           "key": "state.customerCouponStatus",
           "source": "mobile/js/app.js",
@@ -7278,11 +7326,95 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Integer ≥0",
-          "description": "统计符合客户条件且至少有一张卡券同时符合名称、状态条件的客户人数，每位客户只计一次。",
-          "origin": "客户卡券记录",
+          "description": "统计当前筛选结果中的客户人数。同一员工名下的同一客户只计一人，哪怕该客户多次扫码或同时领过活动券。",
+          "origin": "本人商品扫码和活动领券记录",
           "key": "customers.length",
           "source": "mobile/js/app.js",
           "data": "mobile/mock/data.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "扫过商品码的客户数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "在“全部客户”中，统计至少有一条匹配商品扫码记录的客户人数。重复扫码只计一人。",
+          "origin": "本人商品扫码记录",
+          "key": "scanned",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "未下单客户数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "在“商品扫码”中，统计符合当前筛选条件且匹配商品下单数为零的客户人数。",
+          "origin": "本人的扫码客户及模拟订单",
+          "key": "orderCount = 0",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "扫码商品",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Image / String / Integer",
+          "description": "展示最近扫码的商品图片和名称。匹配多件商品时，标明不同商品的总件数。",
+          "origin": "本浏览器的商品扫码记录",
+          "key": "goods[0].product / goods.length",
+          "source": "mobile/js/app.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "下单状态标签",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Enum<String>",
+          "description": "汇总匹配商品的成功订单。至少一笔显示“已下单”，零笔显示“未下单”。",
+          "origin": "本浏览器的模拟订单",
+          "key": "orderCount / orderStatus",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "最近扫码时间",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "DateTime",
+          "description": "取该客户扫过的商品码中符合条件的最近一次扫码时间。",
+          "origin": "本浏览器的商品扫码记录",
+          "key": "lastScan / ledger.scans",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "扫码数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "按该客户有效扫码的次数统计。一次扫码即使包含多件商品也只计一次，同次访问中刷新和返回不重复计数。",
+          "origin": "本浏览器的商品扫码记录",
+          "key": "scanCount / ledger.scans",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "客户列表",
+          "name": "下单数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "统计该客户在符合条件的商品上成功提交的订单笔数，购买多件也只计一笔。",
+          "origin": "本浏览器的模拟订单",
+          "key": "orderCount / ledger.orders",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
         },
         {
           "module": "客户列表",
@@ -7290,7 +7422,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Integer ≥0",
-          "description": "列表汇总所有匹配客户的卡券张数，每位客户的卡片另列该客户的张数。按卡券领取ID逐张计数。",
+          "description": "在“活动领券”中汇总符合条件的券总数。客户卡片按卡券领取ID逐张计数。",
           "origin": "客户卡券记录",
           "key": "total / couponCount",
           "source": "mobile/js/app.js",
@@ -7434,9 +7566,9 @@ window.EmployeePageSpecs = {
           "type": "Object",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "按来源账号与 oneID 聚合客户，移动端不显示 oneID。已失效或已作废的券不参与查询与统计。",
-          "key": "customerCoupons.id / mobile / vins",
-          "origin": "服务助手/活动/卡券既有数据",
+          "description": "按当前员工账号和客户 oneID 合并扫码、领券记录。手机号和关联 VIN 脱敏显示，页面不展示 oneID。",
+          "key": "id / mobile / vins",
+          "origin": "商品扫码和活动领券客户信息",
           "source": "mobile/js/app.js",
           "data": "mobile/mock/data.js"
         },
@@ -7454,21 +7586,83 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "仅查询功能上线后由当前员工分享产生的客户与卡券。已失效、已作废的券不参与筛选与统计。",
-        "查询客户后，卡券名称和卡券状态必须在同一张券上同时满足。客户没有符合条件的券时不展示。",
-        "客户数、每位客户的券总数、各状态数量、即将到期标签和最近领券时间均按符合条件的卡券重新计算。",
-        "点击客户可查看符合条件的券。返回列表保留查询条件，点击“重置”清空客户和卡券名称，卡券状态恢复为“全部”。"
+        "“全部客户”合并本人商品扫码和活动领券客户。客户通过有效商品码进入商品列表即可显示，无需领券或下单。",
+        "客户按最近一次符合条件的扫码或领券时间从新到旧排列。",
+        "“商品扫码”支持按商品名称和下单状态筛选。只统计匹配商品的订单。例如客户扫到手表和门锁，只买了门锁，查“手表”时该客户为“未下单”。",
+        "“活动领券”仅展示上线后最终来源为本人的券。卡券名称与状态须同时匹配同一张券，已失效和已作废的券不参与筛选与统计。",
+        "点击客户查看符合筛选条件的明细，返回列表保留查询条件。可点击“重置”清除条件。",
+        "没有本地扫码记录时，商品扫码数据标注“示例”，不计入商品报表。首次有效扫码后，本浏览器的扫码记录替换示例。"
       ],
       "pending": [],
       "source": "mobile/docs/interaction.html"
     },
     "mobile.sa-customer-detail": {
       "id": "mobile.sa-customer-detail",
-      "title": "客户卡券详情",
+      "title": "客户详情",
       "area": "mobile",
       "route": "sa-customer-detail",
       "step": 0,
       "fields": [
+        {
+          "module": "商品扫码明细",
+          "name": "商品图片和名称",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Image / String",
+          "description": "按商品列出客户扫码时包含的商品。同一商品在多个码中出现时合并展示。",
+          "origin": "扫码所含商品",
+          "key": "商品 ID",
+          "source": "mobile/js/app.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "商品扫码明细",
+          "name": "最近扫码时间",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "DateTime",
+          "description": "客户最近一次通过有效商品码看到该商品的时间。",
+          "origin": "本浏览器的商品扫码记录",
+          "key": "ledger.scans",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品扫码明细",
+          "name": "扫码数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "客户每次扫到该商品记一次。一张码含多件商品时，各商品分别计一次。",
+          "origin": "本浏览器的商品扫码记录",
+          "key": "ledger.scans",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品扫码明细",
+          "name": "下单数",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Integer ≥0",
+          "description": "客户为该商品成功提交的订单笔数。其他商品的订单不计入本行。",
+          "origin": "本浏览器的模拟订单",
+          "key": "ledger.orders",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品扫码明细",
+          "name": "下单状态",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Enum<String>",
+          "description": "逐件商品标明“已下单”或“未下单”，只依据该客户对该商品的成功订单判断。",
+          "origin": "本浏览器的模拟订单",
+          "key": "goods[].orders",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
         {
           "module": "客户卡券详情",
           "name": "券实例",
@@ -7595,9 +7789,9 @@ window.EmployeePageSpecs = {
           "type": "Object",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "按来源账号与 oneID 聚合客户，移动端不显示 oneID。已失效或已作废的券不参与查询与统计。",
-          "key": "customerCoupons.id / mobile / vins",
-          "origin": "服务助手/活动/卡券既有数据",
+          "description": "按当前员工账号和客户 oneID 合并扫码、领券记录。手机号和关联 VIN 脱敏显示，页面不展示 oneID。",
+          "key": "id / mobile / vins",
+          "origin": "商品扫码和活动领券客户信息",
           "source": "mobile/js/app.js",
           "data": "mobile/mock/data.js"
         },
@@ -7639,7 +7833,8 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "从客户列表进入时，仅展示该客户满足当前查询条件的卡券，并按这些券统计数量。返回列表保留原查询条件。",
+        "详情沿用客户列表筛选范围。可查看商品扫码明细、券实例明细或两者。返回列表保留查询条件。",
+        "商品扫码明细按商品展示图片、名称、最近扫码时间、扫码数和下单数。仅有商品扫码记录时，不显示“发起活动分享”按钮。",
         "已过期的券可查看，但不计入待核销。已失效、已作废的券不展示。",
         "发起活动分享仅返回可分享池，不绑定目标客户，不建立原券到新券链路，不设置频次或长期未核销阈值。",
         "新码可转发，领券归属实际扫码并成功参与的用户。"
@@ -9694,7 +9889,7 @@ window.EmployeePageSpecs = {
       ],
       "rules": [
         "扫描有效的商品码或打开分享链接，仅展示该码包含的商品。缺少有效分享信息时，需从有效商品码进入。",
-        "一次有效扫码为码内每件商品各记一次扫码。从详情返回同一列表不重计。",
+        "进入有效分享的商品列表后，客户即出现在分享员工的客户列表中。每件商品各记一次扫码，同次访问刷新或从详情返回不重复计数。",
         "点击商品查看详情，查看商品或进入详情均不会产生订单。"
       ],
       "pending": [],
@@ -9925,7 +10120,8 @@ window.EmployeePageSpecs = {
       "rules": [
         "在“我的分享数据”中打开“商品”，按分享商品查看扫码数和下单数。",
         "例如一个码包含手表和门锁。顾客扫码一次，累计扫码数增加1，手表和门锁的扫码数各增加1。顾客一次下单购买两把门锁，只有门锁的下单数增加1。",
-        "前端演示仅使用同一浏览器中的本地数据，其他设备的扫码或下单结果不会同步。"
+        "前端演示仅使用同一浏览器中的本地数据，其他设备的扫码或下单结果不会同步。",
+        "在“客户”中选择“商品扫码”可按客户查看明细。客户列表中标注“示例”的记录不会计入本页。"
       ],
       "pending": [],
       "source": "mobile/docs/interaction.html"

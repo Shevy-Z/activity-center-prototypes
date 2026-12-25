@@ -178,20 +178,20 @@ window.AnnotationData = {
   }],
   'sa-customer-list': [{
     id: 1,
-    target: '.customer-scope-note',
-    title: '本人客户卡券',
+    target: '.customer-search',
+    title: '客户查询与跟进',
     position: {placement:'bottom-right',offsetX:-8,offsetY:8},
     sections: {
-      functionName: '客户卡券列表',
-      functionDesc: '按客户汇总最终来源员工账号为本人的上线后券实例。',
+      functionName: '客户列表',
+      functionDesc: '默认显示全部客户，可切换到“商品扫码”或“活动领券”。扫过有效商品码即可进入列表，无需下单或领券。',
       permissionScope: '当前服务助手登录员工本人。',
-      dataSource: '上线后参与记录、券实例与核销状态。',
-      valueLogic: '按当前账号和 oneID 汇总符合条件的券。列表、最近领券时间、各状态数量与详情均以这些券为准。页面隐藏 oneID。',
-      fieldDesc: '查询客户、卡券名称、卡券状态。支持脱敏手机号、客户编号或 VIN 后四位，卡券名称按关键词匹配。',
-      interactionDesc: '选择全部、已领券未核销、即将到期、已核销或已过期，点击查询。进入客户详情后可返回保留条件，点击重置恢复全部。',
-      judgeRule: '同一张券须同时符合卡券名称和状态。已领券未核销只含未过期的待核销券，即将到期只含今天至第 7 天内到期的待核销券。',
-      exceptionRule: '已失效和已作废的券不参与统计。没有匹配客户时可清除条件。',
-      otherDesc: '移动端不提供导出。示例参考日为 2026-08-27。'
+      dataSource: '本人的商品扫码记录、模拟订单、上线后归属本人的券实例及核销记录。',
+      valueLogic: '按当前员工账号和客户 oneID 合并记录。同一客户只计一人，不展示 oneID。手机号和 VIN 脱敏显示。',
+      fieldDesc: '可按脱敏手机号、客户编号或 VIN 后四位查询。商品扫码支持商品名称及下单状态，活动领券支持卡券名称及卡券状态。',
+      interactionDesc: '点击查询后选择客户查看明细。返回列表保留筛选条件，点击重置清除条件。',
+      judgeRule: '先按名称筛选商品，再按匹配商品的订单笔数判断客户是否下单。卡券名称和状态须同时匹配同一张券。',
+      exceptionRule: '已失效、已作废的券不参与统计。同次扫码访问刷新或返回商品列表不重复计数。',
+      otherDesc: '无本地扫码记录时展示标有“示例”的商品扫码数据。首次扫码后由本浏览器的记录替换。示例不计入商品报表。'
     }
   }],
   'sa-customer-detail': [{
@@ -201,7 +201,7 @@ window.AnnotationData = {
     position: {placement:'bottom-right',offsetX:-8,offsetY:8},
     sections: {
       functionName: '发起活动分享',
-      functionDesc: '员工自行判断是否再次促销，并从客户详情进入原普通活动分享流程。',
+      functionDesc: '详情含卡券时，员工可从底部按钮进入普通活动分享流程。仅有商品扫码记录时不显示该按钮。',
       permissionScope: '所有当前仍有活动分享权限的员工角色。',
       dataSource: '当前员工账号可分享活动池。',
       valueLogic: '新二维码不绑定当前客户，可被转发，不建立原券到新券的特殊链路。',
@@ -227,6 +227,23 @@ window.AnnotationData = {
       judgeRule: '参考日至到期日为0至7个自然日，且未核销、未过期、未失效、未作废。',
       exceptionRule: '缺失到期日或状态不符合时不展示Tag。',
       otherDesc: '不扩展自动补券、定向发券、Push、短信、消息或待办。'
+    }
+  }, {
+    id: 3,
+    target: '.customer-detail-hero',
+    title: '客户详情',
+    position: {placement:'top-right',offsetX:-8,offsetY:8},
+    sections: {
+      functionName: '商品扫码与活动领券明细',
+      functionDesc: '查看该客户扫过的商品及领取的活动券。详情沿用列表的筛选条件。',
+      permissionScope: '当前员工本人的来源客户。',
+      dataSource: '本浏览器的商品扫码记录、模拟订单及活动领券记录。',
+      valueLogic: '同一商品合并展示。一次扫码包含多件商品时，每件商品各计一次，每笔订单只计入所购商品。',
+      fieldDesc: '商品图片、商品名称、最近扫码时间、扫码数、下单数。卡券按张展示来源、时间和核销状态。',
+      interactionDesc: '返回列表时保留原查询条件。',
+      judgeRule: '同次访问刷新或返回不重复计数，购买多件也按实际订单笔数统计。',
+      exceptionRule: '只扫商品码、没有领券或下单的客户仍可查看商品明细。',
+      otherDesc: '手机号和 VIN 脱敏显示，不展示 oneID，不提供移动端导出。'
     }
   }]
 };

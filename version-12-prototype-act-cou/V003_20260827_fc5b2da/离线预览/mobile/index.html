@@ -6,7 +6,7 @@
   <link rel="icon" href="data:,">
   <title>门店员工动态二维码</title>
   <link rel="stylesheet" href="assets/css/global.css?v=20260827-1">
-  <link rel="stylesheet" href="assets/css/app.css?v=20261222-qr-report">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261225-customers">
   <link rel="stylesheet" href="assets/css/products.css?v=20261225-products">
   <link rel="stylesheet" href="annotations/annotation.css?v=20260827-1">
 </head>
@@ -19,20 +19,20 @@
   <div id="sheetRoot"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="mock/data.js?v=20261222-qr-report"></script>
+  <script src="mock/data.js?v=20261225-customers"></script>
   <script src="js/common.js?v=20261222-qr-report"></script>
   <script src="../share-data.js?v=20261225-products"></script>
   <script src="js/qrcode.js?v=2.0.4"></script>
-  <script src="js/products.js?v=20261225-products"></script>
-  <script src="js/app.js?v=20261225-products"></script>
+  <script src="js/products.js?v=20261225-customers"></script>
+  <script src="js/app.js?v=20261225-customers"></script>
   <script>
     window.AnnotationConfig = {
       projectId: "employee-inherited-mobile-20260820",
-      get dataVersion() { if (this.page() === "sa-select") return "20261225-products"; return /^sa-customer-/.test(this.page()) ? "20261221-customer-filter" : "20260827-1"; },
+      get dataVersion() { if (this.page() === "sa-select") return "20261225-products"; return /^sa-customer-/.test(this.page()) ? "20261225-customers" : "20260827-1"; },
       page: function () { return window.getCurrentPage ? window.getCurrentPage() : "sa-select"; }
     };
   </script>
-  <script src="annotations/annotations.js?v=20261225-products"></script>
+  <script src="annotations/annotations.js?v=20261225-customers"></script>
   <script src="annotations/annotation-runtime.js?v=20260827-1"></script>
 <a href="../index.html" data-activity-home-button aria-label="返回模块首页" style="position:fixed;right:20px;bottom:20px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:#315efb;color:#fff!important;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,&quot;Segoe UI&quot;,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;text-decoration:none!important;box-shadow:0 8px 24px rgba(49,94,251,.32);cursor:pointer">← 返回首页</a>
   <script src="../docs/page-spec-entry.js?v=20261123" data-area="mobile"></script>
