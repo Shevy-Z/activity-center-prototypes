@@ -120,12 +120,12 @@
   <main>
     <div class="intro">
       <div>
-        <h1>功能清单<small>V003　更新于 2026-12-17</small></h1>
+        <h1>功能清单<small>V003　更新于 2026-12-25</small></h1>
         <p>修订类型按 V003 原型范围标注。技术可行性待评估，原型使用演示数据。</p>
       </div>
       <div class="actions">
         <button type="button" onclick="window.print()"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5zM14 9.5h2"/></svg>打印 / 保存 PDF</button>
-        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx?v=20261222-qr"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
+        <a download="SA个人动态二维码获客与归因-功能清单-V003.xlsx" href="feature-list.xlsx?v=20261225-sa-products"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg>下载 Excel</a>
       </div>
     </div>
     <div class="tools">
@@ -137,7 +137,7 @@
       <select id="picker" aria-label="跳转至原型"></select>
       <input type="search" id="query" placeholder="搜索原型、功能或规则" aria-label="搜索原型、功能或规则">
       <button id="reset" type="button">清除筛选</button>
-      <span id="result" role="status">18 个原型 · 77 项功能</span>
+      <span id="result" role="status">21 个原型 · 89 项功能</span>
     </div>
     <div class="sheet" role="region" tabindex="0" aria-label="功能清单表格，可横向滚动">
       <table aria-label="SA个人动态二维码获客与归因功能清单">
@@ -179,23 +179,23 @@
           <tr><td>20</td><td></td><td><span>活动管理</span></td><td><span><a href="backend/index.html#activity-manage" target="_blank" rel="noopener" title="打开原型">普通活动</a><button class="info" aria-label="查看普通活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-ordinary"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td><a href="backend/index.html#activity-detail" target="_blank" rel="noopener" title="打开对应页面">列表与详情</a></td><td>从保客活动创建列表新增、查看、编辑或复制活动，核对卡券、权益、准入、授权范围与状态。</td><td>既有</td><td></td><td>web</td><td>详情只读。复制生成新草稿，清空允许分享角色，不复制投放关系。</td></tr>
           <tr><td>21</td><td></td><td></td><td></td><td><a href="backend/index.html#activity-create" target="_blank" rel="noopener" title="打开对应页面">第 1 步 · 基本信息</a></td><td>设置活动名称、品牌、业务子版块、活动时间、类型与触发方式。</td><td>既有</td><td></td><td>web</td><td>领券和抽奖的默认校验节点不同。活动启用后锁定触发方式。</td></tr>
           <tr><td>22</td><td></td><td></td><td></td><td>第 2 步 · 关联卡券</td><td>选择领券方式和门店来源，查看卡券ID、卡券名称、状态及适用范围。</td><td>修改</td><td></td><td>web</td><td>卡券表格只读，选择卡券按钮仅提供演示提示。</td></tr>
-          <tr><td>23</td><td></td><td></td><td></td><td>门店与分享角色</td><td>按组织树勾选门店，或下载模板、上传门店文件。可多选允许分享的服务助手角色。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。文件上传模拟回填 325 家门店。未选角色时无人可分享，启用后门店和角色锁定。</td></tr>
+          <tr><td>23</td><td></td><td></td><td></td><td>门店与分享角色</td><td>按组织树勾选门店，或下载模板、上传门店文件。可多选允许分享的服务助手角色。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。上传模拟回填325家门店。未选角色时无人可分享。活动启用后锁定原范围，可在「SA分享配置」另设门店和角色。</td></tr>
           <tr><td>24</td><td></td><td></td><td></td><td>第 3 步 · 活动对象</td><td>设置准入开关与等级。可多选进入活动、领券前、抽奖前或触发发券前校验。</td><td>既有</td><td></td><td>web</td><td>号码级按 oneID，绑车级按 VIN，认证级按认证关系。员工分享沿用该准入配置。</td></tr>
           <tr><td>25</td><td></td><td></td><td></td><td><a href="backend/index.html#activity-mutex" target="_blank" rel="noopener" title="打开对应页面">活动互斥关系</a></td><td>在活动对象中选择同级互斥活动，在互斥列表查看双方、主体、来源及生效状态。</td><td>既有</td><td></td><td>web</td><td>排除当前活动和后台统一推送活动。关闭准入或改变等级后清空互斥选择。</td></tr>
           <tr><td>26</td><td></td><td></td><td></td><td>第 4 步 · 分享与 SEO</td><td>填写分享标题、描述，分别上传 WAP/APP 和小程序图标，可选填 SEO 标题、关键词与描述。</td><td>既有</td><td></td><td>web</td><td>分享标题与描述必填。图标为 1∶1 的 JPG、PNG 或 GIF，每张不超过 2 MB。关键词用英文逗号分隔。</td></tr>
-          <tr><td>27</td><td></td><td></td><td></td><td>草稿、启用与关闭</td><td>允许先存草稿。最后一步校验分享文案，确认启用后查看详情，或从列表关闭活动。</td><td>既有</td><td></td><td>web</td><td>启用活动后仍需配置员工分享投放。关闭一项活动不影响同一二维码内的其他有效活动。</td></tr>
+          <tr><td>27</td><td></td><td></td><td></td><td>草稿、启用与关闭</td><td>允许先存草稿。最后一步校验分享文案，确认启用后查看详情，或从列表关闭活动。</td><td>既有</td><td></td><td>web</td><td>启用活动后仍需在「SA分享配置」中设置投放。关闭一项活动不影响同一二维码内的其他有效活动。</td></tr>
         </tbody>
         <tbody id="combo" data-area="backend">
           <tr><td>28</td><td></td><td></td><td><span><a href="backend/index.html#combo-manage" target="_blank" rel="noopener" title="打开原型">组合活动</a><button class="info" aria-label="查看组合活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-combo"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>组合活动管理</td><td>查看组合活动 ID、内部名称、用户端展示名称、子活动数量、门店、角色及状态，可新增、编辑或复制。</td><td>既有</td><td></td><td>web</td><td>复制为草稿，清空分享角色，不沿用原投放关系。</td></tr>
-          <tr><td>29</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-edit" target="_blank" rel="noopener" title="打开对应页面">父级授权</a></td><td>在父级统一维护展示名称、品牌、活动时间、适用门店与允许分享角色，保存草稿或启用。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。启用至少选一个角色，生效后锁定门店与角色，子活动沿用授权。</td></tr>
+          <tr><td>29</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-edit" target="_blank" rel="noopener" title="打开对应页面">父级授权</a></td><td>在父级统一维护展示名称、品牌、活动时间、适用门店与允许分享角色，保存草稿或启用。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。启用至少选一个角色。生效后锁定父级授权，子活动沿用。可在「SA分享配置」另设分享范围。</td></tr>
           <tr><td>30</td><td></td><td></td><td></td><td><a href="backend/index.html#combo-detail" target="_blank" rel="noopener" title="打开对应页面">子活动与奖励</a></td><td>查看子活动对应的人群包、卡券和权益，核对用户展示名称及参与规则。</td><td>既有</td><td></td><td>web</td><td>新增子活动仅作演示。用户只看到一张组合卡，同一 VIN 命中的子活动全部执行。</td></tr>
           <tr><td>31</td><td></td><td></td><td></td><td>参与与报表</td><td>按组合活动 ID 和 VIN 判断是否已参与，报表可追踪父参与记录及各子执行记录。</td><td>既有</td><td></td><td>web</td><td>同一辆车在同一组合活动内限参与一次，统计时按命中子活动拆行。</td></tr>
         </tbody>
         <tbody id="placement" data-area="backend">
-          <tr><td>32</td><td></td><td><span>分享投放</span></td><td><span><a href="backend/index.html#sa-placement-manage" target="_blank" rel="noopener" title="打开原型">活动分享配置</a><button class="info" aria-label="查看活动分享配置的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-placement"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>投放列表</td><td>查看配置名称、对象、活动数量、准入等级、范围、状态和操作人，进入新增、编辑或详情。</td><td>既有</td><td></td><td>web</td><td>活动本身的启用状态与员工分享投放状态分别维护。</td></tr>
-          <tr><td>33</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-edit" target="_blank" rel="noopener" title="打开对应页面">选择投放对象</a></td><td>切换普通活动或组合活动，在候选与已选列表中选择、移除和确认对象。</td><td>既有</td><td></td><td>web</td><td>每条配置只关联一个对象。普通活动须已启用，排除后台统一推送和用户行为触发。</td></tr>
-          <tr><td>34</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-detail" target="_blank" rel="noopener" title="打开对应页面">查看继承范围</a></td><td>核对所选对象的适用门店、分享角色、准入、卡券和权益，组合活动还显示子活动。</td><td>修改</td><td></td><td>web</td><td>适用门店为空时，默认品牌对应的全部门店可参与。门店和角色只读继承自普通活动或组合父级。详情展示当前范围，生成二维码时另存快照。</td></tr>
-          <tr><td>35</td><td></td><td></td><td></td><td>生效与停用</td><td>保存草稿、保存并生效，或在列表停用和重新启用投放。</td><td>既有</td><td></td><td>web</td><td>未配置允许分享角色时拦截生效。草稿和停用状态不进入有效投放范围。</td></tr>
+          <tr><td>32</td><td></td><td><span>分享投放</span></td><td><span><a href="backend/index.html#sa-placement-manage" target="_blank" rel="noopener" title="打开原型">SA分享配置</a><button class="info" aria-label="查看SA分享配置的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-placement"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>配置列表与筛选</td><td>按普通活动、组合活动或商城商品筛选配置。查看分享对象、门店、角色及状态，可新增、编辑或查看详情。</td><td>修改</td><td></td><td>web</td><td>商品没有准入等级。混合列表中商品行显示「—」。仅筛选商城商品时隐藏准入等级列。</td></tr>
+          <tr><td>33</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-edit" target="_blank" rel="noopener" title="打开对应页面">选择分享对象</a></td><td>普通活动和组合活动各支持单选。选择「商城商品」后，按商品 ID 或商品名称搜索，可勾选多件商品。确认后在快照中查看每件商品的 ID、名称和价格。</td><td>修改</td><td></td><td>web</td><td>每条配置只选一种对象类型。普通活动须已启用，排除后台统一推送和用户行为触发。</td></tr>
+          <tr><td>34</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-edit" target="_blank" rel="noopener" title="打开对应页面">配置门店与分享角色</a></td><td>在「状态」前修改适用门店和允许分享角色。可直接选择门店，也可下载模板、填写后上传文件。适用门店为空时，默认品牌对应的全部门店可参与。</td><td>修改</td><td></td><td>web</td><td>新增时自动带出普通活动或组合父级的门店和角色。商城商品默认全部门店，角色默认不选。编辑时回显上次保存的值，不回写来源。</td></tr>
+          <tr><td>35</td><td></td><td></td><td></td><td><a href="backend/index.html#sa-placement-detail" target="_blank" rel="noopener" title="打开对应页面">保存与生效</a></td><td>保存草稿或保存并生效，在详情中核对快照和分享范围。可在列表停用或重新启用。</td><td>修改</td><td></td><td>web</td><td>未选择允许分享角色时无法生效。草稿和已停用配置不参与分享。活动启用状态与分享配置状态分别维护。</td></tr>
         </tbody>
         <tbody id="pool" data-area="backend">
           <tr><td>36</td><td></td><td></td><td><span><a href="../../../prototypes/p0-12/index.html?sidebar=employee-sharing#sa-pool" target="_blank" rel="noopener" title="打开原型">SA 活动池校验</a><button class="info" aria-label="查看SA 活动池校验的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-pool"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>切换 SA 身份</td><td>选择不同门店的 SA，对比投放候选数、当前可见数和门店过滤数。</td><td>既有</td><td></td><td>web</td><td>先筛选有效投放和已启用活动，再检查是否适用全部门店或命中所属门店。</td></tr>
@@ -204,7 +204,7 @@
         </tbody>
         <tbody id="durations" data-area="backend">
           <tr><td>39</td><td></td><td><span>二维码管理</span></td><td><span><a href="backend/index.html#sa-qr-settings" target="_blank" rel="noopener" title="打开原型">二维码参数</a><button class="info" aria-label="查看二维码参数的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-durations"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>配置有效时长</td><td>可选时长仅有5分钟、1天、长期有效。勾选要启用的时长，再从已启用的选项中选择默认值。</td><td>修改</td><td></td><td>web</td><td>至少启用一项，示例默认5分钟。修改设置不影响已生成二维码的有效期。</td></tr>
-          <tr><td>40</td><td></td><td></td><td></td><td>长期有效</td><td>按本次生成二维码时选定的活动计算最晚结束时间。</td><td>既有</td><td></td><td>web</td><td>长期有效到该时间为止，后续新增的活动不会延长旧码有效期。</td></tr>
+          <tr><td>40</td><td></td><td></td><td></td><td>长期有效</td><td>活动码按所选活动中最晚的结束时间失效。商品码选择长期有效时不设固定截止时间。</td><td>修改</td><td></td><td>web</td><td>后续新增的活动不会延长已生成活动码的有效期。</td></tr>
           <tr><td>41</td><td></td><td></td><td></td><td>保存与恢复</td><td>保存后查看参数版本、更新时间和操作人，或恢复当前已保存的配置。</td><td>既有</td><td></td><td>web</td><td>新参数只适用于新生成的二维码。旧码保留原版本和截止时间。</td></tr>
         </tbody>
         <tbody id="customer-list" data-area="mobile">
@@ -228,7 +228,7 @@
           <tr><td>53</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-poster-preview" target="_blank" rel="noopener" title="打开对应页面">预览与分享</a></td><td>生成海报后可以继续编辑、保存到相册或发起微信分享。</td><td>既有</td><td></td><td>服务助手</td><td>客户海报隐藏员工账号、工号、角色及二维码期限。保存与分享仅模拟反馈。</td></tr>
         </tbody>
         <tbody id="select" data-area="mobile">
-          <tr><td>54</td><td></td><td></td><td><span><a href="mobile/enterprise-workbench.html" target="_blank" rel="noopener" title="打开原型">SA选择活动</a><button class="info" aria-label="查看SA选择活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-select"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>企业工作台入口</td><td>从「SA选择活动」进入企业工作台，点击第二行的「东风日产售后服务助手」。在助手工作台点击「一人一码」，进入选择活动页。</td><td>修改</td><td></td><td>服务助手</td><td>「一人一码」位于售后服务助手工作台的「商城订单」右侧。进入后先选择活动，再生成二维码。</td></tr>
+          <tr><td>54</td><td></td><td></td><td><span><a href="mobile/enterprise-workbench.html" target="_blank" rel="noopener" title="打开原型">SA选择活动</a><button class="info" aria-label="查看SA选择活动的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-select"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>企业工作台入口</td><td>从「SA选择活动」进入企业工作台，点击第二行的「东风日产售后服务助手」，再点击「一人一码」，进入「选择分享内容」页。</td><td>修改</td><td></td><td>服务助手</td><td>「一人一码」位于「商城订单」右侧。默认打开「选择活动」，可切换到「选择商品」。</td></tr>
           <tr><td>55</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-select" target="_blank" rel="noopener" title="打开对应页面">员工分享权限</a></td><td>查看账号、门店、有效角色和主角色。活动已启用、投放有效且员工有权限时才可选。</td><td>既有</td><td></td><td>服务助手</td><td>员工须在职、账号有效，唯一所属门店须在范围内，且至少一个有效角色匹配。</td></tr>
           <tr><td>56</td><td></td><td></td><td></td><td>选择与全选</td><td>按号码级、绑车级和认证级查看普通及组合活动。默认全选，可单独勾选或取消。</td><td>既有</td><td></td><td>服务助手</td><td>未命中的活动不参与全选。选择数无业务上限，未选择时禁用生成按钮。</td></tr>
           <tr><td>57</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-select-activity-detail" target="_blank" rel="noopener" title="打开对应页面">活动详情</a></td><td>查看名称、时间、适用范围、领券方式、参与规则、卡券、权益与互斥关系。</td><td>既有</td><td></td><td>服务助手</td><td>查看详情不改变勾选。组合活动的实际奖励由客户扫码时的车辆决定。</td></tr>
@@ -248,16 +248,34 @@
           <tr><td>69</td><td></td><td></td><td></td><td><a href="mobile/index.html#qr-invalid" target="_blank" rel="noopener" title="打开对应页面">二维码已失效</a></td><td>分享人重新生成后，旧二维码提示已失效。</td><td>既有</td><td></td><td>用户端</td><td>旧码不再接受新扫码，既有来源记录不变。</td></tr>
         </tbody>
         <tbody id="my-codes" data-area="mobile">
-          <tr><td>70</td><td></td><td><span>个人中心</span></td><td><span><a href="mobile/index.html#sa-qr-list" target="_blank" rel="noopener" title="打开原型">我的二维码</a><button class="info" aria-label="查看我的二维码的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-my-codes"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>本人二维码记录</td><td>查看本人的有效及已过期二维码、生成时间、有效时长、截止时间、活动数和场景 ID。</td><td>既有</td><td></td><td>服务助手</td><td>只展示当前员工账号的记录，不提供手动作废。</td></tr>
-          <tr><td>71</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-qr-detail" target="_blank" rel="noopener" title="打开对应页面">海报与纯码切换</a></td><td>进入详情默认查看客户海报，可切换纯二维码，核对三段海报文案及活动快照。</td><td>既有</td><td></td><td>服务助手</td><td>两种展示共用同一场景 ID。优先读取生成时保存的文案，缺失时使用默认值。</td></tr>
+          <tr><td>70</td><td></td><td><span>个人中心</span></td><td><span><a href="mobile/index.html#sa-qr-list" target="_blank" rel="noopener" title="打开原型">我的二维码</a><button class="info" aria-label="查看我的二维码的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-my-codes"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>本人二维码记录</td><td>在「我的二维码」中查看本人生成的活动码和商品码，核对生成时间、有效期、状态及分享内容。</td><td>修改</td><td></td><td>服务助手</td><td>仅展示当前员工的记录。活动码可查看活动快照，商品码可查看商品及本码的扫码数和下单数。</td></tr>
+          <tr><td>71</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-qr-detail" target="_blank" rel="noopener" title="打开对应页面">海报与纯码切换</a></td><td>进入活动码详情，默认查看客户海报，可切换纯二维码，核对三段海报文案及活动快照。</td><td>既有</td><td></td><td>服务助手</td><td>两种展示共用同一场景 ID。优先读取生成时保存的文案，缺失时使用默认值。</td></tr>
           <tr><td>72</td><td></td><td></td><td></td><td>再次保存</td><td>再次保存原二维码或海报，保留原有来源、范围、有效期和场景 ID。</td><td>既有</td><td></td><td>服务助手</td><td>调店、角色变化或后台调整参数均不改写旧码。再次保存不会生成新码。</td></tr>
         </tbody>
         <tbody id="my-data" data-area="mobile">
-          <tr><td>73</td><td></td><td></td><td><span><a href="mobile/index.html#sa-data-overview" target="_blank" rel="noopener" title="打开原型">我的分享数据</a><button class="info" aria-label="查看我的分享数据的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-my-data"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>本人数据概览</td><td>切换近 7 日和近 30 日，查看扫码人数、成功参与、领券、核销、抽奖、中奖和跨店数据。</td><td>既有</td><td></td><td>服务助手</td><td>默认展示近 30 日汇总，趋势为近 7 日。仅看本人数据，不提供员工排行和导出。</td></tr>
+          <tr><td>73</td><td></td><td></td><td><span><a href="mobile/index.html#sa-data-overview" target="_blank" rel="noopener" title="打开原型">我的分享数据</a><button class="info" aria-label="查看我的分享数据的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-my-data"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>本人数据概览</td><td>在活动数据概览中切换近 7 日和近 30 日，查看扫码人数、成功参与、领券、核销、抽奖、中奖和跨店数据。</td><td>修改</td><td></td><td>服务助手</td><td>活动数据默认汇总近 30 日，趋势为近 7 日。切换至「商品」可查看商品分享累计数据。</td></tr>
           <tr><td>74</td><td></td><td></td><td></td><td>转化指标</td><td>查看活动参与转化率及卡券核销率。</td><td>既有</td><td></td><td>服务助手</td><td>员工端按参与主体数除以识别用户数计算参与转化率。核销率按已核销数除以已发放数计算。</td></tr>
-          <tr><td>75</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-activity-list" target="_blank" rel="noopener" title="打开对应页面">活动列表</a></td><td>从概览进入活动、卡券或客户列表。活动卡片展示状态、参与量、领券数和转化率。</td><td>既有</td><td></td><td>服务助手</td><td>组合活动按子活动分别展示，抽奖活动另列抽奖和中奖次数。</td></tr>
+          <tr><td>75</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-activity-list" target="_blank" rel="noopener" title="打开对应页面">活动列表</a></td><td>打开活动列表，查看各活动的状态、参与量、领券数和转化率。</td><td>既有</td><td></td><td>服务助手</td><td>组合活动按子活动分别展示，抽奖活动另列抽奖和中奖次数。</td></tr>
           <tr><td>76</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-activity-detail" target="_blank" rel="noopener" title="打开对应页面">活动数据详情</a></td><td>查看单项活动指标、最近参与时间和脱敏参与记录。</td><td>既有</td><td></td><td>服务助手</td><td>只展示归属于当前员工的记录，点击一条记录可继续追踪。</td></tr>
           <tr><td>77</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-participation-detail" target="_blank" rel="noopener" title="打开对应页面">参与记录详情</a></td><td>核对参与级别、执行方式、时间、准入校验过程、来源门店与关联卡券。</td><td>既有</td><td></td><td>服务助手</td><td>手机号和执行 VIN 脱敏，员工端不展示 oneID。</td></tr>
+        </tbody>
+        <tbody id="product-share" data-area="mobile">
+          <tr><td>78</td><td></td><td><span>商品分享</span></td><td><span><a href="mobile/index.html#sa-products" target="_blank" rel="noopener" title="打开原型">选择商品</a><button class="info" aria-label="查看选择商品的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-product-share"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>按名称搜索商品</td><td>切换到「选择商品」，按名称搜索商品。双列商品卡展示图片、名称、价格和优惠。</td><td>新增</td><td></td><td>服务助手</td><td>清空搜索可恢复全部商品。活动和商品分别生成二维码。</td></tr>
+          <tr><td>79</td><td></td><td></td><td></td><td>勾选分享商品</td><td>勾选一件或多件商品，查看已选数量。点击「全选」可选中当前搜索结果，点击「清空」取消全部勾选。</td><td>新增</td><td></td><td>服务助手</td><td>切换搜索条件后保留勾选。未选择商品时无法生成二维码。</td></tr>
+          <tr><td>80</td><td></td><td></td><td></td><td>生成商品二维码</td><td>点击「生成商品二维码」，选择有效期并确认，查看二维码及本次所选商品。</td><td>新增</td><td></td><td>服务助手</td><td>可选5分钟、1天或长期有效，默认5分钟。长期有效的商品码不设固定截止时间。</td></tr>
+          <tr><td>81</td><td></td><td></td><td></td><td>分享商品码</td><td>保存二维码图片或复制商品链接，发送给用户。点击「模拟用户扫码」可在当前浏览器体验选购。</td><td>新增</td><td></td><td>服务助手</td><td>点击「重新选择」可返回修改商品范围。</td></tr>
+          <tr><td>82</td><td></td><td></td><td></td><td><a href="mobile/index.html#sa-qr-list" target="_blank" rel="noopener" title="打开对应页面">查看历史商品码</a></td><td>在「我的二维码」中打开商品码，查看商品、有效期、本码扫码次数和下单数。</td><td>新增</td><td></td><td>服务助手</td><td>已过期的商品码可按原商品范围重新生成。</td></tr>
+        </tbody>
+        <tbody id="product-shop" data-area="mobile">
+          <tr><td>83</td><td></td><td></td><td><span><a href="mobile/index.html#sa-products" target="_blank" rel="noopener" title="打开原型">扫码选购商品</a><button class="info" aria-label="查看扫码选购商品的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-product-shop"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>扫码查看商品</td><td>扫描商品二维码进入「门店精选」，查看分享门店、员工和本码内的商品。</td><td>新增</td><td></td><td>用户端</td><td>演示时先选择商品并生成二维码，再点击「模拟用户扫码」。过期码无法进入选购页。</td></tr>
+          <tr><td>84</td><td></td><td></td><td></td><td>查看商品详情</td><td>点击商品卡片，查看商品介绍、价格、规格、配送方式和分享门店。点击「立即购买」进入确认订单页。</td><td>新增</td><td></td><td>用户端</td><td>仅浏览商品详情不计入下单数。</td></tr>
+          <tr><td>85</td><td></td><td></td><td></td><td>确认订单</td><td>核对示例收货地址及商品，调整购买数量，查看商品金额、运费、优惠及实付金额。</td><td>新增</td><td></td><td>用户端</td><td>每次选购一种商品，数量可在 1 至 99 件之间调整。</td></tr>
+          <tr><td>86</td><td></td><td></td><td></td><td>模拟下单</td><td>点击「提交订单」，成功后查看订单编号、商品数量、金额和下单时间。点击「继续逛逛」返回商品列表。</td><td>新增</td><td></td><td>用户端</td><td>仅模拟下单，无实际扣款或发货。可在生成商品码的浏览器中返回 SA 查看数据。</td></tr>
+        </tbody>
+        <tbody id="product-stats" data-area="mobile">
+          <tr><td>87</td><td></td><td></td><td><span><a href="mobile/index.html#sa-product-list" target="_blank" rel="noopener" title="打开原型">商品分享数据</a><button class="info" aria-label="查看商品分享数据的字段说明" title="字段说明" aria-haspopup="dialog" aria-controls="refs-product-stats"><svg aria-hidden="true"><use href="#doc"/></svg></button></span></td><td>查看累计数据</td><td>进入「我的分享数据」的「商品」页，查看分享商品数、扫码数、下单数及各商品明细。</td><td>新增</td><td></td><td>服务助手</td><td>按商品去重统计分享商品数。原型只统计当前浏览器的演示数据，不跨设备同步。</td></tr>
+          <tr><td>88</td><td></td><td></td><td></td><td>按商品统计扫码数</td><td>用户扫描有效商品码进入商品列表，总扫码数增加 1 次，码内每件商品的扫码数各增加 1 次。</td><td>新增</td><td></td><td>服务助手</td><td>同次浏览中刷新或返回列表不重复计数。多商品码的明细扫码数之和可能大于总扫码数。</td></tr>
+          <tr><td>89</td><td></td><td></td><td></td><td>按商品统计下单数</td><td>用户提交订单成功后，总下单数和所购商品的下单数各增加 1 单。</td><td>新增</td><td></td><td>服务助手</td><td>每笔订单只计 1 单，购买多件也只计 1 单。</td></tr>
         </tbody>
       </table>
       <div id="empty" hidden>没有找到匹配的功能。<button type="button">清除筛选</button></div>
@@ -320,7 +338,7 @@
         <button type="button" data-page-spec data-spec-key="backend.combo-detail">组合详情</button>
       </section>
       <section id="refs-placement" hidden>
-        <h2>活动分享配置 · 字段说明</h2>
+        <h2>SA分享配置 · 字段说明</h2>
         <button type="button" data-page-spec data-spec-key="backend.sa-placement-manage">配置列表</button>
         <button type="button" data-page-spec data-spec-key="backend.sa-placement-edit">新增与编辑</button>
         <button type="button" data-page-spec data-spec-key="backend.sa-placement-detail">配置详情</button>
@@ -378,6 +396,23 @@
         <button type="button" data-page-spec data-spec-key="mobile.sa-activity-list">活动列表</button>
         <button type="button" data-page-spec data-spec-key="mobile.sa-activity-detail">活动详情</button>
         <button type="button" data-page-spec data-spec-key="mobile.sa-participation-detail">参与记录</button>
+      </section>
+      <section id="refs-product-share" hidden>
+        <h2>选择商品 · 字段说明</h2>
+        <button type="button" data-page-spec data-spec-key="mobile.sa-products">选择商品</button>
+        <button type="button" data-page-spec data-spec-key="mobile.sa-product-qr">商品二维码</button>
+        <button type="button" data-page-spec data-spec-key="mobile.sa-qr-list">我的二维码</button>
+      </section>
+      <section id="refs-product-shop" hidden>
+        <h2>扫码选购商品 · 字段说明</h2>
+        <button type="button" data-page-spec data-spec-key="mobile.product-list">门店精选</button>
+        <button type="button" data-page-spec data-spec-key="mobile.product-detail">商品详情</button>
+        <button type="button" data-page-spec data-spec-key="mobile.product-order">确认订单</button>
+        <button type="button" data-page-spec data-spec-key="mobile.product-success">下单成功</button>
+      </section>
+      <section id="refs-product-stats" hidden>
+        <h2>商品分享数据 · 字段说明</h2>
+        <button type="button" data-page-spec data-spec-key="mobile.sa-product-list">商品分享数据</button>
       </section>
   </dialog>
   <script src="docs/page-spec-entry.js?v=20261216" data-page="document.landing"></script>

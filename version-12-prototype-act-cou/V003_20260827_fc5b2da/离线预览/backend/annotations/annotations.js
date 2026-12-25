@@ -20,7 +20,7 @@ window.AnnotationData = {
       interactionDesc: '创建/草稿期可选择，生效后锁定。',
       judgeRule: '角色不替代活动准入表达。',
       exceptionRule: '复制活动时重置为空。',
-      otherDesc: '活动分享配置页只读继承。'
+      otherDesc: '新增 SA分享配置时带出活动门店与角色，单独修改分享配置不影响原活动。'
     }
   }],
   'combo-edit': [{
@@ -38,25 +38,25 @@ window.AnnotationData = {
       interactionDesc: '草稿期选择门店和角色。',
       judgeRule: '员工需同时命中门店和至少一个角色。',
       exceptionRule: '复制组合活动时角色清空。',
-      otherDesc: '用户看一张大卡片，报表按子活动拆开。'
+      otherDesc: 'SA分享配置默认带出父级门店与角色，允许单独修改。用户看一张大卡片，报表按子活动拆开。'
     }
   }],
   'sa-placement-manage': [{
     id: 1,
     target: '[data-anno="sa-placement-list"]',
-    title: '活动分享配置',
+    title: 'SA分享配置',
     position: {placement:'top-right',offsetX:-12,offsetY:8},
     sections: {
-      functionName: '活动投放配置',
-      functionDesc: '配置普通活动或组合活动是否进入员工可分享池。',
+      functionName: 'SA分享配置',
+      functionDesc: '选择一个普通活动、一个组合活动或多件商城商品，设置适用门店、允许分享角色和状态。',
       permissionScope: '活动分享运营管理员。',
-      dataSource: '活动中心与组合活动中心。',
-      valueLogic: '门店与角色只读继承活动对象；没有允许分享角色时不可生效。',
-      fieldDesc: '对象类型、对象ID、展示名称、投放状态、只读范围。',
-      interactionDesc: '支持新增、编辑、查看、生效和停用。',
-      judgeRule: '后台统一推券和非主动触发活动不进入候选池。',
-      exceptionRule: '复制活动不复制投放配置。',
-      otherDesc: '本页不二次配置适用门店或角色。'
+      dataSource: '活动中心、组合活动中心、商城商品目录与服务助手角色列表。',
+      valueLogic: '新增活动配置时带出来源活动的门店与角色。新增商品配置默认全部门店且未选角色。编辑时回显已保存的门店与角色。',
+      fieldDesc: '配置 ID、名称、投放对象、对象快照、适用门店、允许分享角色、配置状态。',
+      interactionDesc: '按商品 ID 或名称搜索，可多选，确认后回填商品 ID、名称和价格。配置状态前可选择门店或上传门店模板，并勾选允许分享角色。',
+      judgeRule: '没有允许分享角色时不可生效。后台统一推券和非主动触发活动不进入候选池。',
+      exceptionRule: '商品没有准入等级。混合列表的商品行显示横线，仅筛选商城商品时隐藏该列。',
+      otherDesc: '门店与角色的调整仅保存到本条分享配置，不回写来源活动或商品。'
     }
   }],
   'sa-qr-settings': [{
@@ -69,12 +69,12 @@ window.AnnotationData = {
       functionDesc: '配置员工生成前可选择的固定时长、长期有效选项和默认值。',
       permissionScope: '活动分享运营管理员。',
       dataSource: '二维码参数配置。',
-      valueLogic: '可选5分钟、1天、长期有效，初始默认5分钟。长期有效的二维码在所选活动全部结束时失效。',
+      valueLogic: '可选5分钟、1天、长期有效，初始默认5分钟。长期有效的活动码在所选活动全部结束时失效，商品码不设固定截止时间。',
       fieldDesc: '固定候选时长、长期有效、默认值、配置版本。',
       interactionDesc: '保存后只影响新生成二维码。',
       judgeRule: '至少启用一个时长，默认值必须属于已启用选项。',
       exceptionRule: '既有码不回写新参数。',
-      otherDesc: 'sceneId生成时冻结员工、账号、角色、门店和活动集合。'
+      otherDesc: '活动码保留生成时的员工、账号、角色、门店和活动集合。商品码保留当次选择的商品。'
     }
   }],
   'sa-poster-settings': [{
@@ -90,7 +90,7 @@ window.AnnotationData = {
       valueLogic: '原型只演示一套当前已生效配置；员工端读取后仍可按既有流程编辑。',
       fieldDesc: '背景模式、背景名称、建议比例、默认三段文案、配置状态。',
       interactionDesc: '支持系统模板、上传背景图、刷新预览、恢复当前配置和保存反馈。',
-      judgeRule: '本次不改活动角色、员工分享权限、门店过滤或报表角色维度。',
+      judgeRule: '海报展示规则不改变 SA分享配置中保存的门店与角色。',
       exceptionRule: '格式、像素尺寸、大小、配置粒度、模板数量与发布机制待确认。',
       otherDesc: '员工端编辑、预览、微信分享和保存继续沿用既有能力。'
     }

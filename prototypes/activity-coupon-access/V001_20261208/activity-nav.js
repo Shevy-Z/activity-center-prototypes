@@ -23,7 +23,7 @@
             <div class="leaf">专属福利活动列表</div>
             <a class="leaf" data-entry="activity" data-route="activity-manage" href="activity-list.html">保客活动创建</a>
             <div class="leaf" data-route="activity-mutex" aria-disabled="true">保客活动互斥关系</div>
-            <a class="leaf" data-backend-route="sa-placement-manage">活动分享配置</a>
+            <a class="leaf" data-backend-route="sa-placement-manage">SA分享配置</a>
             <a class="leaf" data-route="sa-pool" href="../../p0-12/index.html?sidebar=employee-sharing#sa-pool">SA活动池校验</a>
             <div class="leaf">保客活动一店一码_HD</div>
           </details>

@@ -37,10 +37,10 @@
   };
 
   function centerTabs(current) {
-    var activityTabs = ['组合活动列表','专属福利活动列表','保客活动创建','保客活动互斥关系','保客活动一店一码','活动分享配置','员工分享活动报表'];
+    var activityTabs = ['组合活动列表','专属福利活动列表','保客活动创建','保客活动互斥关系','保客活动一店一码','SA分享配置','员工分享活动报表'];
     var couponTabs = ['优惠券发放','领券记录','卡券列表','卡券限额','售后业务报表','业务报表','核销列表','卡券发放','发放记录','员工分享卡券报表'];
     var tabs = current.center === '活动中心' ? activityTabs : couponTabs;
-    var routes = {'组合活动列表':'combo-manage','保客活动创建':'activity-manage','活动分享配置':'sa-placement-manage','员工分享活动报表':'activity-overview','员工分享卡券报表':'coupon-overview'};
+    var routes = {'组合活动列表':'combo-manage','保客活动创建':'activity-manage','SA分享配置':'sa-placement-manage','员工分享活动报表':'activity-overview','员工分享卡券报表':'coupon-overview'};
     return '<div class="center-tabs">' + tabs.map(function (item) {
       var tag = routes[item] ? 'a' : 'span';
       var href = routes[item] ? ' href="#' + routes[item] + '"' : '';

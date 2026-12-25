@@ -563,3 +563,34 @@ body.sit-ui { min-width: 1180px; overflow: hidden; background: #fff; }
   .activity-share-seo .activity-form-grid { padding: 24px 16px; }
   .activity-share-icon-row { flex-wrap: wrap; }
 }
+
+/* SA分享配置 */
+.placement-edit .placement-type { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.placement-edit .role-checkbox-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.placement-edit .activity-control > small { line-height:1.9; }
+.placement-edit .selected-object-row .button { flex-shrink:0; }
+.placement-edit .role-option { min-width:0; }
+.store-tree-row [data-placement-store-toggle] { border:0; padding:0; background:transparent; }
+.placement-footer { padding-right:132px; }
+.detail-summary.goods-summary { grid-template-columns:repeat(3,1fr); }
+.business-modal.product-selector { width:min(840px,94vw); }
+.product-selector .selector-filter { grid-template-columns:repeat(2,minmax(0,1fr)) auto auto; }
+.product-selector .selector-filter input { padding:0 10px; }
+.product-selector .business-modal-foot > span { margin-right:auto; }
+.product-selector .business-modal-foot strong { color:var(--sit-blue); }
+.placement-products.data-table { min-width:0; }
+.placement-products input { width:16px; height:16px; accent-color:var(--sit-blue); cursor:pointer; }
+.placement-products tr.selected-row td { background:#eef8fe; }
+.placement-products td:last-child, .placement-products th:last-child { text-align:right; padding-right:24px; }
+.data-table .placement-empty, .placement-products td.placement-empty:last-child { text-align:center; padding:34px 12px; color:#7f8b96; }
+.placement-dates { display:flex; gap:10px; align-items:center; min-width:0; }
+.placement-dates input { flex:1; min-width:0; }
+[data-placement-dates][hidden] { display:none; }
+.placement-list .placement-items { min-width:225px; }
+.placement-list .placement-items div + div { margin-top:5px; }
+.placement-list .operation-cell, .placement-list th:last-child { position:sticky; right:0; background:white; box-shadow:-3px 0 5px #23466a0d; }
+.placement-list th:last-child { background:#f7f8fa; }
+.placement-count { text-align:right; padding:12px; color:#6b7c93; }
+@media(max-width:1100px) {
+ .placement-edit .role-checkbox-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}

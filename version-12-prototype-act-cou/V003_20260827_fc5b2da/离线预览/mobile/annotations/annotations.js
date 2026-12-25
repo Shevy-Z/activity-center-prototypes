@@ -8,13 +8,13 @@ window.AnnotationData = {
       functionName: '可分享活动过滤',
       functionDesc: '按活动投放、账号状态、唯一门店与员工任一命中角色过滤活动。',
       permissionScope: '当前服务助手登录员工。',
-      dataSource: '活动分享配置、活动适用门店、允许分享角色与服务助手员工快照。',
+      dataSource: 'SA分享配置中保存的适用门店、允许分享角色与服务助手员工快照。',
       valueLogic: '活动有效、投放有效、账号有效、门店命中且至少一个角色命中时展示。',
       fieldDesc: 'employeeId、accountId、storeId、roleCodes、shareRoleCodes。',
       interactionDesc: '被过滤对象不展示，不进入全选和二维码冻结范围。',
       judgeRule: '允许分享角色为空表示无人可分享。',
       exceptionRule: '无任何命中活动时展示空业务态；无权限时入口不展示。',
-      otherDesc: '活动选择数量不设业务上限。'
+      otherDesc: '活动选择数量不设业务上限。切换到“选择商品”可生成独立的商品码，商城商品不使用活动准入等级。'
     }
   }, {
     id: 2,
@@ -40,12 +40,12 @@ window.AnnotationData = {
     position: {placement:'bottom-right',offsetX:-8,offsetY:8},
     sections: {
       functionName: '二维码与数据双入口',
-      functionDesc: '将两个并列业务入口从标题栏下沉到员工身份卡下方，避免右上角拥挤。',
+      functionDesc: '点击“我的二维码”查看活动码或商品码，点击“我的分享数据”查看本人统计。',
       permissionScope: '当前服务助手登录员工。',
       dataSource: '当前账号二维码记录与本人分享报表。',
       valueLogic: '我的二维码展示当前账号记录；我的分享数据仅统计当前账号。',
-      fieldDesc: '有效二维码数、扫码、参与、领券与核销。',
-      interactionDesc: '点击卡片进入对应原有页面，不占用底部生成二维码主动作。',
+      fieldDesc: '有效二维码数、活动参与、领券、核销、商品扫码数与下单数。',
+      interactionDesc: '在“我的分享数据”中打开“商品”，查看累计数据和各商品的扫码数、下单数。',
       judgeRule: '两个入口同级，不使用更多菜单二次收纳。',
       exceptionRule: '有权限但无可分享活动时仍可查看历史二维码和本人数据。',
       otherDesc: '无分享权限状态不展示本业务入口。'
@@ -58,13 +58,13 @@ window.AnnotationData = {
     position: {placement:'top-right',offsetX:-10,offsetY:8},
     sections: {
       functionName: '本人二维码记录',
-      functionDesc: '仅展示当前员工账号生成的二维码及有效状态。',
+      functionDesc: '展示当前员工账号生成的活动码、商品码及其有效状态。',
       permissionScope: '当前员工账号。',
       dataSource: '二维码生成记录与冻结快照。',
       valueLogic: '员工主数据变化不回写历史记录。',
-      fieldDesc: 'sceneId、生成时间、时长、失效时间、活动数。',
-      interactionDesc: '进入详情后可再次保存原二维码或海报。',
-      judgeRule: '再次保存保持原sceneId。',
+      fieldDesc: '生成时间、时长、有效状态、活动数或商品数。',
+      interactionDesc: '活动码可查看海报与活动快照。商品码可查看所选商品、本码扫码数和下单数，有效时可保存二维码或复制链接。',
+      judgeRule: '回看或保存二维码不会生成新码，也不计用户扫码。',
       exceptionRule: '本期不支持手动作废。',
       otherDesc: '移动端无导出。'
     }
@@ -102,7 +102,7 @@ window.AnnotationData = {
       interactionDesc: '员工可继续上传底图、修改文案并即时预览。',
       judgeRule: '原型读取一套已生效配置；正式配置粒度、模板数量与发布/生效版本待确认。',
       exceptionRule: '员工端继续沿用现有上传校验和异常提示。',
-      otherDesc: '本次不重做员工端流程，不修改角色、分享权限或报表。'
+      otherDesc: '海报编辑不影响 SA分享配置中的适用门店和允许分享角色。'
     }
   }],
   'sa-coupon-list': [{

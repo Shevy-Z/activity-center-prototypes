@@ -54,7 +54,10 @@
   }
 
   function isActivityVisibleToSource(activity) {
-    if (activity.saPlacementEnabled === false || activity.activityState === 'INACTIVE') return false;
+    if (activity.activityState === 'INACTIVE') return false;
+    var configured = window.SASharing.activityAllowed(activity,data.source);
+    if (configured !== null) return configured;
+    if (activity.saPlacementEnabled === false) return false;
     var allowedRoles = activity.shareRoleCodes || [];
     var employeeRoles = data.source.roleCodes || [];
     var roleMatched = allowedRoles.some(function (roleCode) { return employeeRoles.indexOf(roleCode) >= 0; });
@@ -102,6 +105,12 @@
   };
 
   data.activities.forEach(function (activity) { state.saSelected[activity.id] = isActivityVisibleToSource(activity); });
+
+  var products = window.createProductSharing({
+    go, route, hashParam, mobileShell, render, reportShell, reportOwner, durationLabel,
+    employeeIdentityCard, employeeQuickEntries, renderPreservingScroll, openDurationSheet
+  });
+  validRoutes = validRoutes.concat(products.routes);
 
   function route() {
     var value = window.location.hash.replace(/^#/, '').split('?')[0];
@@ -246,10 +255,10 @@
   }
 
   function employeeQuickEntries() {
-    var validCount = data.myQrs.filter(function (item) { return item.status === '有效'; }).length;
+    var validCount = products.historyItems().filter(item => !item.expired).length + data.myQrs.filter(function (item) { return item.status === '有效'; }).length;
     return '<section class="employee-quick-entry" aria-label="员工分享快捷入口">' +
       '<button data-open-my-qrs type="button"><span class="employee-quick-icon">码</span><span class="employee-quick-copy"><strong>我的二维码</strong><small>' + validCount + '个有效 · 查看与保存</small></span></button>' +
-      '<button data-open-sa-data type="button"><span class="employee-quick-icon">数</span><span class="employee-quick-copy"><strong>我的分享数据</strong><small>扫码、参与、领券与核销</small></span></button></section>';
+      '<button data-open-sa-data type="button"><span class="employee-quick-icon">数</span><span class="employee-quick-copy"><strong>我的分享数据</strong><small>活动、商品、卡券与客户</small></span></button></section>';
   }
 
   function saActivityCard(activity) {
@@ -269,9 +278,9 @@
   function renderSaSelect() {
     var selectedCount = saSelectedActivities().length;
     var allSelected = selectedCount === saAvailableActivities().length;
-    document.title = '选择活动';
-    return mobileShell('选择活动', '<div class="page-scroll sa-select-scroll">' + employeeIdentityCard() + employeeQuickEntries() +
-      '<section class="sa-rule-note"><strong>可分享活动</strong><span>已校验活动分享配置、当前账号唯一门店与任一命中角色</span></section>' +
+    document.title = '选择分享内容';
+    return mobileShell('选择分享内容', products.tabs() + '<div class="page-scroll sa-select-scroll">' + employeeIdentityCard() + employeeQuickEntries() +
+      '<section class="sa-rule-note"><strong>可分享活动</strong><span>已校验SA分享配置、当前账号唯一门店与任一命中角色</span></section>' +
       '<label class="select-all-row"><span><strong>全部可投活动</strong><small>可选择全部或指定活动生成二维码</small></span><span class="select-count">已选' + selectedCount + '项</span><input type="checkbox" data-sa-select-all ' + (allSelected ? 'checked' : '') + '></label>' +
       data.levels.map(saActivitySection).join('') + '<div class="end-note">活动范围将在二维码生成时冻结</div></div>',
       '<footer class="bottom-action sa-generate-action"><p>来源员工、角色与门店将在生成时冻结</p><button class="primary-action" data-generate-qr type="button" ' + (selectedCount ? '' : 'disabled') + '>生成动态二维码' + (selectedCount ? '（' + selectedCount + '项）' : '') + '</button></footer>');
@@ -381,12 +390,12 @@
   }
 
   function renderQrList() {
-    var cards = data.myQrs.map(function (item) {
+    var cards = products.historyRows() + data.myQrs.map(function (item) {
       var statusClass = item.status === '有效' ? 'active' : 'expired';
       return '<button class="qr-history-card" data-open-qr-detail="' + esc(item.sceneId) + '" type="button"><div><span class="qr-history-status ' + statusClass + '">' + esc(item.status) + '</span><strong>' + esc(item.sceneId) + '</strong><small>' + esc(item.generatedAt) + '生成 · ' + esc(item.duration) + '</small></div><div class="qr-history-meta"><span>' + item.activityCount + '项活动</span><em>查看 ›</em></div></button>';
     }).join('');
     document.title = '我的二维码';
-    return mobileShell('我的二维码', '<div class="page-scroll qr-history-scroll">' + employeeIdentityCard() + '<div class="report-list-summary"><span>仅展示当前账号</span><strong>' + data.myQrs.length + '个二维码</strong></div><div class="qr-history-list">' + cards + '</div><div class="privacy-note">二维码仅可再次查看、保存和生成海报，本期不支持手动作废</div></div>', '', '<button class="header-text-action" data-back-to-generate type="button">生成码</button>');
+    return mobileShell('我的二维码', '<div class="page-scroll qr-history-scroll">' + employeeIdentityCard() + '<div class="report-list-summary"><span>仅展示当前账号</span><strong>' + (data.myQrs.length + products.historyItems().length) + '个二维码</strong></div><div class="qr-history-list">' + cards + '</div><div class="privacy-note">活动码可查看海报，商品码可查看分享商品和扫码下单数据。</div></div>', '', '<button class="header-text-action" data-back-to-generate type="button">生成码</button>');
   }
 
   function renderQrDetail() {
@@ -430,6 +439,7 @@
     var tabs = [
       {key:'overview', route:'sa-data-overview', label:'概览'},
       {key:'activity', route:'sa-activity-list', label:'活动'},
+      {key:'product', route:'sa-product-list', label:'商品'},
       {key:'coupon', route:'sa-coupon-list', label:'卡券'},
       {key:'customer', route:'sa-customer-list', label:'客户'}
     ];
@@ -462,7 +472,7 @@
       return '<div class="mobile-trend-col"><div class="mobile-trend-bars"><i style="height:' + scanHeight + 'px"></i><i class="primary" style="height:' + partHeight + 'px"></i></div><span>' + esc(item.day.slice(3)) + '</span></div>';
     }).join('');
     document.title = '我的分享数据';
-    return reportShell('overview', reportOwner() + '<div class="report-toolbar"><div><strong>数据概览</strong><span>统计口径与后台员工分享报表一致</span></div><div class="range-switch"><button data-report-range="7d" class="' + (state.reportRange === '7d' ? 'active' : '') + '" type="button">近7日</button><button data-report-range="30d" class="' + (state.reportRange === '30d' ? 'active' : '') + '" type="button">近30日</button></div></div><section class="report-kpi-grid">' + summary + '</section><section class="report-panel"><div class="report-panel-head"><strong>转化与核销</strong><span>' + (state.reportRange === '7d' ? '近7日' : '近30日') + '</span></div>' + ratios + '</section><section class="report-panel"><div class="report-panel-head"><strong>近7日趋势</strong><span><i></i>扫码 <i class="primary"></i>参与</span></div><div class="mobile-trend">' + trend + '</div></section><section class="report-shortcuts customer-enabled"><button data-report-route="sa-activity-list" type="button"><strong>查看活动数据</strong><span>' + data.saReport.activities.length + '个统计对象及参与记录</span></button><button data-report-route="sa-coupon-list" type="button"><strong>查看卡券数据</strong><span>' + data.saReport.coupons.length + '个券模板生命周期</span></button><button data-report-route="sa-customer-list" type="button"><strong>查看客户卡券</strong><span>' + visibleCustomers().length + '位客户 · 上线后券实例明细</span></button></section><div class="privacy-note">手机号和VIN已脱敏，用户统一标识不展示</div>');
+    return reportShell('overview', reportOwner() + '<div class="report-toolbar"><div><strong>活动数据概览</strong><span>商品扫码和下单请查看「商品」</span></div><div class="range-switch"><button data-report-range="7d" class="' + (state.reportRange === '7d' ? 'active' : '') + '" type="button">近7日</button><button data-report-range="30d" class="' + (state.reportRange === '30d' ? 'active' : '') + '" type="button">近30日</button></div></div><section class="report-kpi-grid">' + summary + '</section><section class="report-panel"><div class="report-panel-head"><strong>转化与核销</strong><span>' + (state.reportRange === '7d' ? '近7日' : '近30日') + '</span></div>' + ratios + '</section><section class="report-panel"><div class="report-panel-head"><strong>近7日趋势</strong><span><i></i>扫码 <i class="primary"></i>参与</span></div><div class="mobile-trend">' + trend + '</div></section><section class="report-shortcuts"><button data-report-route="sa-activity-list" type="button"><strong>查看活动数据</strong><span>' + data.saReport.activities.length + '个统计对象及参与记录</span></button><button data-report-route="sa-product-list" type="button"><strong>查看商品数据</strong><span>扫码数与下单数 · 累计下单 ' + products.count() + ' 单</span></button><button data-report-route="sa-coupon-list" type="button"><strong>查看卡券数据</strong><span>' + data.saReport.coupons.length + '个券模板生命周期</span></button><button data-report-route="sa-customer-list" type="button"><strong>查看客户卡券</strong><span>' + visibleCustomers().length + '位客户 · 上线后券实例明细</span></button></section><div class="privacy-note">手机号和VIN已脱敏，用户统一标识不展示</div>');
   }
 
   function reportActivityById(id) {
@@ -671,7 +681,8 @@
     var app = document.getElementById('app');
     var current = route();
     if (!app) return;
-    if (current === 'sa-qr') app.innerHTML = renderQr();
+    if (products.routes.includes(current)) app.innerHTML = products.view(current);
+    else if (current === 'sa-qr') app.innerHTML = renderQr();
     else if (current === 'sa-qr-list') app.innerHTML = renderQrList();
     else if (current === 'sa-qr-detail') app.innerHTML = renderQrDetail();
     else if (current === 'sa-poster-editor') app.innerHTML = renderPosterEditor();
@@ -690,6 +701,8 @@
     else if (current === 'sa-customer-detail') app.innerHTML = renderCustomerDetail();
     else if (current === 'activity-aggregation' || current === 'activity-aggregation-unbound' || current === 'activity-aggregation-offline') app.innerHTML = renderAggregation();
     else app.innerHTML = renderSaSelect();
+    products.afterRender();
+    if (products.routes.includes(current)) window.AnnotationRuntime?.refresh();
   }
 
   function renderPreservingScroll() {
@@ -769,15 +782,24 @@
     common.openSheet('<div class="upgrade-sheet"><span class="upgrade-label">参与资格提升</span><h2>' + title + '</h2><p>' + description + '</p><div class="leave-note"><strong>请注意</strong><span>完成后不会自动返回本活动页，请重新扫描活动二维码进入。</span></div><button class="sheet-primary" data-confirm-upgrade="' + type + '" type="button">' + action + '</button><button class="sheet-secondary" data-close-sheet type="button">暂不处理</button></div>');
   }
 
+  function durationPreview() {
+    var minutes = state.pendingDurationMinutes;
+    if (state.durationAction === 'product') {
+      return minutes === -1 ? '不设固定截止时间' : '预计失效：' + products.expiry(minutes);
+    }
+    return '预计失效：' + qrExpiryText(minutes);
+  }
+
   function openDurationSheet(action) {
     state.durationAction = action || 'generate';
     state.pendingDurationMinutes = data.qr.defaultMinutes;
     var options = data.qr.durationOptions.map(function (item) {
       var checked = item.minutes === state.pendingDurationMinutes;
-      return '<label class="duration-choice ' + (checked ? 'active' : '') + '"><input type="radio" name="qrDuration" data-duration-choice value="' + item.minutes + '"' + (checked ? ' checked' : '') + '><span><strong>' + esc(item.label) + '</strong><small>' + esc(item.note) + '</small></span><i></i></label>';
+      var note = action === 'product' && item.minutes === -1 ? '不设固定截止时间' : item.note;
+      return '<label class="duration-choice ' + (checked ? 'active' : '') + '"><input type="radio" name="qrDuration" data-duration-choice value="' + item.minutes + '"' + (checked ? ' checked' : '') + '><span><strong>' + esc(item.label) + '</strong><small>' + esc(note) + '</small></span><i></i></label>';
     }).join('');
     var warning = state.durationAction === 'regenerate' ? '<div class="leave-note compact"><strong>重新生成规则</strong><span>新码生效后旧码不再接受新扫码；已建立会话提交时仍会重新校验。</span></div>' : '';
-    common.openSheet('<div class="duration-drawer"><div class="sheet-head"><h2>选择二维码有效期</h2><button data-close-sheet type="button">关闭</button></div><p>可选5分钟、1天或长期有效</p><div class="duration-choice-grid">' + options + '</div><div class="duration-preview"><span>当前选择</span><strong data-duration-preview>' + durationLabel(state.pendingDurationMinutes) + '</strong><small data-duration-expiry>预计失效：' + qrExpiryText(state.pendingDurationMinutes) + '</small></div>' + warning + '<button class="sheet-primary" data-confirm-duration="' + state.durationAction + '" type="button">' + (state.durationAction === 'regenerate' ? '按此有效期重新生成' : '确认并生成二维码') + '</button><button class="sheet-secondary" data-close-sheet type="button">取消</button></div>', {className:'duration-sheet'});
+    common.openSheet('<div class="duration-drawer"><div class="sheet-head"><h2>选择二维码有效期</h2><button data-close-sheet type="button">关闭</button></div><p>可选5分钟、1天或长期有效</p><div class="duration-choice-grid">' + options + '</div><div class="duration-preview"><span>当前选择</span><strong data-duration-preview>' + durationLabel(state.pendingDurationMinutes) + '</strong><small data-duration-expiry>' + durationPreview() + '</small></div>' + warning + '<button class="sheet-primary" data-confirm-duration="' + state.durationAction + '" type="button">' + (state.durationAction === 'regenerate' ? '按此有效期重新生成' : '确认并生成二维码') + '</button><button class="sheet-secondary" data-close-sheet type="button">取消</button></div>', {className:'duration-sheet'});
   }
 
   function regenerateQr() {
@@ -796,7 +818,9 @@
 
   function handleBack() {
     var current = route();
-    if (current === 'sa-qr' || current === 'sa-empty' || current === 'sa-no-permission' || current === 'sa-data-overview' || current === 'sa-activity-list' || current === 'sa-coupon-list' || current === 'sa-customer-list' || current === 'sa-qr-list') go('sa-select');
+    if (products.routes.includes(current)) return products.back();
+    if (current === 'sa-qr' || current === 'sa-empty' || current === 'sa-no-permission') go('sa-select');
+    else if (['sa-data-overview','sa-activity-list','sa-coupon-list','sa-customer-list','sa-qr-list'].includes(current)) go(products.selection());
     else if (current === 'sa-qr-detail') go('sa-qr-list');
     else if (current === 'sa-poster-editor') go('sa-qr');
     else if (current === 'sa-poster-preview') go('sa-poster-editor');
@@ -830,7 +854,7 @@
       state.saDetailActivityId = saActivityDetail.getAttribute('data-open-sa-activity');
       go('sa-select-activity-detail');
     }
-    if (event.target.closest('[data-back-to-generate]')) go('sa-select');
+    if (event.target.closest('[data-back-to-generate]')) go(products.selection());
     var reportRoute = event.target.closest('[data-report-route]');
     if (reportRoute) go(reportRoute.getAttribute('data-report-route'));
     var range = event.target.closest('[data-report-range]');
@@ -901,6 +925,7 @@
     if (event.target.closest('[data-regenerate]')) openDurationSheet('regenerate');
     var durationConfirm = event.target.closest('[data-confirm-duration]');
     if (durationConfirm) {
+      if (durationConfirm.dataset.confirmDuration === 'product') return products.generate(state.pendingDurationMinutes);
       state.selectedDurationMinutes = state.pendingDurationMinutes;
       if (durationConfirm.getAttribute('data-confirm-duration') === 'regenerate') regenerateQr();
       else {
@@ -1018,7 +1043,7 @@
       var preview = document.querySelector('[data-duration-preview]');
       var expiry = document.querySelector('[data-duration-expiry]');
       if (preview) preview.textContent = durationLabel(state.pendingDurationMinutes);
-      if (expiry) expiry.textContent = '预计失效：' + qrExpiryText(state.pendingDurationMinutes);
+      if (expiry) expiry.textContent = durationPreview();
       return;
     }
     var saCheck = event.target.closest('[data-sa-check]');

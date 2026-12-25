@@ -34,11 +34,11 @@
     'combo-edit': {center:'活动中心', menu:'组合活动列表', title:'组合活动新增 / 编辑', desc:'在组合活动层维护展示名称、门店范围和允许分享角色。'},
     'combo-detail': {center:'活动中心', menu:'组合活动列表', title:'组合活动详情', desc:'查看组合活动及其子活动、门店和角色授权快照。'},
     'activity-mutex': {center:'活动中心', menu:'保客活动互斥关系', title:'保客活动互斥关系', desc:'复用原活动互斥能力，查看参与主体口径及生效状态。'},
-    'sa-placement-manage': {center:'活动中心', menu:'活动分享配置', title:'活动分享配置', desc:'独立维护普通活动和组合活动是否进入员工可分享池。'},
-    'sa-placement-edit': {center:'活动中心', menu:'活动分享配置', title:'新增 / 编辑活动分享配置', desc:'选择普通活动或组合活动；门店与角色读取投放对象配置。'},
-    'sa-placement-detail': {center:'活动中心', menu:'活动分享配置', title:'活动分享配置详情', desc:'查看投放对象、来源配置和活动授权快照。'},
-    'sa-qr-settings': {center:'活动中心', menu:'活动分享配置', title:'二维码参数配置', desc:'配置员工生成二维码时可选择的有效时长及默认值。'},
-    'sa-poster-settings': {center:'活动中心', menu:'活动分享配置', title:'分享海报规则配置', desc:'维护员工端生成分享海报时读取的默认背景和默认文案。'}
+    'sa-placement-manage': {center:'活动中心', menu:'SA分享配置', title:'SA分享配置', desc:'管理普通活动、组合活动和商城商品的投放范围与分享权限。'},
+    'sa-placement-edit': {center:'活动中心', menu:'SA分享配置', title:'新增 / 编辑SA分享配置', desc:'配置普通活动、组合活动或商城商品的分享范围。'},
+    'sa-placement-detail': {center:'活动中心', menu:'SA分享配置', title:'SA分享配置详情', desc:'查看投放对象快照与本次分享的门店和角色。'},
+    'sa-qr-settings': {center:'活动中心', menu:'SA分享配置', title:'二维码参数配置', desc:'配置员工生成二维码时可选择的有效时长及默认值。'},
+    'sa-poster-settings': {center:'活动中心', menu:'SA分享配置', title:'分享海报规则配置', desc:'维护员工端生成分享海报时读取的默认背景和默认文案。'}
   };
 
   function findActivity(id) {
@@ -137,7 +137,7 @@
   }
 
   function renderManage() {
-    return '<div class="rule-alert neutral"><strong>职责边界：</strong>活动内维护适用门店与允许分享角色；是否进入服务助手可分享池，请前往“活动分享配置”。</div>' + activityFilters() + '<div class="panel"><div class="panel-head"><div class="panel-title">保客活动列表 <span class="panel-subtitle">活动主数据与分享角色同源维护</span></div>' +
+    return '<div class="rule-alert neutral"><strong>职责边界：</strong>活动内维护适用门店与允许分享角色；是否进入服务助手可分享池，请前往“SA分享配置”。</div>' + activityFilters() + '<div class="panel"><div class="panel-head"><div class="panel-title">保客活动列表 <span class="panel-subtitle">活动主数据与分享角色同源维护</span></div>' +
       '<div class="toolbar"><button class="button primary" data-activity-new type="button">新增活动</button></div></div>' +
       '<div class="table-shell"><table class="data-table activity-config-table"><thead><tr><th>活动ID / 名称</th><th>业务子版块</th><th>活动类型</th><th>触发方式</th><th>领券方式</th><th>准入等级</th><th>活动时间</th><th>活动状态</th><th>操作</th></tr></thead><tbody>' +
       data.activityConfigs.map(function (row) {
@@ -174,8 +174,8 @@
 
   function renderStep1(form) {
     var locked = form.status === '已启用';
-    return '<section class="activity-form-section"><div class="form-section-head"><div><h2>Step1 基本信息</h2><p>维护活动主数据；投放关系由独立“活动分享配置”承接。</p></div>' + (locked ? '<span class="lock-badge">活动已启用 · 门店与角色已锁定</span>' : '') + '</div>' +
-      (state.mode === 'copy' ? '<div class="rule-alert neutral"><strong>复制规则：</strong>允许分享角色已重置为空，且不会复制活动分享配置。</div>' : '') +
+    return '<section class="activity-form-section"><div class="form-section-head"><div><h2>Step1 基本信息</h2><p>维护活动主数据；投放关系由独立“SA分享配置”承接。</p></div>' + (locked ? '<span class="lock-badge">活动已启用 · 门店与角色已锁定</span>' : '') + '</div>' +
+      (state.mode === 'copy' ? '<div class="rule-alert neutral"><strong>复制规则：</strong>允许分享角色已重置为空，且不会复制SA分享配置。</div>' : '') +
       '<div class="activity-form-grid">' +
       formItem('<em>*</em>活动ID','<input value="' + esc(form.id) + '" disabled>') +
       formItem('<em>*</em>活动名称','<input data-activity-field="name" value="' + esc(form.name) + '" placeholder="请输入活动名称">') +
@@ -280,7 +280,7 @@
     var mutexNames = row.mutexIds.map(function (id) { var item = findActivity(id); return item ? item.name + '（' + id + '）' : id; }).join('、') || '未配置';
     var rowCheckpoints = row.checkpoints || defaultCheckpoints(row.activityType);
     var accessEnabled = row.accessEnabled || '启用';
-    return '<div class="rule-alert neutral"><strong>员工分享：</strong>适用门店与允许分享角色在活动内维护；投放关系在“活动分享配置”查询。</div><div class="detail-summary"><div><span>活动状态</span>' + status(row.status) + '</div><div><span>触发方式</span><strong>' + esc(row.trigger) + '</strong></div><div><span>准入等级</span>' + status(accessEnabled === '启用' ? row.level : '未启用') + '</div><div><span>活动类型</span><strong>' + esc(row.activityType) + '</strong></div></div>' +
+    return '<div class="rule-alert neutral"><strong>员工分享：</strong>适用门店与允许分享角色在活动内维护；投放关系在“SA分享配置”查询。</div><div class="detail-summary"><div><span>活动状态</span>' + status(row.status) + '</div><div><span>触发方式</span><strong>' + esc(row.trigger) + '</strong></div><div><span>准入等级</span>' + status(accessEnabled === '启用' ? row.level : '未启用') + '</div><div><span>活动类型</span><strong>' + esc(row.activityType) + '</strong></div></div>' +
       detailBlock('基本信息', [['活动ID',row.id],['活动名称',row.name],['品牌',row.brand],['业务子版块',row.business],['活动时间',row.time],['触发方式',row.trigger],['领券方式',row.claimMode]]) +
       detailBlock('准入配置', [['是否启用准入',status(accessEnabled === '启用' ? '已启用' : '未启用'),true],['准入等级',accessEnabled === '启用' ? status(row.level) : '-',true],['校验节点',accessEnabled === '启用' ? rowCheckpoints.join('、') : '-'],['参与主体口径',accessEnabled === '启用' ? row.mutexSubject : '-']]) +
       detailBlock('活动奖品与分享范围', [['关联卡券',row.coupons.join('、')],['关联权益',row.rights.join('、') || '无'],['适用门店',row.storeScope],['允许分享角色',roleSummary(row)],['角色来源','服务助手角色列表（只读候选）']]) +
@@ -357,7 +357,7 @@
     var form = state.comboForm || freshCombo();
     var locked = !!form.active;
     return '<div class="activity-mode-bar"><span>' + (state.comboMode === 'create' ? '新增组合活动' : state.comboMode === 'copy' ? '复制组合活动' : '编辑组合活动') + '</span><strong>' + esc(form.name || '未命名组合活动') + '</strong><em>' + esc(form.id) + '</em></div>' +
-      (state.comboMode === 'copy' ? '<div class="rule-alert neutral"><strong>复制规则：</strong>允许分享角色已重置为空，活动分享配置不会复制，复制结果保持草稿。</div>' : '') +
+      (state.comboMode === 'copy' ? '<div class="rule-alert neutral"><strong>复制规则：</strong>允许分享角色已重置为空，SA分享配置不会复制，复制结果保持草稿。</div>' : '') +
       '<section class="activity-form-section"><div class="form-section-head"><div><h2>组合活动基本信息与分享范围</h2><p>基本信息由父级统一维护；门店和角色不下沉到子活动。</p></div>' + (locked ? '<span class="lock-badge">组合活动已启用 · 门店与角色已锁定</span>' : '') + '</div><div class="activity-form-grid">' +
       formItem('<em>*</em>组合活动ID','<input value="' + esc(form.id) + '" disabled>') +
       formItem('<em>*</em>组合活动名称','<input data-combo-field="name" value="' + esc(form.name) + '">') +
@@ -406,40 +406,138 @@
     return row.objectType === '组合活动' ? comboDisplayName(source) : (source ? source.name : row.objectName);
   }
 
-  function inheritedScope(row) {
-    var source = placementSource(row);
-    if (!source) return '-';
-    return row.objectType === '组合活动' ? comboScopeSummary(source) : (source.storeScope || '-');
-  }
 
-  function inheritedRoles(row) {
-    return roleSummary(placementSource(row));
-  }
-
-  function scopeSourceLabel(row) {
-    return row.objectType === '组合活动' ? '组合活动配置' : '活动配置';
-  }
 
   function placementTabs(active) {
-    return '<div class="subtabs placement-subtabs"><a class="subtab ' + (active === 'placement' ? 'active' : '') + '" href="#sa-placement-manage">活动分享配置</a><a class="subtab ' + (active === 'qr' ? 'active' : '') + '" href="#sa-qr-settings">二维码参数</a><a class="subtab ' + (active === 'poster' ? 'active' : '') + '" href="#sa-poster-settings">分享海报规则</a></div>';
+    return '<div class="subtabs placement-subtabs"><a class="subtab ' + (active === 'placement' ? 'active' : '') + '" href="#sa-placement-manage">SA分享配置</a><a class="subtab ' + (active === 'qr' ? 'active' : '') + '" href="#sa-qr-settings">二维码参数</a><a class="subtab ' + (active === 'poster' ? 'active' : '') + '" href="#sa-poster-settings">分享海报规则</a></div>';
   }
 
-  function renderPlacementManage() {
-    var filters = '<div class="filter-panel"><div class="filter-grid">' +
-      '<div class="filter-field"><label>配置ID：</label><input placeholder="请输入配置ID"></div>' +
-      '<div class="filter-field"><label>配置名称：</label><input placeholder="请输入配置名称"></div>' +
-      '<div class="filter-field"><label>投放对象：</label><select><option>全部</option><option>普通活动</option><option>组合活动</option></select></div>' +
-      '<div class="filter-field"><label>状态：</label><select><option>全部</option><option>草稿</option><option>已生效</option><option>已停用</option></select></div>' +
-      '<div class="filter-field"><label>品牌：</label><select><option>东风日产</option><option>启辰</option></select></div>' +
-      '<div class="filter-field"><label>活动时间：</label><input value="2026-07-01 至 2026-09-30"></div></div>' +
-      '<div class="filter-actions"><button class="button" data-reset type="button">重置</button><button class="button primary" data-query type="button">查询</button></div></div>';
-    return placementTabs('placement') + '<div class="rule-alert"><strong>独立配置：</strong>本页只维护普通活动和组合活动是否进入员工可分享池；适用门店、允许分享角色、准入、卡券和互斥关系均读取投放对象配置。' + storeDefaultNote + '</div>' + filters +
-      '<div class="panel" data-anno="sa-placement-list"><div class="panel-head"><div class="panel-title">活动分享配置列表 <span class="panel-subtitle">一个配置对应一个普通活动或一个组合活动</span></div><div class="toolbar"><button class="button primary" data-placement-new type="button">新增配置</button></div></div>' +
-      '<div class="table-shell"><table class="data-table"><thead><tr><th>配置ID / 名称</th><th>投放对象</th><th>对象ID / 名称</th><th>活动数</th><th>准入等级</th><th>适用门店（只读）</th><th>允许分享角色（只读）</th><th>活动时间</th><th>状态</th><th>更新时间 / 操作人</th><th>操作</th></tr></thead><tbody>' + data.saPlacements.map(function (row) {
-        var originalName = row.objectType === '组合活动' && placementSource(row) ? '<br><span class="panel-subtitle">原名：' + esc(placementSource(row).name) + '</span>' : '';
-        return '<tr><td class="wrap"><a class="link-action" data-placement-view="' + row.id + '">' + esc(row.id) + '</a><br>' + esc(row.name) + '</td><td>' + status(row.objectType) + '</td><td class="wrap">' + esc(row.objectId) + '<br>' + esc(placementDisplayName(row)) + originalName + '</td><td>' + row.activityCount + '</td><td>' + status(row.levelSummary) + '</td><td class="wrap">' + esc(inheritedScope(row)) + '<br><span class="panel-subtitle">来源：' + esc(scopeSourceLabel(row)) + '</span></td><td class="wrap">' + esc(inheritedRoles(row)) + '</td><td>' + esc(row.time) + '</td><td>' + status(row.status) + '</td><td>' + row.updated + '<br><span class="panel-subtitle">' + esc(row.operator) + '</span></td><td class="operation-cell"><a class="link-action" data-placement-view="' + row.id + '">查看</a><a class="link-action" data-placement-edit="' + row.id + '">编辑</a>' + (row.status === '已生效' ? '<a class="link-action danger-link" data-placement-toggle="' + row.id + '">停用</a>' : '<a class="link-action" data-placement-toggle="' + row.id + '">启用</a>') + '</td></tr>';
-      }).join('') + '</tbody></table></div>' + common.pagination(data.saPlacements.length) + '</div>';
+  const sharing = window.SASharing;
+  const stores = window.PlacementStores;
+  const placementTypes = ['普通活动','组合活动','商城商品'];
+  const isProduct = row => row.objectType === '商城商品';
+  const productsOf = row => sharing.catalog.filter(p => (row.productIds || []).includes(p.id));
+  const stored = sharing.read();
+  data.saPlacements = stored.concat(data.saPlacements.filter(row => !stored.some(saved=>saved.id===row.id)));
+  data.saPlacements.forEach(row => {
+    if (!row.storeIds) inheritPlacementScope(row);
+  });
+  function inheritPlacementScope(row) {
+    const source = isProduct(row) ? null : placementSource(row);
+    row.storeIds = (source?.storeScope?.storeIds || source?.storeIds || []).slice();
+    row.shareRoleCodes = (source?.shareRoleCodes || []).slice();
+    row.shareRoleNames = (source?.shareRoleNames || []).slice();
   }
+  function savePlacements(row) {
+    row.configured = true;
+    row.updated = new Date().toLocaleString('sv-SE');
+    row.operator = '当前用户';
+    if (!sharing.save(data.saPlacements)) return common.showToast('本地存储不可用，本次修改仅在当前页面生效');
+    common.showToast('SA分享配置' + row.status);
+  }
+  function validatePlacement(row,enable) {
+    let message = '';
+    if (!row.name.trim()) message = '请输入配置名称';
+    else if (isProduct(row) && !productsOf(row).length) message = '请至少选择一件商品';
+    else if (enable && !row.shareRoleCodes.length) message = '请先配置允许分享角色，再启用分享';
+    if (message) common.showToast(message);
+    return !message;
+  }
+  let filters = {};
+  function filterPlacements() {
+    const form = document.querySelector('[data-placement-filters]');
+    const fields = Object.fromEntries(new FormData(form));
+    if (fields.start && fields.end && fields.start>fields.end) return common.showToast('开始日期不能晚于结束日期');
+    filters = fields;
+    window.SAApp.render();
+  }
+  function renderPlacementManage() {
+    const f = filters;
+    const rows = data.saPlacements.filter(row=>{
+      const [start,end] = (row.time || '').split(' 至 ');
+      return (!f.id || row.id.toLowerCase().includes(f.id.trim().toLowerCase())) &&
+        (!f.name || row.name.toLowerCase().includes(f.name.trim().toLowerCase())) &&
+        (!f.type || f.type===row.objectType) && (!f.status || row.status===f.status) && (!f.brand || row.brand===f.brand) &&
+        (!f.start || (end && end>=f.start)) && (!f.end || (start && start<=f.end));
+    });
+    const goodsOnly = f.type==='商城商品' || (rows.length>0 && rows.every(isProduct));
+    const select = (key,label,items) => `<div class="filter-field"><label>${label}：</label><select aria-label="${label}" name="${key}"><option value="">全部</option>${options(items,f[key])}</select></div>`;
+    const search = `<form class="filter-panel" data-placement-filters>
+      <div class="filter-grid">
+        <div class="filter-field"><label>配置ID：</label><input name="id" placeholder="请输入配置ID" value="${esc(f.id)}"></div>
+        <div class="filter-field"><label>配置名称：</label><input name="name" placeholder="请输入配置名称" value="${esc(f.name)}"></div>
+        ${select('type','投放对象',placementTypes)}${select('status','状态',['草稿','已生效','已停用'])}${select('brand','品牌',['东风日产','启辰'])}
+        <div class="filter-field span-2" data-placement-dates ${f.type==='商城商品'?'hidden':''}><label>活动时间：</label><div class="placement-dates">
+          <input aria-label="活动开始日期" name="start" type="date" value="${esc(f.start)}"> 至 <input name="end" aria-label="活动结束日期" type="date" value="${esc(f.end)}">
+        </div></div>
+      </div><div class="filter-actions"><button class="button" data-clear-placements type="button">重置</button><button class="button primary" type="submit">查询</button></div>
+    </form>`;
+    const content = rows.map(row=>{
+      const goods = isProduct(row);
+      const items = productsOf(row);
+      const combo = row.objectType==='组合活动' && placementSource(row);
+      const object = goods ? items.map(p=>`<div>${p.sku} · ${p.name} <b>¥${p.price}</b></div>`).join('') :
+        `${esc(row.objectId)}<br>${esc(placementDisplayName(row))}${combo?'<br><span class="panel-subtitle">原名：'+esc(combo.name)+'</span>':''}`;
+      const active = row.status==='已生效';
+      return `<tr><td class="wrap"><a class="link-action" data-placement-view="${row.id}">${esc(row.id)}</a><br>${esc(row.name)}</td>
+        <td>${status(row.objectType)}</td><td class="wrap placement-items">${object}</td>
+        <td>${goods?items.length+'件':row.activityCount+'项'}</td>
+        ${goodsOnly?'':`<td>${goods?'—':status(row.levelSummary)}</td>`}
+        <td class="wrap">${esc(stores.summary(row.storeIds))}</td><td class="wrap">${esc(roleSummary(row))}</td>
+        ${goodsOnly?'':`<td>${goods?'—':esc(row.time)}</td>`}
+        <td>${status(row.status)}</td><td>${esc(row.updated)}<br><span class="panel-subtitle">${esc(row.operator)}</span></td>
+        <td class="operation-cell"><a class="link-action" data-placement-view="${row.id}">查看</a><a class="link-action" data-placement-edit="${row.id}">编辑</a><a class="link-action ${active?'danger-link':''}" data-placement-toggle="${row.id}">${active?'停用':'启用'}</a></td></tr>`;
+    }).join('');
+    return placementTabs('placement') + `<div class="rule-alert">适用门店与允许分享角色可按投放配置单独调整。${storeDefaultNote}</div>${search}
+      <div class="panel" data-anno="sa-placement-list"><div class="panel-head">
+        <div class="panel-title">SA分享配置列表 <span class="panel-subtitle">可投放单个普通活动、一个组合活动或多件商城商品</span></div>
+        <div class="toolbar"><button class="button primary" data-placement-new type="button">新增配置</button></div></div>
+      <div class="table-shell"><table class="data-table placement-list"><thead><tr><th>配置ID / 名称</th><th>投放对象</th>
+        <th>${goodsOnly?'商品ID / 名称 / 价格':'对象ID / 名称'}</th><th>${goodsOnly?'商品数':'对象数量'}</th>${goodsOnly?'':'<th>准入等级</th>'}
+        <th>适用门店</th><th>允许分享角色</th>${goodsOnly?'':'<th>活动时间</th>'}<th>状态</th><th>更新时间 / 操作人</th><th>操作</th>
+      </tr></thead><tbody>${content || `<tr><td class="placement-empty" colspan="${goodsOnly?9:11}">暂无符合条件的配置</td></tr>`}</tbody></table></div>
+      <div class="placement-count">共 ${rows.length} 条配置</div></div>`;
+  }
+
+  let productDraft = new Set();
+  function productTable(items,selectable) {
+    const all = items.length>0 && items.every(p=>productDraft.has(p.id));
+    const head = selectable ? `<th><input type="checkbox" aria-label="全选当前商品" data-product-all ${all?'checked':''} ${items.length?'':'disabled'}></th>`:'';
+    const rows = items.map(p=>{
+      const checked = selectable && productDraft.has(p.id);
+      const checkbox = selectable?`<td><input type="checkbox" aria-label="${p.name}" data-product-candidate value="${p.id}" ${checked?'checked':''}></td>`:'';
+      return `<tr class="${checked?'selected-row':''}">${checkbox}<td>${p.sku}</td><td>${p.name}</td><td>¥${p.price.toFixed(2)}</td></tr>`;
+    }).join('');
+    return `<div class="table-shell"><table class="data-table placement-products"><thead><tr>${head}<th>商品ID</th><th>商品名称</th><th>商品价格</th></tr></thead>
+      <tbody>${rows || `<tr><td class="placement-empty" colspan="${selectable?4:3}">${selectable?'没有匹配的商品':'请选择投放商品'}</td></tr>`}</tbody></table></div>`;
+  }
+  function refreshCandidates() {
+    const form = document.querySelector('[data-product-filters]');
+    const id = form.elements.sku.value.trim();
+    const name = form.elements.productName.value.trim().toLowerCase();
+    const matches = sharing.catalog.filter(p=>p.sku.includes(id) && p.name.toLowerCase().includes(name));
+    document.querySelector('[data-product-results]').innerHTML = productTable(matches,true);
+    const all = document.querySelector('[data-product-all]');
+    all.indeterminate = !all.checked && matches.some(p=>productDraft.has(p.id));
+    document.querySelector('[data-product-total]').textContent = productDraft.size;
+  }
+  function chooseProducts() {
+    productDraft = new Set(state.placementForm.productIds);
+    const body = `<form class="selector-filter" data-product-filters>
+      <div><label for="goods-sku">商品ID</label><input id="goods-sku" name="sku" placeholder="请输入商品ID"></div>
+      <div><label for="goods-name">商品名称</label><input id="goods-name" name="productName" placeholder="请输入商品名称"></div>
+      <button type="button" class="button" data-product-reset>重置</button><button type="submit" class="button primary">查询</button>
+      </form><div class="selector-table-title"><strong>商品列表</strong><span>可多选，查询后保留已选商品</span></div>
+      <div data-product-results></div>`;
+    common.openModal('选择商品',body,`<span>已选 <strong data-product-total></strong> 件商品</span>
+      <button class="button" type="button" data-close-modal>取消</button><button type="button" class="button primary" data-product-confirm>确认选择</button>`,'product-selector');
+    refreshCandidates();
+  }
+  document.addEventListener('submit',event=>{
+    if (event.target.matches('[data-product-filters]')) { event.preventDefault(); refreshCandidates(); }
+    if (event.target.matches('[data-placement-filters]')) { event.preventDefault(); filterPlacements(); }
+  });
+
 
   function freshPlacement() {
     return {id:'系统生成',name:'',objectType:'普通活动',objectId:'ACT-SA-20260701',objectName:'夏季养护礼遇',brand:'东风日产',activityCount:1,levelSummary:'绑车级',status:'草稿',time:'2026-07-01 至 2026-08-31',updated:'-',operator:'当前用户'};
@@ -449,9 +547,11 @@
     state.placementMode = mode;
     state.placementId = id || state.placementId;
     state.placementForm = mode === 'create' ? freshPlacement() : JSON.parse(JSON.stringify(findPlacement(id) || freshPlacement()));
+    if (!state.placementForm.storeIds) inheritPlacementScope(state.placementForm);
   }
 
   function syncPlacementObject(form) {
+    if (isProduct(form)) return;
     if (form.objectType === '组合活动') {
       var combo = findCombo(form.objectId) || data.comboActivities[0];
       form.objectId = combo.id;
@@ -472,14 +572,7 @@
     form.brand = activity.brand;
   }
 
-  function placementObjectOptions(form) {
-    var rows = form.objectType === '组合活动' ? data.comboActivities.map(function (item) {
-      return {id:item.id,name:comboDisplayName(item)};
-    }) : data.activityConfigs.filter(function (item) {
-      return item.status === '已启用' && item.trigger !== '后台统一推送' && item.trigger !== '用户行为触发';
-    }).map(function (item) { return {id:item.id,name:item.name}; });
-    return rows.map(function (item) { return '<option value="' + item.id + '"' + (item.id === form.objectId ? ' selected' : '') + '>' + esc(item.id + ' / ' + item.name) + '</option>'; }).join('');
-  }
+
 
   function placementCandidates(form) {
     if (form.objectType === '组合活动') return data.comboActivities.map(function (item) {
@@ -502,47 +595,71 @@
         return '<tr class="' + (item.id === state.placementCandidateId ? 'selected-row' : '') + '"><td><input type="radio" name="placementCandidate" data-placement-candidate value="' + item.id + '"' + (item.id === state.placementCandidateId ? ' checked' : '') + '></td><td>' + esc(item.id) + '</td><td>' + esc(item.name) + (item.originalName && item.originalName !== item.name ? '<br><span class="panel-subtitle">原名：' + esc(item.originalName) + '</span>' : '') + '</td><td>' + status(item.type) + '</td><td>' + status(item.status) + '</td><td>' + status(item.level) + '</td><td>' + item.count + '</td><td class="wrap">' + esc(item.scope) + '</td><td class="wrap">' + esc(roleSummary(source)) + '</td><td>' + esc(item.time) + '</td></tr>';
       }).join('') + '</tbody></table></div>' + common.pagination(rows.length);
     var selectedTable = selected ? '<div class="selector-table-title"><strong>已选投放对象（1）</strong><span>确认后回填配置页</span></div><div class="table-shell"><table class="data-table"><thead><tr><th>对象ID</th><th>对象名称</th><th>类型</th><th>准入等级</th><th>活动数</th><th>操作</th></tr></thead><tbody><tr><td>' + esc(selected.id) + '</td><td>' + esc(selected.name) + (selected.originalName && selected.originalName !== selected.name ? '<br><span class="panel-subtitle">原名：' + esc(selected.originalName) + '</span>' : '') + '</td><td>' + status(selected.type) + '</td><td>' + status(selected.level) + '</td><td>' + selected.count + '</td><td><a class="link-action danger-link" data-remove-placement-candidate>移除</a></td></tr></tbody></table></div>' : '<div class="selector-empty"><strong>暂无已选投放对象</strong><span>请切换到“可选”页签选择一个活动</span></div>';
-    var body = '<div class="selector-tabs"><button class="' + (state.placementSelectorTab === 'available' ? 'active' : '') + '" data-placement-selector-tab="available" type="button">可选</button><button class="' + (state.placementSelectorTab === 'selected' ? 'active' : '') + '" data-placement-selector-tab="selected" type="button">已选' + (selected ? '（1）' : '') + '</button></div><div class="selector-tip"><strong>选择说明：</strong>普通活动与组合活动分开选择；适用门店、允许分享角色、卡券、权益、准入和互斥关系均读取投放对象配置。' + storeDefaultNote + '</div>' + (state.placementSelectorTab === 'available' ? availableTable : selectedTable);
+    var body = '<div class="selector-tabs"><button class="' + (state.placementSelectorTab === 'available' ? 'active' : '') + '" data-placement-selector-tab="available" type="button">可选</button><button class="' + (state.placementSelectorTab === 'selected' ? 'active' : '') + '" data-placement-selector-tab="selected" type="button">已选' + (selected ? '（1）' : '') + '</button></div><div class="selector-tip"><strong>选择说明：</strong>确认选择后，默认带出活动的门店与角色，可在分享配置中调整。' + storeDefaultNote + '</div>' + (state.placementSelectorTab === 'available' ? availableTable : selectedTable);
     common.openModal('选择分享活动', body, '<button class="button" data-close-modal type="button">取消</button><button class="button primary" data-confirm-placement-object type="button"' + (selected ? '' : ' disabled') + '>确认</button>', 'wide-modal placement-selector-modal');
   }
 
   function openPlacementSelector() {
+    if (isProduct(state.placementForm)) return chooseProducts();
     state.placementCandidateId = state.placementForm.objectId;
     state.placementSelectorTab = 'available';
     renderPlacementSelectorModal();
   }
 
   function placementSnapshot(form) {
+    if (isProduct(form)) return '<div class="placement-snapshot">' + productTable(productsOf(form),false) + '</div>';
     if (form.objectType === '组合活动') {
       var combo = findCombo(form.objectId) || data.comboActivities[0];
-      return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>用户端展示名称</label><strong>' + esc(comboDisplayName(combo)) + '</strong><small>' + (String(combo.displayName || '').trim() ? '读取组合活动展示名称' : '未配置展示名称，已回退原组合活动名称') + '</small></div><div><label>原组合活动名称</label><strong>' + esc(combo.name) + '</strong><small>保留后台识别与追溯</small></div><div><label>适用门店</label><strong>' + esc(comboScopeSummary(combo)) + '</strong><small>读取组合活动配置。' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(combo)) + '</strong><small>读取组合活动配置</small></div><div><label>活动时间</label><strong>' + esc(combo.time) + '</strong></div></div><div class="rule-alert neutral"><strong>员工可见与分享规则：</strong>活动分享配置有效 ∩ 组合活动启用 ∩ 当前账号唯一门店命中适用门店 ∩ 任一有效角色命中允许分享角色。</div><div class="rule-alert neutral"><strong>组合活动展示规则：</strong>用户端只展示一张大活动卡片；绑车并匹配VIN后，在原卡片内汇总展示所有命中子活动的卡券和权益。参与唯一键为“组合活动ID + VIN”。</div><div class="table-shell"><table class="data-table"><thead><tr><th>子活动ID</th><th>人群包</th><th>关联卡券</th><th>关联权益</th></tr></thead><tbody>' + combo.children.map(function (child) {
+      return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>用户端展示名称</label><strong>' + esc(comboDisplayName(combo)) + '</strong><small>' + (String(combo.displayName || '').trim() ? '读取组合活动展示名称' : '未配置展示名称，已回退原组合活动名称') + '</small></div><div><label>原组合活动名称</label><strong>' + esc(combo.name) + '</strong><small>保留后台识别与追溯</small></div><div><label>适用门店</label><strong>' + esc(stores.summary(form.storeIds)) + '</strong><small>' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(form)) + '</strong><small>本次投放</small></div><div><label>活动时间</label><strong>' + esc(combo.time) + '</strong></div></div><div class="rule-alert neutral"><strong>员工可见与分享规则：</strong>SA分享配置有效 ∩ 组合活动启用 ∩ 当前账号唯一门店命中适用门店 ∩ 任一有效角色命中允许分享角色。</div><div class="rule-alert neutral"><strong>组合活动展示规则：</strong>用户端只展示一张大活动卡片；绑车并匹配VIN后，在原卡片内汇总展示所有命中子活动的卡券和权益。参与唯一键为“组合活动ID + VIN”。</div><div class="table-shell"><table class="data-table"><thead><tr><th>子活动ID</th><th>人群包</th><th>关联卡券</th><th>关联权益</th></tr></thead><tbody>' + combo.children.map(function (child) {
         return '<tr><td>' + esc(child.id) + '</td><td>' + esc(child.segment) + '</td><td>' + esc(child.coupon) + '</td><td>' + esc(child.benefit) + '</td></tr>';
       }).join('') + '</tbody></table></div><p class="placement-match-rule"><strong>多子活动命中规则：</strong>同一VIN满足多个子活动时，命中的卡券与权益全部发放；不阻断、不记为异常，不设优先级和执行顺序。组合活动只生成一条参与主记录，发放明细按命中子活动记录。</p></div>';
     }
     var activity = findActivity(form.objectId) || data.activityConfigs[0];
-    return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>活动状态</label><strong>' + status(activity.status) + '</strong></div><div><label>准入配置</label><strong>' + esc(activity.level) + ' · ' + esc(activity.checkpoints.join('、')) + '</strong></div><div><label>适用门店</label><strong>' + esc(activity.storeScope) + '</strong><small>读取活动配置。' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(activity)) + '</strong><small>读取活动配置</small></div><div><label>领券方式</label><strong>' + esc(activity.claimMode) + '</strong></div><div><label>关联卡券/权益</label><strong>' + esc(activity.coupons.join('、') + (activity.rights.length ? '；' + activity.rights.join('、') : '')) + '</strong></div></div></div>';
+    return '<div class="placement-snapshot"><div class="detail-block-grid placement-grid"><div><label>活动状态</label><strong>' + status(activity.status) + '</strong></div><div><label>准入配置</label><strong>' + esc(activity.level) + ' · ' + esc(activity.checkpoints.join('、')) + '</strong></div><div><label>适用门店</label><strong>' + esc(stores.summary(form.storeIds)) + '</strong><small>' + storeDefaultNote + '</small></div><div><label>允许分享角色</label><strong>' + esc(roleSummary(form)) + '</strong><small>本次投放</small></div><div><label>领券方式</label><strong>' + esc(activity.claimMode) + '</strong></div><div><label>关联卡券/权益</label><strong>' + esc(activity.coupons.join('、') + (activity.rights.length ? '；' + activity.rights.join('、') : '')) + '</strong></div></div></div>';
   }
 
   function renderPlacementEdit() {
-    var form = state.placementForm || freshPlacement();
-    return placementTabs('placement') + '<section class="activity-form-section"><div class="form-section-head"><div><h2>' + (state.placementMode === 'create' ? '新增活动分享配置' : '编辑活动分享配置') + '</h2><p>仅配置投放关系；适用门店与允许分享角色由活动或组合活动维护。</p></div><span class="lock-badge">配置对象发布后不可切换类型</span></div>' +
-      '<div class="activity-form-grid">' +
-      formItem('<em>*</em>配置ID','<input value="' + esc(form.id) + '" disabled>') +
-      formItem('<em>*</em>配置名称','<input data-placement-field="name" value="' + esc(form.name) + '" placeholder="请输入配置名称">') +
-      formItem('<em>*</em>投放对象','<div class="radio-card-group placement-type">' + ['普通活动','组合活动'].map(function (item) { return '<label class="radio-card ' + (form.objectType === item ? 'checked' : '') + '"><input type="radio" name="placementType" data-placement-type value="' + item + '"' + (form.objectType === item ? ' checked' : '') + '><strong>' + item + '</strong><span>' + (item === '普通活动' ? '选择单个已启用活动' : '选择一个组合活动作为整体') + '</span></label>'; }).join('') + '</div>',true) +
-      formItem('<em>*</em>选择活动','<div class="selected-object-row"><span><strong>' + esc(form.objectName) + '</strong><small>' + esc(form.objectId) + ' · ' + esc(form.objectType) + ' · ' + esc(form.levelSummary) + '</small></span><button class="button primary" data-open-placement-selector type="button">选择投放对象</button></div>',true,'沿用现有“可选/已选 + 查询 + 表格选择”交互；后台统一推券和用户行为触发活动不进入候选池。') +
-      formItem('<em>*</em>配置状态','<select data-placement-field="status">' + options(['草稿','已生效','已停用'],form.status) + '</select>') +
-      '</div><div class="rule-alert neutral"><strong>授权配置位置：</strong>适用门店与允许分享角色请在所选普通活动或组合活动中维护，本配置不保存副本。</div></section><section class="activity-form-section"><div class="form-section-head"><div><h2>投放对象快照</h2><p>以下信息只读，变化时实时读取活动或组合活动配置。</p></div></div>' + placementSnapshot(form) + '</section>' +
-      '<div class="activity-form-footer"><button class="button" data-placement-back type="button">返回列表</button><div><button class="button" data-placement-save="draft" type="button">保存草稿</button><button class="button primary" data-placement-save="active" type="button">保存并生效</button></div></div>';
+    const form = state.placementForm;
+    const goods = isProduct(form);
+    const selected = productsOf(form);
+    const descriptions = ['选择单个已启用活动','选择一个组合活动作为整体','选择一件或多件商城商品'];
+    const types = placementTypes.map((item,i)=>`<label class="radio-card ${form.objectType===item?'checked':''}">
+      <input type="radio" name="placementType" data-placement-type value="${item}" ${form.objectType===item?'checked':''}>
+      <strong>${item}</strong><span>${descriptions[i]}</span></label>`).join('');
+    const selection = goods
+      ? `<strong>已选择 ${selected.length} 件商品</strong><small>${selected.map(p=>p.name).join('、') || '可按商品ID或名称查询'}</small>`
+      : `<strong>${esc(form.objectName)}</strong><small>${esc(form.objectId)} · ${esc(form.objectType)} · ${esc(form.levelSummary)}</small>`;
+    return placementTabs('placement') + `<section class="activity-form-section placement-edit"><div class="form-section-head"><div>
+        <h2>${state.placementMode==='create'?'新增':'编辑'}SA分享配置</h2><p>选择投放对象后，可单独设置本次分享的适用门店和允许分享角色。</p>
+      </div></div><div class="activity-form-grid">` +
+      formItem('配置ID',`<input value="${esc(form.id)}" disabled>`) +
+      formItem('<em>*</em>配置名称',`<input data-placement-field="name" value="${esc(form.name)}" placeholder="请输入配置名称">`) +
+      formItem('<em>*</em>投放对象',`<div class="radio-card-group placement-type">${types}</div>`,true) +
+      formItem(goods?'<em>*</em>选择商品':'<em>*</em>选择活动',`<div class="selected-object-row"><span>${selection}</span>
+        <button class="button primary" data-open-placement-selector type="button">选择投放对象</button></div>`,true,
+        goods?'已选商品会在下方投放对象快照中展示。':'默认带出所选活动的门店与角色。调整后仅作用于本配置，不改变原活动。') +
+      formItem('适用门店',stores.control(form),true,storeDefaultNote+'<br>支持按组织树选择门店，也可下载 CSV 模板后批量上传。') +
+      formItem('允许分享角色',roleSelector(form,false,'placement'),true,'候选角色读取服务助手。员工任一有效角色命中即可分享，空值表示无人可分享。') +
+      formItem('<em>*</em>配置状态','<select data-placement-field="status">'+options(['草稿','已生效','已停用'],form.status)+'</select>') +
+      `</div></section><section class="activity-form-section"><div class="form-section-head"><div><h2>投放对象快照</h2></div></div>${placementSnapshot(form)}</section>
+      <div class="activity-form-footer placement-footer"><button class="button" data-placement-back type="button">返回列表</button><div>
+      <button class="button" data-placement-save="draft" type="button">保存草稿</button>
+      <button class="button primary" data-placement-save="active" type="button">保存并生效</button></div></div>`;
+  }
+  function renderPlacementDetail() {
+    const row = findPlacement(state.placementId) || data.saPlacements[0];
+    const goods = isProduct(row);
+    const details = [['配置ID',row.id],['配置名称',row.name],['适用门店',stores.summary(row.storeIds)],['允许分享角色',roleSummary(row)],['更新时间',row.updated],['操作人',row.operator]];
+    if (!goods) details.splice(2,0,['对象ID',row.objectId],['对象名称',row.objectName],['活动时间',row.time]);
+    const count = goods?`<div><span>商品数量</span><strong>${productsOf(row).length}</strong></div>`:
+      `<div><span>活动数量</span><strong>${row.activityCount}</strong></div><div><span>准入等级</span>${status(row.levelSummary)}</div>`;
+    return placementTabs('placement') + `<div class="detail-summary ${goods?'goods-summary':''}"><div><span>配置状态</span>${status(row.status)}</div>
+      <div><span>投放对象</span>${status(row.objectType)}</div>${count}</div>${detailBlock('配置关系',details)}
+      <section class="detail-block"><h2>投放对象快照</h2>${placementSnapshot(row)}</section>
+      <div class="detail-page-footer placement-footer"><button class="button" data-placement-back type="button">返回列表</button>
+        <button class="button primary" data-placement-edit="${row.id}" type="button">编辑配置</button></div>`;
   }
 
-  function renderPlacementDetail() {
-    var row = findPlacement(state.placementId) || data.saPlacements[0];
-    return placementTabs('placement') + '<div class="detail-summary"><div><span>配置状态</span>' + status(row.status) + '</div><div><span>投放对象</span>' + status(row.objectType) + '</div><div><span>活动数量</span><strong>' + row.activityCount + '</strong></div><div><span>准入等级</span>' + status(row.levelSummary) + '</div></div>' +
-      detailBlock('配置关系', [['配置ID',row.id],['配置名称',row.name],['对象ID',row.objectId],['对象名称',row.objectName],['授权来源',scopeSourceLabel(row)],['当前继承门店',inheritedScope(row)],['当前继承角色',inheritedRoles(row)],['活动时间',row.time],['更新时间',row.updated],['操作人',row.operator]]) +
-      '<section class="detail-block"><h2>投放对象快照</h2>' + placementSnapshot(row) + '</section>' +
-      '<div class="detail-page-footer"><button class="button" data-placement-back type="button">返回列表</button><button class="button primary" data-placement-edit="' + row.id + '" type="button">编辑配置</button></div>';
-  }
 
   var durationChoices = data.saQrSettings.durationOptions.slice();
 
@@ -557,15 +674,15 @@
     var settings = data.saQrSettings;
     return placementTabs('qr') + '<div class="rule-alert"><strong>生效范围：</strong>配置只影响之后新生成的二维码；既有二维码保留生成时的有效期和配置版本。</div>' +
       '<section class="activity-form-section" data-anno="qr-duration-settings"><div class="form-section-head"><div><h2>二维码有效时长</h2><p>员工生成二维码时，只能选择已启用的时长。</p></div><span class="lock-badge">5分钟 / 1天 / 长期有效</span></div>' +
-      '<div class="qr-setting-layout"><div class="qr-setting-block"><h3>可选时长</h3><p>至少启用一项。选择长期有效时，二维码在所选活动全部结束时失效。</p><div class="duration-option-grid">' + durationChoices.map(function (minutes) {
-        var note = minutes === -1 ? '至活动结束' : (minutes === 1440 ? '24小时后失效' : '5分钟后失效');
+      '<div class="qr-setting-layout"><div class="qr-setting-block"><h3>可选时长</h3><p>至少启用一项。长期有效的活动码在所选活动全部结束时失效，商品码不设固定截止时间。</p><div class="duration-option-grid">' + durationChoices.map(function (minutes) {
+        var note = minutes === -1 ? '按分享内容确定' : (minutes === 1440 ? '24小时后失效' : '5分钟后失效');
         var enabled = settings.durationOptions.indexOf(minutes) !== -1;
         return '<label class="duration-setting-card' + (minutes === -1 ? ' activity-end' : '') + '"><input type="checkbox" data-ttl-option value="' + minutes + '"' + (enabled ? ' checked' : '') + '><span><strong>' + durationLabel(minutes) + '</strong><small>' + note + '</small></span></label>';
       }).join('') + '</div></div><div class="qr-setting-block default-setting"><h3>默认值</h3><p>服务助手打开有效期抽屉时默认选中。</p><select data-ttl-default>' + durationChoices.map(function (minutes) {
         var disabled = settings.durationOptions.indexOf(minutes) === -1;
         return '<option value="' + minutes + '"' + (minutes === settings.defaultMinutes ? ' selected' : '') + (disabled ? ' disabled' : '') + '>' + durationLabel(minutes) + '</option>';
       }).join('') + '</select><div class="setting-meta"><span>当前版本</span><strong>' + esc(settings.version) + '</strong><span>最后更新</span><strong>' + settings.updated + ' · ' + esc(settings.operator) + '</strong></div></div></div>' +
-      '<div class="activity-form-footer qr-setting-footer"><span>固定时长保存durationMinutes；长期有效保存ACTIVITY_END模式并按活动截止时间计算expiresAt</span><div><button class="button" data-ttl-reset type="button">恢复当前配置</button><button class="button primary" data-ttl-save type="button">保存配置</button></div></div></section>';
+      '<div class="activity-form-footer qr-setting-footer"><span>固定时长从生成时开始计算。长期有效的活动码取所选活动中最晚的结束时间，商品码不设固定截止时间。</span><div><button class="button" data-ttl-reset type="button">恢复当前配置</button><button class="button primary" data-ttl-save type="button">保存配置</button></div></div></section>';
   }
 
   function freshPosterForm() {
@@ -642,7 +759,7 @@
   function enableBody(row) {
     return '<div class="modal-rule-card"><strong>发布前确认</strong><p>启用后，触发方式、适用门店和允许分享角色将锁定；是否进入员工可分享池由独立配置决定。' + storeDefaultNote + '</p></div>' + common.detailGrid([
       ['活动',row.id + ' / ' + row.name],['触发方式',row.trigger],['领券方式',row.claimMode],['准入等级',row.level],['适用门店',row.storeScope],['允许分享角色',roleSummary(row)],['互斥主体',row.mutexSubject]
-    ]) + '<div class="rule-alert neutral"><strong>说明：</strong>启用活动不会自动创建活动分享配置；允许分享角色为空时无人可分享。</div>';
+    ]) + '<div class="rule-alert neutral"><strong>说明：</strong>启用活动不会自动创建SA分享配置；允许分享角色为空时无人可分享。</div>';
   }
 
   function openEnable(row) {
@@ -657,8 +774,8 @@
 
   function openCopy(row) {
     state.pendingId = row.id;
-    common.openModal('复制活动', '<div class="rule-alert warning"><strong>复制规则：</strong>活动基础信息、卡券、准入配置和互斥关系将被复制；允许分享角色清空，活动分享配置不复制。</div>' + common.detailGrid([
-      ['原活动',row.id + ' / ' + row.name],['复制后状态','草稿'],['允许分享角色','清空'],['活动分享配置','不创建']
+    common.openModal('复制活动', '<div class="rule-alert warning"><strong>复制规则：</strong>活动基础信息、卡券、准入配置和互斥关系将被复制；允许分享角色清空，SA分享配置不复制。</div>' + common.detailGrid([
+      ['原活动',row.id + ' / ' + row.name],['复制后状态','草稿'],['允许分享角色','清空'],['SA分享配置','不创建']
     ]), '<button class="button" data-close-modal type="button">取消</button><button class="button primary" data-confirm-copy type="button">继续复制</button>');
   }
 
@@ -804,6 +921,18 @@
   }
 
   function handleClick(event) {
+    if (location.hash === '#sa-placement-edit' && stores.click(event,state.placementForm)) return true;
+    if (event.target.closest('[data-clear-placements]')) {
+      filters = {}; window.SAApp.render(); return true;
+    }
+    if (event.target.closest('[data-product-reset]')) {
+      document.querySelector('[data-product-filters]').reset(); refreshCandidates(); return true;
+    }
+    if (event.target.closest('[data-product-confirm]')) {
+      if (!productDraft.size) { common.showToast('请至少选择一件商品'); return true; }
+      state.placementForm.productIds = Array.from(productDraft);
+      common.closeModal(); window.SAApp.render(); return true;
+    }
     var target;
     if (event.target.closest('[data-combo-new]')) { prepareCombo('create'); location.hash = 'combo-edit'; return true; }
     if ((target = event.target.closest('[data-combo-action]'))) {
@@ -836,7 +965,10 @@
     }
     if (event.target.closest('[data-confirm-placement-object]')) {
       if (!state.placementCandidateId) { common.showToast('请先选择一个投放对象'); return true; }
-      state.placementForm.objectId = state.placementCandidateId;
+      if (state.placementForm.objectId !== state.placementCandidateId) {
+        state.placementForm.objectId = state.placementCandidateId;
+        inheritPlacementScope(state.placementForm);
+      }
       syncPlacementObject(state.placementForm);
       common.closeModal();
       window.SAApp.render();
@@ -851,27 +983,27 @@
     if (event.target.closest('[data-placement-back]')) { location.hash = 'sa-placement-manage'; return true; }
     if ((target = event.target.closest('[data-placement-toggle]'))) {
       var placement = findPlacement(target.getAttribute('data-placement-toggle'));
-      if (placement && placement.status !== '已生效' && !roleNames(placementSource(placement)).length) { common.showToast('投放对象未配置允许分享角色，不能启用'); return true; }
-      if (placement) placement.status = placement.status === '已生效' ? '已停用' : '已生效';
-      common.showToast(placement && placement.status === '已生效' ? '活动分享配置已生效' : '活动分享配置已停用');
+      if (!placement || !validatePlacement(placement,placement.status !== '已生效')) return true;
+      placement.status = placement.status === '已生效' ? '已停用' : '已生效';
+      savePlacements(placement);
       window.SAApp.render(); return true;
     }
     if ((target = event.target.closest('[data-placement-save]'))) {
-      var placementForm = state.placementForm || freshPlacement();
-      syncPlacementObject(placementForm);
-      placementForm.status = target.getAttribute('data-placement-save') === 'active' ? '已生效' : '草稿';
-      if (placementForm.status === '已生效' && !roleNames(placementSource(placementForm)).length) { common.showToast('投放对象未配置允许分享角色，不能保存并生效'); return true; }
-      placementForm.updated = '2026-07-17 12:08:36';
-      placementForm.operator = '当前用户';
-      var currentPlacement = findPlacement(placementForm.id);
-      if (!currentPlacement) {
-        placementForm.id = 'SA-PUT-DEMO-' + String(data.saPlacements.length + 1).padStart(3,'0');
-        data.saPlacements.unshift(JSON.parse(JSON.stringify(placementForm)));
-      } else Object.keys(placementForm).forEach(function (key) { currentPlacement[key] = JSON.parse(JSON.stringify(placementForm[key])); });
-      state.placementId = placementForm.id;
-      common.showToast(placementForm.status === '已生效' ? '活动分享配置已保存并生效' : '活动分享配置草稿已保存');
+      const form = state.placementForm;
+      const active = target.dataset.placementSave === 'active';
+      if (!validatePlacement(form,active)) return true;
+      syncPlacementObject(form);
+      form.status = active ? '已生效' : '草稿';
+      const index = data.saPlacements.findIndex(row=>row.id===form.id);
+      if (index < 0) form.id = 'SA-PUT-DEMO-' + String(data.saPlacements.length + 1).padStart(3,'0');
+      const saved = JSON.parse(JSON.stringify(form));
+      if (index < 0) data.saPlacements.unshift(saved);
+      else data.saPlacements[index] = saved;
+      state.placementId = form.id;
+      savePlacements(saved);
       location.hash = 'sa-placement-detail'; return true;
     }
+
     if (event.target.closest('[data-ttl-reset]')) { window.SAApp.render(); common.showToast('已恢复当前已保存配置'); return true; }
     if (event.target.closest('[data-ttl-save]')) {
       var enabledDurations = Array.prototype.slice.call(document.querySelectorAll('[data-ttl-option]:checked')).map(function (node) { return Number(node.value); });
@@ -1024,6 +1156,23 @@
   }
 
   function handleChange(event) {
+    const el = event.target;
+    if (location.hash === '#sa-placement-edit' && stores.change(event,state.placementForm)) return;
+    if (el.matches('[data-product-candidate], [data-product-all]')) {
+      const inputs = el.matches('[data-product-all]') ? document.querySelectorAll('[data-product-candidate]') : [el];
+      inputs.forEach(input=>el.checked ? productDraft.add(input.value) : productDraft.delete(input.value));
+      refreshCandidates(); return;
+    }
+    if (el.matches('[data-placement-filters] select[name="type"]')) {
+      if (el.value === '商城商品') {
+        el.form.elements.start.value = ''; el.form.elements.end.value = '';
+      }
+      filterPlacements(); return;
+    }
+    if (el.matches('[data-share-role="placement"]')) {
+      syncRoleSelection(state.placementForm,'placement');
+      window.SAApp.render(); return;
+    }
     if (event.target.matches('[data-ttl-option]')) {
       var option = document.querySelector('[data-ttl-default] option[value="' + event.target.value + '"]');
       if (option) option.disabled = !event.target.checked;
@@ -1098,17 +1247,20 @@
       state.placementCandidateId = event.target.value;
       renderPlacementSelectorModal(); return;
     }
-    if (event.target.matches('[data-placement-type]') && state.placementForm) {
-      state.placementForm.objectType = event.target.value;
-      state.placementForm.objectId = event.target.value === '组合活动' ? data.comboActivities[0].id : data.activityConfigs.filter(function (item) { return item.status === '已启用' && item.trigger !== '后台统一推送' && item.trigger !== '用户行为触发'; })[0].id;
-      syncPlacementObject(state.placementForm);
+    if (el.matches('[data-placement-type]') && state.placementForm) {
+      const form = state.placementForm;
+      form.objectType = el.value;
+      for (const key of ['productIds','objectId','objectName','objectOriginalName','activityCount','levelSummary','time']) delete form[key];
+      if (isProduct(form)) {
+        form.productIds = []; form.brand = '东风日产';
+      } else {
+        form.objectId = placementCandidates(form)[0].id;
+        syncPlacementObject(form);
+      }
+      inheritPlacementScope(form);
       window.SAApp.render(); return;
     }
-    if (event.target.matches('[data-placement-object]') && state.placementForm) {
-      state.placementForm.objectId = event.target.value;
-      syncPlacementObject(state.placementForm);
-      window.SAApp.render(); return;
-    }
+
     if (event.target.matches('[data-placement-field]') && state.placementForm) {
       state.placementForm[event.target.getAttribute('data-placement-field')] = event.target.value;
       return;

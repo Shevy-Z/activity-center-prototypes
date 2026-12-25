@@ -1,6 +1,6 @@
 window.EmployeePageSpecs = {
   "project": "SA个人动态二维码获客与归因",
-  "updated": "2026-12-22",
+  "updated": "2026-12-25",
   "modelNote": "类型是当前原型的逻辑数据模型，不是已确定的数据库列或接口契约。必填区分人工输入与只读展示；未实现与待确认规则在说明中明确标注。",
   "specs": {
     "backend.activity-overview": {
@@ -2885,7 +2885,7 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "活动内维护主数据、适用门店和允许分享角色；是否进入员工分享池由独立活动分享配置决定。",
+        "活动内维护主数据与初始门店、角色。员工实际可分享范围由已生效的 SA分享配置决定。",
         "复制活动清空允许分享角色，不复制投放关系；启用后关键授权范围锁定。"
       ],
       "pending": [],
@@ -3051,7 +3051,7 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "未启用可改；已启用锁定",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
+          "description": "活动内从服务助手角色列表选择，启用后锁定，复制时清空。新增 SA分享配置时默认带出所选活动的角色，可在分享配置内单独修改。",
           "origin": "服务助手角色候选+活动授权配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
@@ -3567,7 +3567,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
+          "description": "活动内从服务助手角色列表选择，启用后锁定，复制时清空。新增 SA分享配置时默认带出所选活动的角色，可在分享配置内单独修改。",
           "origin": "服务助手角色候选+活动授权配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
@@ -3615,7 +3615,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String",
-          "description": "说明配置由活动或父组合继承；投放关系页不保存另一份门店、角色副本。",
+          "description": "展示活动互斥关系的来源，SA分享配置中的门店和角色不会改变原活动互斥关系。",
           "origin": "当前对象上游配置",
           "key": "source / scopeSourceLabel",
           "source": "backend/js/activity-config.js",
@@ -3786,7 +3786,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
+          "description": "活动内从服务助手角色列表选择，启用后锁定，复制时清空。新增 SA分享配置时默认带出所选活动的角色，可在分享配置内单独修改。",
           "origin": "服务助手角色候选+活动授权配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
@@ -3921,7 +3921,7 @@ window.EmployeePageSpecs = {
           "required": "界面标必填；原型未强制非空",
           "editable": "父组合未启用可改；已启用锁定",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
+          "description": "活动内从服务助手角色列表选择，启用后锁定，复制时清空。新增 SA分享配置时默认带出所选活动的角色，可在分享配置内单独修改。",
           "origin": "服务助手角色候选+活动授权配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
@@ -4165,7 +4165,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
+          "description": "活动内从服务助手角色列表选择，启用后锁定，复制时清空。新增 SA分享配置时默认带出所选活动的角色，可在分享配置内单独修改。",
           "origin": "服务助手角色候选+活动授权配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
@@ -4312,7 +4312,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String",
-          "description": "说明配置由活动或父组合继承；投放关系页不保存另一份门店、角色副本。",
+          "description": "展示活动互斥关系的来源，SA分享配置中的门店和角色不会改变原活动互斥关系。",
           "origin": "当前对象上游配置",
           "key": "source / scopeSourceLabel",
           "source": "backend/js/activity-config.js",
@@ -4352,7 +4352,7 @@ window.EmployeePageSpecs = {
     },
     "backend.sa-placement-manage": {
       "id": "backend.sa-placement-manage",
-      "title": "活动分享配置",
+      "title": "SA分享配置",
       "area": "backend",
       "route": "sa-placement-manage",
       "step": 0,
@@ -4362,24 +4362,24 @@ window.EmployeePageSpecs = {
           "name": "配置ID",
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
-          "type": "String / Object",
-          "description": "查询用途：配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。 输入提示：请输入配置ID。",
-          "origin": "活动投放配置或海报规则",
-          "key": "id + name / configId",
+          "type": "String",
+          "description": "输入全部或部分配置 ID 查找记录。",
+          "origin": "SA分享配置",
+          "key": "id",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "查询条件",
           "name": "配置名称",
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
-          "type": "String / Object",
-          "description": "查询用途：配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。 输入提示：请输入配置名称。",
-          "origin": "活动投放配置或海报规则",
-          "key": "id + name / configId",
+          "type": "String",
+          "description": "按配置名称关键词筛选。按商品名称选品请进入新增或编辑页。",
+          "origin": "SA分享配置",
+          "key": "name",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "查询条件",
@@ -4387,11 +4387,11 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
           "type": "Enum<String>",
-          "description": "查询用途：普通活动或组合活动，先选类型再选单个对象；发布后类型锁定是页面提示，当前原型控件未完整强制。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。 当前候选：全部、普通活动、组合活动。",
-          "origin": "独立活动分享配置",
+          "description": "全部、普通活动、组合活动或商城商品。商城商品没有准入等级。混合列表中的商品行显示“—”，仅筛选商城商品时隐藏准入等级列。",
+          "origin": "SA分享配置",
           "key": "objectType",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "查询条件",
@@ -4399,9 +4399,9 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
           "type": "Enum<String>",
-          "description": "查询用途：状态由当前模块对象及启停流程提供；活动、投放、券实例、核销流水、二维码状态不可相互替代。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。 当前候选：全部、草稿、已生效、已停用。 本页对象的状态示例：草稿、已生效、已停用，正式允许迁移以对应保存/启停流程为准。",
+          "description": "选择全部、草稿、已生效或已停用。这里筛选的是分享配置状态。",
           "origin": "相应业务对象状态",
-          "key": "status / active",
+          "key": "status",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
@@ -4411,7 +4411,7 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
           "type": "Enum<String>",
-          "description": "查询用途：示例为东风日产、启辰；品牌限制仍读取原活动配置，不另设员工分享品牌权限。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。 当前候选：东风日产、启辰。",
+          "description": "按分享配置对应的品牌筛选。",
           "origin": "活动中心/品牌主数据",
           "key": "brand",
           "source": "backend/js/activity-config.js",
@@ -4423,221 +4423,307 @@ window.EmployeePageSpecs = {
           "required": "否",
           "editable": "是（仅查询条件，不改业务数据）",
           "type": "DateTimeRange / String",
-          "description": "查询用途：读取原活动或券有效区间；与二维码有效期、领取时间区分。当前表单用文本模拟，未实现完整日期校验。 当前多数查询项仅提供控件和查询反馈；真实服务端过滤尚未接入。",
+          "description": "筛选与所选时间段有交集的活动，开始日期不能晚于结束日期。选择商城商品时隐藏此条件。",
           "origin": "活动或卡券主数据",
-          "key": "time / period / expiry / valid",
+          "key": "start / end",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
           "name": "配置ID / 名称",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String / Object",
-          "description": "配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。",
-          "origin": "活动投放配置或海报规则",
+          "description": "用于区分不同的分享配置。点击配置 ID 可查看详情。",
+          "origin": "SA分享配置",
           "key": "id + name / configId",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
           "name": "投放对象",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum<String>",
-          "description": "普通活动或组合活动，先选类型再选单个对象；发布后类型锁定是页面提示，当前原型控件未完整强制。",
-          "origin": "独立活动分享配置",
+          "description": "普通活动、组合活动、商城商品。每条配置只选一种对象。普通活动或组合活动只能选一个，商城商品可以选一件或多件。",
+          "origin": "SA分享配置",
           "key": "objectType",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
-          "name": "对象ID / 名称",
+          "module": "SA分享配置列表",
+          "name": "对象ID / 名称（商品ID / 名称 / 价格）",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Object<String,String>",
-          "description": "同列展示稳定ID和名称；查询关联以ID为准，名称仅用于识别。",
-          "origin": "活动中心主数据",
-          "key": "id + name / objectId + objectName",
+          "description": "按行展示活动 ID 和名称，或逐件展示商品 ID、名称和价格。仅有商品时列名改为“商品ID / 名称 / 价格”。",
+          "origin": "SA分享配置",
+          "key": "objectId / objectName / productIds",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
-          "name": "活动数",
+          "module": "SA分享配置列表",
+          "name": "对象数量 / 商品数",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Integer ≥0",
-          "description": "父组合的子活动数或对象数量；不等于最终扫码客户命中并成功执行的子活动数量。",
-          "origin": "组合/投放主数据",
-          "key": "activityCount / children.length",
+          "description": "活动按项统计，组合活动显示子活动数量，商品按件统计。仅有商品时列名改为“商品数”。",
+          "origin": "SA分享配置",
+          "key": "activityCount / productIds.length",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
           "name": "准入等级",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum / Object",
-          "description": "沿用号码级、绑车级、认证级；不新增员工活动级别。展示员工可分享不代表实际扫码客户已满足准入。",
+          "description": "普通活动和组合活动沿用原有准入设置。商城商品没有准入等级。混合列表中的商品行显示“—”，仅筛选商城商品时隐藏准入等级列。",
           "origin": "活动中心既有准入配置",
           "key": "level / accessEnabled / checkpoints",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
-          "name": "适用门店（只读）",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Object{mode,storeIds} / 展示文本",
-          "description": "适用门店为空时，默认品牌对应的全部门店可参与。指定门店时，按来源活动的门店范围展示。",
-          "origin": "活动/组合活动的门店配置",
-          "key": "storeScope / storeCount",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
-          "name": "允许分享角色（只读）",
+          "module": "SA分享配置列表",
+          "name": "适用门店",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
-          "origin": "服务助手角色候选+活动授权配置",
-          "key": "shareRoleCodes / shareRoleNames",
+          "description": "展示当前分享配置保存的门店范围。适用门店为空时，默认品牌对应的全部门店可参与。",
+          "origin": "SA分享配置",
+          "key": "storeIds",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
+          "name": "允许分享角色",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Array<String>",
+          "description": "展示当前分享配置保存的员工角色，编辑配置时可调整。",
+          "origin": "SA分享配置",
+          "key": "shareRoleCodes / shareRoleNames",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "SA分享配置列表",
           "name": "活动时间",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "DateTimeRange / String",
-          "description": "读取原活动或券有效区间；与二维码有效期、领取时间区分。当前表单用文本模拟，未实现完整日期校验。",
+          "description": "普通活动和组合活动展示活动时间。混合列表中商品显示“—”，结果只有商品时隐藏本列。",
           "origin": "活动或卡券主数据",
           "key": "time / period / expiry / valid",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
           "name": "状态",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum<String>",
-          "description": "状态由当前模块对象及启停流程提供；活动、投放、券实例、核销流水、二维码状态不可相互替代。 本页对象的状态示例：草稿、已生效、已停用，正式允许迁移以对应保存/启停流程为准。",
-          "origin": "相应业务对象状态",
-          "key": "status / active",
+          "description": "显示草稿、已生效或已停用。停用分享配置不改变原活动或商品。",
+          "origin": "SA分享配置",
+          "key": "status",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置列表 一个配置对应一个普通活动或一个组合活动",
+          "module": "SA分享配置列表",
           "name": "更新时间 / 操作人",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "DateTime / Object",
-          "description": "保留对应业务时间；来源确认以成功执行为准，不能以扫码时间代替。列表查询可输入区间，当前多为Mock查询反馈。",
-          "origin": "对应生成、执行、发券、核销或配置记录",
-          "key": "generatedAt / expiresAt / participated / confirmed / claimed / redeemedAt / updated",
+          "description": "显示本条分享配置最近一次修改的时间和操作人。",
+          "origin": "SA分享配置",
+          "key": "updated / operator",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         }
       ],
       "rules": [
-        "独立维护普通/组合活动投放关系；门店与角色只读继承，不保存第二份副本。",
-        "没有允许分享角色的对象不可生效；后台统一推券、用户行为触发对象不进候选。"
+        "每条配置只选一种对象。普通活动或组合活动只能选一个，商城商品可以选一件或多件。",
+        "商城商品没有准入等级。混合列表中的商品行显示“—”，仅筛选商城商品时隐藏准入等级列。",
+        "只有已生效的分享配置参与分享。员工所属门店须在适用范围内，且至少一个有效角色命中允许分享角色。",
+        "点击“新增配置”或编辑现有配置，调整适用门店和允许分享角色。没有选择允许分享角色的配置不能生效。"
       ],
       "pending": [],
       "source": "backend/docs/interaction.html"
     },
     "backend.sa-placement-edit": {
       "id": "backend.sa-placement-edit",
-      "title": "新增 / 编辑活动分享配置",
+      "title": "新增 / 编辑SA分享配置",
       "area": "backend",
       "route": "sa-placement-edit",
       "step": 0,
       "fields": [
         {
-          "module": "新增活动分享配置",
+          "module": "SA分享配置",
           "name": "配置ID",
           "required": "系统生成",
           "editable": "否（系统生成）",
-          "type": "String / Object",
-          "description": "配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。",
-          "origin": "活动投放配置或海报规则",
-          "key": "id + name / configId",
+          "type": "String",
+          "description": "新增时由系统分配，编辑时保留原配置 ID。",
+          "origin": "SA分享配置",
+          "key": "id",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "新增活动分享配置",
+          "module": "SA分享配置",
           "name": "配置名称",
-          "required": "是（界面标识）",
+          "required": "是",
           "editable": "是",
-          "type": "String / Object",
-          "description": "配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。 输入提示：请输入配置名称。",
-          "origin": "活动投放配置或海报规则",
+          "type": "String",
+          "description": "输入便于查找的分享配置名称，所选活动或商品的名称不变。",
+          "origin": "SA分享配置",
           "key": "name",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "新增活动分享配置",
+          "module": "SA分享配置",
           "name": "投放对象",
           "required": "是（界面标识）",
           "editable": "是",
           "type": "Enum<String>",
-          "description": "普通活动或组合活动，先选类型再选单个对象；发布后类型锁定是页面提示，当前原型控件未完整强制。",
-          "origin": "独立活动分享配置",
+          "description": "可选普通活动、组合活动、商城商品。每条配置只选一种对象。普通活动或组合活动只能选一个，商城商品可以选一件或多件。",
+          "origin": "SA分享配置",
           "key": "objectType",
           "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "SA分享配置",
+          "name": "选择活动",
+          "required": "活动配置必填",
+          "editable": "是",
+          "type": "String",
+          "description": "普通活动或组合活动单选。确认后带出对应活动的门店和角色，可在本配置中修改。",
+          "origin": "SA分享配置",
+          "key": "objectId",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "SA分享配置",
+          "name": "选择商品",
+          "type": "Array<String>",
+          "required": "商品配置必填",
+          "editable": "是",
+          "description": "选择商城商品后点击“选择投放对象”，勾选一件或多件，点击“确认选择”回填商品快照。",
+          "key": "productIds",
+          "origin": "SA分享配置",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "SA分享配置",
+          "name": "适用门店",
+          "required": "否",
+          "editable": "是",
+          "type": "Array<String>",
+          "description": "可按地区、门店名称或门店编码搜索并勾选门店，也可下载模板并上传文件。适用门店为空时，默认品牌对应的全部门店可参与。",
+          "origin": "本条分享配置的门店范围",
+          "key": "storeIds",
+          "source": "backend/js/placement-stores.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "新增活动分享配置",
-          "name": "选择活动",
-          "required": "是（界面标识）",
+          "module": "适用门店",
+          "name": "下载模板 / 上传文件",
+          "type": "CSV",
+          "required": "否",
           "editable": "是",
-          "type": "String",
-          "description": "单选已启用普通活动或组合活动；排除不支持的触发方式，确认后读取对应范围与角色。",
-          "origin": "活动分享配置候选池",
-          "key": "objectId",
+          "description": "模板包含门店名称、门店编码。编码必填，填写名称时须与编码对应。校验通过后按门店去重，失败保留原选择。",
+          "key": "storeIds",
+          "origin": "门店组织树和上传文件",
+          "source": "backend/js/placement-stores.js",
+          "data": "backend/mock/data.js"
+        },
+        {
+          "module": "SA分享配置",
+          "name": "允许分享角色",
+          "required": "生效时必填",
+          "editable": "是",
+          "type": "Array<String>",
+          "description": "多选可分享的员工角色。原活动或组合父级角色作为初始值，商城商品默认不选。编辑时使用上次保存的角色。",
+          "origin": "服务助手角色列表和本条分享配置",
+          "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "新增活动分享配置",
+          "module": "SA分享配置",
           "name": "配置状态",
           "required": "是（界面标识）",
           "editable": "是",
           "type": "Enum<String>",
-          "description": "状态由当前模块对象及启停流程提供；活动、投放、券实例、核销流水、二维码状态不可相互替代。 当前候选：草稿、已生效、已停用。 本页对象的状态示例：草稿、已生效、已停用，正式允许迁移以对应保存/启停流程为准。",
-          "origin": "相应业务对象状态",
+          "description": "“保存草稿”保存为草稿，“保存并生效”在校验通过后启用配置。列表中可停用或启用，状态变更只影响当前分享配置。",
+          "origin": "SA分享配置",
           "key": "status",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "选择分享活动弹窗",
+          "name": "对象候选查询",
+          "type": "Object<String>",
+          "required": "否",
+          "editable": "是",
+          "description": "可按商品 ID 或名称关键词查询，同时填写时两个条件均须匹配。支持全选当前结果，切换查询保留勾选。取消后不回填。",
+          "key": "placementCandidateId",
+          "origin": "活动中心/服务助手既有数据",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
+          "module": "选择商品弹窗",
+          "name": "商品 ID、商品名称",
+          "type": "String",
+          "required": "否",
+          "editable": "是",
+          "description": "支持用商品 ID 或名称检索商品。确认后按勾选结果更新快照。",
+          "key": "catalog.sku / catalog.name",
+          "origin": "商城商品目录",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
           "module": "投放对象快照",
+          "name": "商品 ID、商品名称、价格",
+          "type": "Array<Product>",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "仅商城商品展示，按已确认的选择逐件列出商品 ID、名称和价格。这里不展示活动准入等级。",
+          "key": "productIds → catalog.sku / name / price",
+          "origin": "商城商品目录",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "活动快照",
           "name": "活动状态",
           "required": "不适用（展示）",
           "editable": "否（继承投放对象）",
           "type": "Enum<String>",
-          "description": "状态由当前模块对象及启停流程提供；活动、投放、券实例、核销流水、二维码状态不可相互替代。 本页对象的状态示例：草稿、已生效、已停用，正式允许迁移以对应保存/启停流程为准。",
+          "description": "显示所选活动的状态，与分享配置状态分开。",
           "origin": "相应业务对象状态",
           "key": "status / active",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
         {
-          "module": "投放对象快照",
+          "module": "活动快照",
           "name": "准入配置",
           "required": "不适用（展示）",
           "editable": "否（继承投放对象）",
@@ -4649,31 +4735,7 @@ window.EmployeePageSpecs = {
           "data": "backend/mock/data.js"
         },
         {
-          "module": "投放对象快照",
-          "name": "适用门店",
-          "required": "不适用（展示）",
-          "editable": "否（继承投放对象）",
-          "type": "Object{mode,storeIds} / 展示文本",
-          "description": "适用门店为空时，默认品牌对应的全部门店可参与。指定门店时，按来源活动的门店范围展示。",
-          "origin": "活动/组合活动的门店配置",
-          "key": "storeScope / storeCount",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "投放对象快照",
-          "name": "允许分享角色",
-          "required": "不适用（展示）",
-          "editable": "否（继承投放对象）",
-          "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
-          "origin": "服务助手角色候选+活动授权配置",
-          "key": "shareRoleCodes / shareRoleNames",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "投放对象快照",
+          "module": "活动快照",
           "name": "领券方式",
           "required": "不适用（展示）",
           "editable": "否（继承投放对象）",
@@ -4685,7 +4747,7 @@ window.EmployeePageSpecs = {
           "data": "backend/mock/data.js"
         },
         {
-          "module": "投放对象快照",
+          "module": "活动快照",
           "name": "关联卡券/权益",
           "required": "不适用（展示）",
           "editable": "否（继承投放对象）",
@@ -4695,31 +4757,21 @@ window.EmployeePageSpecs = {
           "key": "rights / coupons / benefit",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
-        },
-        {
-          "module": "选择分享活动弹窗",
-          "name": "对象候选查询",
-          "type": "Object<String>",
-          "required": "否",
-          "editable": "是",
-          "description": "按当前对象类型、活动ID/名称筛选；单选一个可投放对象，确认才替换当前objectId。",
-          "key": "placementCandidateId",
-          "origin": "活动中心/服务助手既有数据",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
         }
       ],
       "rules": [
-        "单次只选择一个普通活动或一个组合活动；切换类型时刷新候选及快照。",
-        "界面提示发布后不能切换类型，但当前原型未禁用全部相关控件，生产锁定需研发落地。",
-        "保存并生效前校验对象角色非空；保存草稿不改变对象授权配置。"
+        "每条配置只选一种对象。普通活动或组合活动只能选一个，商城商品可以选一件或多件。",
+        "按商品 ID 或名称搜索，勾选后确认。快照逐件显示商品 ID、名称和价格，不展示准入等级。",
+        "首次选择活动时带出活动或组合父级的门店和角色。新增商品配置默认适用全部门店，角色默认不选。",
+        "编辑配置时回显已保存的门店和角色，修改只影响当前配置，不回写来源活动或商品。",
+        "在状态字段前设置适用门店和允许分享角色。未选角色时可以保存草稿，无法生效。"
       ],
       "pending": [],
       "source": "backend/docs/interaction.html"
     },
     "backend.sa-placement-detail": {
       "id": "backend.sa-placement-detail",
-      "title": "活动分享配置详情",
+      "title": "SA分享配置详情",
       "area": "backend",
       "route": "sa-placement-detail",
       "step": 0,
@@ -4773,52 +4825,52 @@ window.EmployeePageSpecs = {
           "data": "backend/mock/data.js"
         },
         {
-          "module": "活动分享配置详情",
+          "module": "SA分享配置详情",
           "name": "配置状态",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum<String>",
-          "description": "状态由当前模块对象及启停流程提供；活动、投放、券实例、核销流水、二维码状态不可相互替代。 本页对象的状态示例：草稿、已生效、已停用，正式允许迁移以对应保存/启停流程为准。",
-          "origin": "相应业务对象状态",
-          "key": "status / active",
+          "description": "本条分享配置的状态。只有已生效的分享配置参与分享。员工所属门店须在适用范围内，且至少一个有效角色命中允许分享角色。",
+          "origin": "SA分享配置",
+          "key": "status",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置详情",
+          "module": "SA分享配置详情",
           "name": "投放对象",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum<String>",
-          "description": "普通活动或组合活动，先选类型再选单个对象；发布后类型锁定是页面提示，当前原型控件未完整强制。",
-          "origin": "独立活动分享配置",
+          "description": "普通活动、组合活动、商城商品。每条配置只选一种对象。普通活动或组合活动只能选一个，商城商品可以选一件或多件。",
+          "origin": "SA分享配置",
           "key": "objectType",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置详情",
-          "name": "活动数量",
+          "module": "SA分享配置详情",
+          "name": "活动数量 / 商品数量",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Integer ≥0",
-          "description": "父组合的子活动数或对象数量；不等于最终扫码客户命中并成功执行的子活动数量。",
-          "origin": "组合/投放主数据",
-          "key": "activityCount / children.length",
+          "description": "展示所选活动或商城商品数量。",
+          "origin": "SA分享配置",
+          "key": "activityCount / productIds.length",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
-          "module": "活动分享配置详情",
+          "module": "SA分享配置详情",
           "name": "准入等级",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Enum / Object",
-          "description": "沿用号码级、绑车级、认证级；不新增员工活动级别。展示员工可分享不代表实际扫码客户已满足准入。",
-          "origin": "活动中心既有准入配置",
+          "description": "仅对活动展示原准入等级。商城商品不使用活动准入。",
+          "origin": "SA分享配置",
           "key": "level / accessEnabled / checkpoints",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
@@ -4826,11 +4878,11 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String / Object",
-          "description": "配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。",
-          "origin": "活动投放配置或海报规则",
-          "key": "id + name / configId",
+          "description": "标识当前分享配置。",
+          "origin": "SA分享配置",
+          "key": "id",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
@@ -4838,11 +4890,11 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String / Object",
-          "description": "配置ID系统生成或从现有配置读取；配置名称仅标识本配置，不能替代对象ID。",
-          "origin": "活动投放配置或海报规则",
-          "key": "id + name / configId",
+          "description": "当前分享配置的名称。",
+          "origin": "SA分享配置",
+          "key": "name",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
@@ -4850,11 +4902,11 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String",
-          "description": "稳定标识用于关联、选择和查询；子活动ID需同时保留父组合标识，不能用展示名称代替。",
-          "origin": "活动中心主数据",
-          "key": "id / activityId / objectId",
+          "description": "显示所选普通活动或组合活动的 ID。商城商品的 ID 逐件展示在快照中。",
+          "origin": "SA分享配置",
+          "key": "objectId",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
@@ -4862,47 +4914,35 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "String",
-          "description": "显示后台配置名称；只读页面不能反向修改活动主数据。",
-          "origin": "活动中心主数据",
-          "key": "name / objectName",
+          "description": "显示所选普通活动或组合活动的名称。商城商品的名称逐件展示在快照中。",
+          "origin": "SA分享配置",
+          "key": "objectName",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
-          "name": "授权来源",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "String",
-          "description": "说明配置由活动或父组合继承；投放关系页不保存另一份门店、角色副本。",
-          "origin": "当前对象上游配置",
-          "key": "source / scopeSourceLabel",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "配置关系",
-          "name": "当前继承门店",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Object{mode,storeIds} / 展示文本",
-          "description": "适用门店为空时，默认品牌对应的全部门店可参与。指定门店时，按来源活动的门店范围展示。",
-          "origin": "活动/组合活动的门店配置",
-          "key": "storeScope / storeCount",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "配置关系",
-          "name": "当前继承角色",
+          "name": "适用门店",
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
-          "origin": "服务助手角色候选+活动授权配置",
+          "description": "本条分享配置适用的门店。适用门店为空时，默认品牌对应的全部门店可参与。",
+          "origin": "SA分享配置",
+          "key": "storeIds",
+          "source": "backend/js/activity-config.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "配置关系",
+          "name": "允许分享角色",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "type": "Array<String>",
+          "description": "本条分享配置允许分享的员工角色。至少一个有效角色命中才可分享。",
+          "origin": "SA分享配置",
           "key": "shareRoleCodes / shareRoleNames",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         },
         {
           "module": "配置关系",
@@ -4910,7 +4950,7 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "DateTimeRange / String",
-          "description": "读取原活动或券有效区间；与二维码有效期、领取时间区分。当前表单用文本模拟，未实现完整日期校验。",
+          "description": "仅适用于普通活动和组合活动，商品无活动时间。",
           "origin": "活动或卡券主数据",
           "key": "time / period / expiry / valid",
           "source": "backend/js/activity-config.js",
@@ -4922,9 +4962,9 @@ window.EmployeePageSpecs = {
           "required": "不适用（展示）",
           "editable": "否（只读）",
           "type": "DateTime / Object",
-          "description": "保留对应业务时间；来源确认以成功执行为准，不能以扫码时间代替。列表查询可输入区间，当前多为Mock查询反馈。",
+          "description": "本条分享配置最近一次保存的时间。",
           "origin": "对应生成、执行、发券、核销或配置记录",
-          "key": "generatedAt / expiresAt / participated / confirmed / claimed / redeemedAt / updated",
+          "key": "updated",
           "source": "backend/js/activity-config.js",
           "data": "backend/mock/data.js"
         },
@@ -4966,43 +5006,21 @@ window.EmployeePageSpecs = {
         },
         {
           "module": "投放对象快照",
-          "name": "适用门店",
+          "name": "商品 ID、商品名称、价格",
+          "type": "Array<Product>",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "type": "Object{mode,storeIds} / 展示文本",
-          "description": "适用门店为空时，默认品牌对应的全部门店可参与。指定门店时，按来源活动的门店范围展示。",
-          "origin": "活动/组合活动的门店配置",
-          "key": "storeScope / storeCount",
+          "description": "仅商城商品展示，按已确认的选择逐件列出商品 ID、名称和价格。这里不展示活动准入等级。",
+          "key": "productIds → catalog.sku / name / price",
+          "origin": "商城商品目录",
           "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "投放对象快照",
-          "name": "允许分享角色",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "Array<String>",
-          "description": "候选只读来自服务助手；活动内配置，员工任一有效角色命中即可分享；空集合表示无人可分享。生效后锁定，复制时清空。",
-          "origin": "服务助手角色候选+活动授权配置",
-          "key": "shareRoleCodes / shareRoleNames",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
-        },
-        {
-          "module": "投放对象快照",
-          "name": "活动时间",
-          "required": "不适用（展示）",
-          "editable": "否（只读）",
-          "type": "DateTimeRange / String",
-          "description": "读取原活动或券有效区间；与二维码有效期、领取时间区分。当前表单用文本模拟，未实现完整日期校验。",
-          "origin": "活动或卡券主数据",
-          "key": "time / period / expiry / valid",
-          "source": "backend/js/activity-config.js",
-          "data": "backend/mock/data.js"
+          "data": "share-data.js"
         }
       ],
       "rules": [
-        "配置关系与当前继承范围只读；快照展示当前读取结果，不代表sceneId生成时的冻结快照。"
+        "查看本条分享配置已保存的对象、门店、角色和状态，点击“编辑配置”进行修改。",
+        "商品配置逐件展示商品 ID、名称和价格，不展示准入等级。活动配置展示所选活动的快照。",
+        "编辑配置时回显已保存的门店和角色，修改只影响当前配置，不回写来源活动或商品。"
       ],
       "pending": [],
       "source": "backend/docs/interaction.html"
@@ -5032,7 +5050,7 @@ window.EmployeePageSpecs = {
           "type": "Array<Integer>",
           "required": "是（至少1项）",
           "editable": "是",
-          "description": "仅支持5分钟（5）、1天（1440）、长期有效（-1，ACTIVITY_END）。",
+          "description": "5分钟（5）、1天（1440）、长期有效（-1）。活动码和商品码的长期有效规则不同。",
           "key": "durationOptions",
           "origin": "活动中心/服务助手既有数据",
           "source": "backend/js/activity-config.js",
@@ -5064,9 +5082,9 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
-        "固定时长仅可选5分钟或1天。长期有效（-1）以所选活动中最晚的结束时间为准。",
+        "固定时长可选5分钟或1天。长期有效的活动码在所选活动全部结束时失效，长期有效的商品码没有固定截止时间。",
         "至少保留一个可选时长，默认值必须属于已启用选项。",
-        "仅影响新码；长期有效按本次冻结活动中最晚截止时间计算expiresAt，旧码保持生成版本。"
+        "新配置只影响之后生成的二维码，旧码保留生成时的有效期。"
       ],
       "pending": [],
       "source": "backend/docs/interaction.html"
@@ -5205,6 +5223,18 @@ window.EmployeePageSpecs = {
       "step": 0,
       "fields": [
         {
+          "module": "分享入口",
+          "name": "选择活动 / 选择商品",
+          "type": "Tab",
+          "required": "默认选择活动",
+          "editable": "是",
+          "description": "选择活动生成活动码，选择商品生成商品码。两种二维码分别打开活动聚合页和商品列表。",
+          "key": "#sa-select / #sa-products",
+          "origin": "服务助手 · 一人一码",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
+        },
+        {
           "module": "页面交互",
           "name": "全部可投活动",
           "required": "至少选1项才能生成",
@@ -5258,7 +5288,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -5374,6 +5404,7 @@ window.EmployeePageSpecs = {
         }
       ],
       "rules": [
+        "默认打开“选择活动”。切换到“选择商品”即可单独分享商品，同一个二维码只包含一种分享内容。",
         "员工在职/账号有效、唯一门店命中、至少一个有效角色命中、活动与投放有效时可分享。",
         "选择数不设业务上限；未命中的活动不展示，不进入全选和冻结集合。",
         "生成前选择有效期，确认后冻结当前选中活动与来源快照。"
@@ -5564,7 +5595,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -5650,7 +5681,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -5925,10 +5956,23 @@ window.EmployeePageSpecs = {
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
           "data": "mobile/mock/data.js"
+        },
+        {
+          "module": "商品二维码",
+          "name": "分享商品",
+          "type": "Array<String>",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "按生成时勾选的商品展示。再次打开该记录不会改变原有效期。",
+          "key": "商品码标识 + 商品 ID 列表",
+          "origin": "本浏览器内的商品分享记录",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
         }
       ],
       "rules": [
-        "只展示当前员工账号的二维码记录；可查看与保存，不提供手动作废。"
+        "仅展示当前员工账号生成的二维码。点击活动码可查看活动快照和海报，点击商品码可回看当次分享的商品。",
+        "回看商品码不计入用户扫码数。商品码过期后用户无法下单。"
       ],
       "pending": [],
       "source": "mobile/docs/interaction.html"
@@ -6500,7 +6544,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -6529,11 +6573,24 @@ window.EmployeePageSpecs = {
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
           "data": "mobile/mock/data.js"
+        },
+        {
+          "module": "数据入口",
+          "name": "商品",
+          "type": "Tab",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "进入商品统计，按商品查看扫码和下单表现。",
+          "key": "#sa-product-list",
+          "origin": "服务助手 · 我的分享数据",
+          "source": "mobile/js/app.js",
+          "data": "mobile/js/products.js"
         }
       ],
       "rules": [
         "仅看当前员工账号，无导出、无员工排名；7日/30日切换读取对应Mock汇总。",
-        "参与转化率为参与主体/识别用户；后台总览另有成功记录/扫码UV口径，不能混为同一指标。"
+        "参与转化率为参与主体/识别用户；后台总览另有成功记录/扫码UV口径，不能混为同一指标。",
+        "打开“商品”查看各商品的扫码数和下单数。商品数据来自当前浏览器中的分享记录，单独统计。"
       ],
       "pending": [],
       "source": "mobile/docs/interaction.html"
@@ -6623,7 +6680,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -7001,7 +7058,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -7341,7 +7398,7 @@ window.EmployeePageSpecs = {
           "type": "Array<String> + String",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "任一有效角色与活动允许分享角色有交集才可分享，主角色仅展示汇总。",
+          "description": "任一有效角色命中 SA分享配置中的允许分享角色才可分享，主角色仅用于汇总。",
           "key": "source.roleCodes / source.primaryRole",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/js/app.js",
@@ -7936,7 +7993,7 @@ window.EmployeePageSpecs = {
           "type": "URL / Action",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "2026-11-19用户确认的入口名称与个人二维码图标；链接为mobile/index.html#sa-select，进入后再选活动和有效期。",
+          "description": "点击“一人一码”进入 mobile/index.html#sa-select，默认显示“选择活动”，也可切换到“选择商品”。",
           "key": "activity-entry.href",
           "origin": "服务助手/活动/卡券既有数据",
           "source": "mobile/sa-workbench.html",
@@ -7945,7 +8002,7 @@ window.EmployeePageSpecs = {
       ],
       "rules": [
         "工作台按应用网格展示入口。售后服务助手中的周凯为演示员工。",
-        "点击“商城订单”右侧的“一人一码”进入活动选择页，确认活动和有效期后再生成二维码。",
+        "点击“商城订单”右侧的“一人一码”，选择要分享的活动或商品，再选择有效期并生成二维码。",
         "权益核销、商城订单、角色切换和底部导航保留截图展示，不承诺均可点击或已接业务。"
       ],
       "pending": [],
@@ -7975,7 +8032,7 @@ window.EmployeePageSpecs = {
           "type": "Array<URL>",
           "required": "不适用（展示）",
           "editable": "否（只读）",
-          "description": "“保客活动创建”打开活动列表，点击“新增”进入基本信息。“组合活动”打开组合活动列表。其余入口依次为活动分享配置、员工分享活动报表、SA 活动池校验和员工分享卡券报表。进入 SA 活动池校验时保留完整的员工分享后台菜单。",
+          "description": "“保客活动创建”打开活动列表，点击“新增”进入基本信息。“组合活动”打开组合活动列表。其余入口依次为SA分享配置、员工分享活动报表、SA 活动池校验和员工分享卡券报表。进入 SA 活动池校验时保留完整的员工分享后台菜单。",
           "key": "index.links",
           "origin": "活动中心/服务助手既有数据",
           "source": "index.html",
@@ -7996,7 +8053,7 @@ window.EmployeePageSpecs = {
       ],
       "rules": [
         "原型导航入口只负责跳转，不维护活动、角色、来源或券数据。",
-        "点击“SA选择活动”先进入工作台，点击“东风日产售后服务助手”，再点“一人一码”进入活动选择页。"
+        "点击“SA选择活动”先进入工作台，点击“东风日产售后服务助手”，再点“一人一码”选择活动或商品。"
       ],
       "pending": [],
       "source": "index.html"
@@ -9448,6 +9505,430 @@ window.EmployeePageSpecs = {
       ],
       "pending": [],
       "source": "backend/docs/interaction.html"
+    },
+    "mobile.sa-products": {
+      "id": "mobile.sa-products",
+      "title": "选择商品",
+      "area": "mobile",
+      "route": "sa-products",
+      "step": 0,
+      "fields": [
+        {
+          "module": "查找商品",
+          "name": "商品名称",
+          "type": "String",
+          "required": "否",
+          "editable": "是",
+          "description": "输入名称关键词查找商品，清空后查看全部商品。",
+          "key": "商品名称关键词",
+          "origin": "演示商品目录",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品信息",
+          "name": "商品图片、名称和价格",
+          "type": "Image / String / Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "根据商品图片、名称和单价辨认要分享的商品。",
+          "key": "catalog.name / price / promo",
+          "origin": "演示商品目录",
+          "source": "mobile/js/products.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "分享范围",
+          "name": "已选商品",
+          "type": "Set<String>",
+          "required": "至少选1件",
+          "editable": "是",
+          "description": "全选只作用于当前搜索结果。切换搜索条件保留已选商品，点击“清空”取消所有勾选。",
+          "key": "selected",
+          "origin": "员工勾选结果",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品二维码",
+          "name": "有效期",
+          "type": "Enum",
+          "required": "是",
+          "editable": "是",
+          "description": "初始默认5分钟，也可选1天或长期有效。5分钟和1天从生成时开始计算，长期有效没有固定截止时间。",
+          "key": "5 / 1440 / -1",
+          "origin": "二维码时长选项",
+          "source": "mobile/js/products.js",
+          "data": "mobile/mock/data.js"
+        }
+      ],
+      "rules": [
+        "仅展示当前门店和角色符合已生效 SA分享配置的商城商品。同一商品命中多个配置也只展示一次。没有可用商品时提示“暂无可分享商品”。",
+        "在“一人一码”中切换到“选择商品”，可按商品名称搜索并勾选一件或多件商品。",
+        "至少勾选一件商品后才能生成商品二维码。确认有效期后，顾客扫码看到的仅为本次选中的商品。",
+        "活动与商品分别生成二维码。商品码的长期有效不受活动结束时间影响。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.sa-product-qr": {
+      "id": "mobile.sa-product-qr",
+      "title": "商品二维码",
+      "area": "mobile",
+      "route": "sa-product-qr",
+      "step": 0,
+      "fields": [
+        {
+          "module": "商品分享",
+          "name": "二维码及分享链接",
+          "type": "Image / URL",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "扫码或打开复制的链接，进入本次分享的商品列表。没有有效的分享信息时无法下单。",
+          "key": "#product-list",
+          "origin": "本次商品分享",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品分享",
+          "name": "已选商品",
+          "type": "Array<String>",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "仅包含生成此码时所选的商品。",
+          "key": "商品 ID 列表",
+          "origin": "本次商品分享",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品分享",
+          "name": "有效期",
+          "type": "Enum / DateTime",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "按生成时选定的时长判断有效性。过期后不能通过该码下单，长期有效没有固定截止时间。",
+          "key": "生成时间 + 选定时长",
+          "origin": "本次商品分享",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品分享",
+          "name": "模拟用户扫码",
+          "type": "Action",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "以顾客身份打开商品列表，可继续查看详情并模拟下单。",
+          "key": "#product-list",
+          "origin": "当前商品码",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品分享",
+          "name": "本码数据",
+          "type": "Action",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "显示当前商品码的扫码次数和下单笔数，点击后查看全部商品的分享统计。",
+          "key": "ledger.scans / ledger.orders",
+          "origin": "我的分享数据",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品分享",
+          "name": "保存二维码 / 复制链接",
+          "type": "PNG / URL",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "保存有效商品码的 PNG 图片，或复制指向相同商品列表的链接。",
+          "key": "shareLink / qrImage",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        }
+      ],
+      "rules": [
+        "可展示商品二维码、复制分享链接或模拟用户扫码。仅生成、复制或回看二维码不会增加扫码数。",
+        "从“我的二维码”可以再次打开同一个商品码，查看当次选中的商品和有效期。",
+        "在同一浏览器中模拟扫码并完成下单后，可在“我的分享数据”的“商品”中核对结果。",
+        "过期码保留可查的历史数据，可在重新生成时选择新有效期。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.product-list": {
+      "id": "mobile.product-list",
+      "title": "门店精选 · 分享商品列表",
+      "area": "mobile",
+      "route": "product-list",
+      "step": 0,
+      "fields": [
+        {
+          "module": "商品信息",
+          "name": "商品图片、名称和价格",
+          "type": "Image / String / Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "按商品展示图片、名称和单价，点击商品进入详情。",
+          "key": "商品 ID",
+          "origin": "本次分享中的商品",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "分享范围",
+          "name": "商品列表",
+          "type": "Array<String>",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "每个商品码对应独立的商品范围。列表中不会出现未选中的商品。",
+          "key": "本次分享的商品 ID 列表",
+          "origin": "商品分享链接",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        }
+      ],
+      "rules": [
+        "扫描有效的商品码或打开分享链接，仅展示该码包含的商品。缺少有效分享信息时，需从有效商品码进入。",
+        "一次有效扫码为码内每件商品各记一次扫码。从详情返回同一列表不重计。",
+        "点击商品查看详情，查看商品或进入详情均不会产生订单。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.product-detail": {
+      "id": "mobile.product-detail",
+      "title": "商品详情",
+      "area": "mobile",
+      "route": "product-detail",
+      "step": 0,
+      "fields": [
+        {
+          "module": "商品信息",
+          "name": "商品图片、名称和价格",
+          "type": "Image / String / Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "展示列表中所点商品的图片、名称和单价。",
+          "key": "商品 ID",
+          "origin": "本次分享中的商品",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "购买",
+          "name": "立即购买",
+          "type": "Action",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "带入当前商品和本次分享信息，进入确认订单页。",
+          "key": "#product-order",
+          "origin": "当前商品",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品信息",
+          "name": "商品规格、配送方式、到手价",
+          "type": "String / Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "展示商品规格、快递包邮和单件到手价。到手价按商品单价减去本次优惠计算。",
+          "key": "spec / price / discount",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "share-data.js"
+        }
+      ],
+      "rules": [
+        "从分享列表进入，查看当前商品。返回列表后仍在同一次扫码访问中。",
+        "点击“立即购买”进入确认订单页，只有提交成功才计入下单数。缺少有效的商品分享信息时无法下单。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.product-order": {
+      "id": "mobile.product-order",
+      "title": "确认订单",
+      "area": "mobile",
+      "route": "product-order",
+      "step": 0,
+      "fields": [
+        {
+          "module": "收货信息",
+          "name": "收货人、手机号、收货地址",
+          "type": "String",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "展示示例收货信息，手机号脱敏，不需要填写个人信息。",
+          "key": "示例地址",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "订单商品",
+          "name": "商品名称和单价",
+          "type": "String / Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "对应上一页选择的商品。",
+          "key": "商品 ID",
+          "origin": "商品详情",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "订单商品",
+          "name": "购买数量",
+          "type": "Integer 1–99",
+          "required": "是",
+          "editable": "是",
+          "description": "购买数量可在1至99件之间调整，改变数量同步更新金额。",
+          "key": "quantity",
+          "origin": "顾客选择",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "订单金额",
+          "name": "商品金额、运费、优惠及实付",
+          "type": "Decimal",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "商品金额为单价乘以数量。演示订单免运费，优惠按单扣减一次，实付为商品金额减去优惠。",
+          "key": "price × quantity − discount",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "share-data.js"
+        },
+        {
+          "module": "订单确认",
+          "name": "提交订单",
+          "type": "Action",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "提交成功后显示模拟下单结果，并记录本次分享对应的商品订单。",
+          "key": "#product-success",
+          "origin": "当前订单",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        }
+      ],
+      "rules": [
+        "核对商品和购买数量后提交订单。商品码已过期或分享信息无效时无法下单。",
+        "模拟提交成功后，仅当前商品的下单数增加1。购买多件仍算一笔订单，取消或返回不记单。",
+        "前端原型用于演示，不会产生真实订单或扣款。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.product-success": {
+      "id": "mobile.product-success",
+      "title": "下单成功",
+      "area": "mobile",
+      "route": "product-success",
+      "step": 0,
+      "fields": [
+        {
+          "module": "订单结果",
+          "name": "下单状态",
+          "type": "String",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "确认本次模拟下单成功。仅查看成功页不会新增订单。",
+          "key": "订单提交结果",
+          "origin": "当前模拟订单",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "订单结果",
+          "name": "订单金额、订单编号、下单时间",
+          "type": "Decimal / String / DateTime",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "按本次购买的商品、数量和优惠展示模拟订单。点击“继续逛逛”返回本次分享的商品列表。",
+          "key": "order.id / order.quantity / order.created",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        }
+      ],
+      "rules": [
+        "展示本次模拟订单的结果，未发生真实支付。",
+        "在同一浏览器中回到分享员工的“我的分享数据”，打开“商品”核对下单数。订单按提交成功的笔数统计。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
+    },
+    "mobile.sa-product-list": {
+      "id": "mobile.sa-product-list",
+      "title": "我的分享数据 · 商品",
+      "area": "mobile",
+      "route": "sa-product-list",
+      "step": 0,
+      "fields": [
+        {
+          "module": "商品分享累计数据",
+          "name": "分享商品数、扫码数、下单数",
+          "type": "Integer ≥ 0",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "同一商品只统计一次。打开有效分享码时，累计扫码数按访问次数统计，不能把每件商品的扫码数相加。下单数按成功订单笔数累计。",
+          "key": "ledger.shares / ledger.scans / ledger.orders",
+          "origin": "服务助手与顾客端的本地演示数据",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "分享商品",
+          "name": "商品名称",
+          "type": "String",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "按商品区分分享结果。同一商品通过不同分享码产生的数据按商品汇总。",
+          "key": "商品 ID",
+          "origin": "商品分享记录",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品统计",
+          "name": "扫码数",
+          "type": "Integer ≥ 0",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "一次有效扫码为码内每件商品各增加1次。不按人数去重，同次访问内往返列表和详情不重复计数。",
+          "key": "包含该商品的有效扫码次数",
+          "origin": "本浏览器的有效扫码记录",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        },
+        {
+          "module": "商品统计",
+          "name": "下单数",
+          "type": "Integer ≥ 0",
+          "required": "不适用（展示）",
+          "editable": "否（只读）",
+          "description": "统计通过商品分享成功提交的订单笔数。仅所购商品增加1单，与购买件数无关。",
+          "key": "该商品的成功订单数",
+          "origin": "本浏览器的模拟订单",
+          "source": "mobile/js/products.js",
+          "data": "mobile/js/products.js"
+        }
+      ],
+      "rules": [
+        "在“我的分享数据”中打开“商品”，按分享商品查看扫码数和下单数。",
+        "例如一个码包含手表和门锁。顾客扫码一次，累计扫码数增加1，手表和门锁的扫码数各增加1。顾客一次下单购买两把门锁，只有门锁的下单数增加1。",
+        "前端演示仅使用同一浏览器中的本地数据，其他设备的扫码或下单结果不会同步。"
+      ],
+      "pending": [],
+      "source": "mobile/docs/interaction.html"
     }
   }
 };
