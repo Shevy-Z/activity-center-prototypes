@@ -12,9 +12,9 @@
       var rest=file.slice(9);
       if(rest==='sa-pool.js')rest='js/pages/sa-pool.js';
       else if(rest==='requirements.md')rest='docs/requirements.md';
-      return new URL(base+rest,location.href).href;
+      return new URL(base+rest,document.baseURI).href;
     }
-    return new URL('../'+file,location.href).href;
+    return new URL('../'+file,document.baseURI).href;
   }
   function sourceLink(file,label){return '<a href="'+esc(sourceURL(file))+'" target="_blank" rel="noopener">'+esc(label||file)+'</a>';}
   function back(){
@@ -46,7 +46,7 @@
   root.innerHTML=html;
   if (id === 'external.sa-pool' && params.get('back')) {
     var source = new URL(params.get('back'), location.href);
-    if (source.pathname.endsWith('/prototypes/p0-12/index.html') && source.searchParams.get('sidebar') !== 'employee-sharing') {
+    if (((source.pathname.endsWith('/prototypes/p0-12/index.html') || source.pathname.endsWith('/p12/')) || source.pathname.endsWith('/p12/')) && source.searchParams.get('sidebar') !== 'employee-sharing') {
       root.querySelector('[data-activity-home-button]').href = sourceURL('external/index.html');
     }
   }

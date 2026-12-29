@@ -94,7 +94,7 @@
     if (typeof page.init === 'function') page.init(app);
     highlight();
     window.closePageSpec();
-    if (updateHash !== false && window.location.hash !== '#/' + key) window.history.replaceState(null, '', '#/' + key);
+    if (updateHash !== false && window.location.hash !== '#/' + key) window.history.replaceState(null, '', new URL('#/' + key, location.href));
     app.focus({preventScroll:true});
   };
 

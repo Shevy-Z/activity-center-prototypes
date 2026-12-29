@@ -2075,7 +2075,7 @@ var toolBarOnly = true;
         if ($axure.page.location) window.location.href = $axure.page.location;
         else {
             var pageFile = getInitialUrl();
-            var currentLocation = window.location.toString();
+            var currentLocation = document.baseURI;
             window.location.href = currentLocation.substr(0, currentLocation.lastIndexOf("/") + 1) + pageFile;
         }
     }
@@ -2295,7 +2295,7 @@ var toolBarOnly = true;
             // if this is a relative url...
             var urlToLoad;
             if (url.indexOf(':') < 0 || url[0] == '/') {
-                var winHref = window.location.href;
+                var winHref = document.baseURI;
                 var page = winHref.substring(0, winHref.lastIndexOf('/') + 1) + url;
                 urlToLoad = page;
             } else {

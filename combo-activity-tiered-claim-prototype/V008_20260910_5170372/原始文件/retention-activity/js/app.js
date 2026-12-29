@@ -107,7 +107,7 @@
   function submit(){const errors=[...baseErrors(),...R.validate(f,C)];if(!f.couponConfigs.some(c=>c.couponId))errors.push('请至少关联一张卡券');if(f.couponConfigs.some(c=>!c.couponId))errors.push('请补全或删除空白卡券配置');if(f.couponConfigs.some(c=>!c.execute))errors.push('请选择每张卡券的执行逻辑');if(f.couponConfigs.some(c=>!Number.isInteger(Number(c.quantity))||Number(c.quantity)<1))errors.push('活动发放卡券数量需为正整数');if(errors.length)return showErrors(errors);
     dialog={kind:'submit'};modal('确认活动配置',`<dl class="summary-list"><dt>活动名称</dt><dd>${esc(f.name)}</dd><dt>触发方式</dt><dd>${triggers[f.trigger]}</dd><dt>准入等级</dt><dd>${levels[R.effectiveLevel(f)]||'不适用'}</dd><dt>活动属性</dt><dd>${attrs[f.attribute]||'未填写'}</dd><dt>用户标识</dt><dd>${R.identifiers(f.attribute).join(' 且 ')||'未填写'}</dd><dt>关联卡券</dt><dd>${f.couponConfigs.map(c=>esc(c.couponId)).join('<br>')}</dd></dl><p class="hint mt24">本次仅保存本地演示活动，供页面和规则评审。</p>`,`<button class="primary" data-action="confirm-save">确认保存</button><button data-action="close-modal">取 消</button>`,true);
   }
-  function next(){if(!guardConflicts())return;if(section==='page'){if(pageStep<4){pageStep++;render();}else submit();return;}if(step===1){const e=baseErrors();if(e.length)return showErrors(e);}if(step===3){const e=R.validate(f,C);if(e.length)return showErrors(e);}if(step<(hasPages()?4:3)){step++;history.replaceState(null,'','#step'+step);render();}else if(hasPages()){section='page';pageStep=1;render();}else submit();}
+  function next(){if(!guardConflicts())return;if(section==='page'){if(pageStep<4){pageStep++;render();}else submit();return;}if(step===1){const e=baseErrors();if(e.length)return showErrors(e);}if(step===3){const e=R.validate(f,C);if(e.length)return showErrors(e);}if(step<(hasPages()?4:3)){step++;history.replaceState(null,'',new URL('#step'+step,location.href));render();}else if(hasPages()){section='page';pageStep=1;render();}else submit();}
   function changeField(el){let name=el.dataset.field;if(!name)return;const old=f.attribute;
     if(el.type==='checkbox'){const v=new Set(f[name]||[]);el.checked?v.add(el.value):v.delete(el.value);f[name]=[...v];}else f[name]=el.value;
     if(['subjects','trigger','level'].includes(name)){
@@ -131,7 +131,7 @@
     if(el.dataset.couponId&&dialog?.kind==='coupons'){const c=C.find(x=>x.id===el.dataset.couponId);if(R.couponAllowed(f,c)){dialog.pending=c.id;renderCoupons();}}
   });
   document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
-    if(b.dataset.step){section='base';step=Number(b.dataset.step);history.replaceState(null,'','#step'+step);render();return;}
+    if(b.dataset.step){section='base';step=Number(b.dataset.step);history.replaceState(null,'',new URL('#step'+step,location.href));render();return;}
     if(b.dataset.section){section=b.dataset.section;render();return;}
     if(b.dataset.pageStep){pageStep=Number(b.dataset.pageStep);render();return;}
     if(b.dataset.chooseCoupon){openCoupons(b.dataset.chooseCoupon);return;}
@@ -142,7 +142,7 @@
     switch(b.dataset.action){
       case 'toggle-menu':$('#sidebar').classList.toggle('open');break;
       case 'back-form':section='base';step=1;render();break;
-      case 'previous':step=Math.max(1,step-1);history.replaceState(null,'','#step'+step);render();break;
+      case 'previous':step=Math.max(1,step-1);history.replaceState(null,'',new URL('#step'+step,location.href));render();break;
       case 'next':next();break;
       case 'draft':saveDraft();break;
       case 'submit':submit();break;

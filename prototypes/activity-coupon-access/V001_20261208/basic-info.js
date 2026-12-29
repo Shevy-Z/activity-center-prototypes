@@ -190,7 +190,7 @@ function setStep(step,updateHash=true){
  }else window.ActivitySteps?.show(step);
  const hash={1:'#basic-info',2:'#related-coupons',3:'#activity-object',4:'#share-seo'}[step];
  $('.topbar-right a').href='docs.html'+hash;
- if(updateHash)history.replaceState(null,'',hash);
+ if(updateHash)history.replaceState(null,'',new URL(hash,location.href));
  $('.steps').scrollIntoView({block:'start'});
 }
 

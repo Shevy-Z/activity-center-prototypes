@@ -68,7 +68,7 @@ function mount(sidebar, backendHref) {
     });
     sidebar.querySelectorAll('[data-backend-route]').forEach(link => {
       link.dataset.route = link.dataset.backendRoute;
-      link.href = new URL('#' + link.dataset.route, new URL(backendHref, location.href)).href;
+      link.href = new URL('#' + link.dataset.route, new URL(backendHref, document.baseURI)).href;
     });
 
     let toggle;

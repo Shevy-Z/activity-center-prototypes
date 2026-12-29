@@ -1,5 +1,9 @@
 # 项目变更记录
 
+## 2026-12-29
+
+- [活动适用门店](https://shevy-z.github.io/activity-center-prototypes/p12/)改用站内短链接。打开原链接会转到对应页面，保留网址中的参数和页面定位。从员工分享入口打开[SA 活动池校验](https://shevy-z.github.io/activity-center-prototypes/p12/?sidebar=employee-sharing#sa-pool)时，保留员工分享侧栏和选中的菜单。
+
 ## 2026-12-25
 
 - 从员工分享入口进入“SA活动池校验”时，共用侧栏的“活动分享配置”更名为“SA分享配置”。点击后进入 V003 的配置列表，常规入口的侧栏保持不变。 [SA 活动池](../index.html?sidebar=employee-sharing#sa-pool) · [SA分享配置](../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html#sa-placement-manage) · [46e42d8](https://github.com/Shevy-Z/activity-center-prototypes/commit/46e42d8)

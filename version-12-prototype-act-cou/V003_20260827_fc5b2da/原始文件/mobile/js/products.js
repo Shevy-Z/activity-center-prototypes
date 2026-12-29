@@ -74,7 +74,7 @@ window.createProductSharing = function createProductSharing(ui) {
   function historyItems() { return ledger.shares.map(parseShare).filter(Boolean); }
   function shareLink(share) {
     const base = location.protocol === 'file:'
-      ? 'https://shevy-z.github.io/activity-center-prototypes/version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/mobile/index.html'
+      ? 'https://shevy-z.github.io/activity-center-prototypes/m/'
       : location.origin + location.pathname;
     return new URL('#product-list?share=' + share.code,base).href;
   }
@@ -100,7 +100,7 @@ window.createProductSharing = function createProductSharing(ui) {
     const id = uid();
     ledger.scans.push({id, code:share.code, items:share.products.map(p=>p.id), created:Date.now(), customer:visitor()});
     save();
-    history.replaceState(null,'','#product-list?share=' + share.code + '&visit=' + id);
+    history.replaceState(null,'',new URL('#product-list?share=' + share.code + '&visit=' + id,location.href));
   }
   function visitor() {
     const {customerId, oneId, mobile} = window.SAFrontData.user;

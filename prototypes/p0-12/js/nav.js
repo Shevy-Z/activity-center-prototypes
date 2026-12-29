@@ -4,7 +4,7 @@
   var config = null;
   var currentPage = '';
   var employeeSidebar = new URLSearchParams(location.search).get('sidebar') === 'employee-sharing';
-  var backendURL = new URL('../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html', location.href);
+  var backendURL = new URL('../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html', document.baseURI);
 
   function buildTree(items) {
     return '<div class="sidebar-brand"><strong>NISSAN</strong><span>新零售营销系统</span></div>' +

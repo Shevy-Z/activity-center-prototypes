@@ -177,7 +177,7 @@
       `<dt>${title}</dt><dd>${escape(value(r,key))}</dd>`).join('') + '</dl>', '关闭');
   }
   function address(r) {
-    const url = new URL('activity-list.html?view=' + r.id,location.href);
+    const url = new URL('?view=' + r.id,location.href);
     show('活动地址', `<p>原型查看地址${r.data ? '（本地记录仅在当前浏览器可见）' : ''}</p><input class="text-input" readonly aria-label="活动地址" value="${escape(url.href)}">`,'复制地址', async () => {
       const input = dialog.querySelector('input');
       try { await navigator.clipboard.writeText(input.value); toast('地址已复制'); }

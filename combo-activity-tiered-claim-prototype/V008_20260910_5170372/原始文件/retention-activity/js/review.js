@@ -47,7 +47,7 @@
       const detail=link.dataset.reviewDetail||link.dataset.ledgerLink||link.dataset.flowLink||'';
       if(view==='prototype')lastStep=stepHash();
       const hash=next==='prototype'?lastStep:'#review-'+next+(detail?'/'+detail:'');
-      if(location.hash!==hash)history.pushState(null,'',hash);
+      if(location.hash!==hash)history.pushState(null,'',new URL(hash,location.href));
       show(next,detail);return;
     }
     const button=e.target.closest('button[data-review-zoom]');
