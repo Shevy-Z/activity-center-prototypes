@@ -11,7 +11,7 @@
   })[ch]);
   const labels = {
     brand: {nissan:'日产', venucia:'启辰'},
-    kind: {maintenance:'维保活动', member:'会员权益', renewal:'续保活动', delivery:'取送车活动'},
+    kind: {maintenance:'维保活动', member:'会员权益', renewal:'续保活动', delivery:'取送车活动', connected:'车联活动'},
     trigger: {push:'后台统一推送', behavior:'用户行为触发', participate:'C端主动参与活动', claim:'C端主动领取'},
     type: {week:'BIMC会员周活动', double:'BIMC双月活动', store:'BIMC单店机动券活动', deliveryFirst:'取送车首单优惠', firstOrder:'首单优惠【初始化】'},
     status: {enabled:'已启用', disabled:'未启用', ended:'已结束', draft:'草稿'}

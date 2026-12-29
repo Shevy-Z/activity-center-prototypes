@@ -1,17 +1,23 @@
 (() => {
 'use strict';
 const $=s=>document.querySelector(s),A=window.ActivityAdmission,key=window.ActivityRecords.basicKey+window.ActivityRecords.scope;
-const kinds=[['member','会员权益'],['maintenance','维保活动'],['renewal','续保活动'],['delivery','取送车活动']];
+const kinds=[['member','会员权益'],['maintenance','维保活动'],['renewal','续保活动'],['delivery','取送车活动'],['connected','车联活动']];
 const prizes=[['coupon','卡券中心-卡券'],['renewal','续保权益'],['combined','续保权益&售后卡券']];
 const subjects=[['factory','厂家-->用户'],['joint','厂家+店端-->用户'],['dealer','店端-->用户'],['after','商城 售后'],['around','商城 周边']];
 const auto=[['push','后台统一推送'],['behavior','用户行为触发']],manual=[['participate','C端主动参与活动'],['claim','C端主动领取']];
+// 两个子版块共用字段规则，配置数据仍按各自的 kind 保存。
+const deliveryRules={
+ deliveryFlow:true,subjects:['factory'],prizes:['coupon'],triggers:['push','behavior'],
+ types:[['deliveryFirst','取送车首单优惠'],['firstOrder','首单优惠活动【初始化】']]
+};
 const rules={
  maintenance:{subjects:['factory','joint','after','around'],prizes:['coupon'],triggers:['push','behavior','participate','claim'],types:[['bimc','BIMC双月活动'],['memberWeek','BIMC会员周活动'],['store','BIMC单店机动券活动']],disabledTypes:['store']},
  member:{subjects:['factory','after','around'],prizes:['coupon'],triggers:['behavior'],types:[],disabledTypes:[]},
  renewal:{subjects:['factory'],prizes:['coupon','renewal','combined'],triggers:['push'],types:[['cvt','CVT变速箱活动'],['value','超值购活动']],disabledTypes:[]},
- delivery:{subjects:['factory'],prizes:['coupon'],triggers:['push','behavior'],types:[['deliveryBimonth','取送车双月活动'],['firstOrder','首单优惠活动【初始化】']],disabledTypes:[]}
+ delivery:deliveryRules,
+ connected:deliveryRules
 };
-const blankVariant=k=>({prize:'coupon',subjects:k==='delivery'?['factory']:[],trigger:k==='maintenance'?'participate':['renewal','delivery'].includes(k)?'push':'',type:'',preheat:'',issueStatus:'',syncMall:false,channels:[],cover:'',coverName:'',link:'',identifier:'',mallOwner:'',pvSubsidy:'',mallChannels:[],timeMode:'',periods:[{start:'',end:''}],maxSubsidy:'',validMonths:'',insurers:Array.from({length:10},(_,i)=>'保险公司'+String(i+1).padStart(2,'0')+'（演示）'),scene:''});
+const blankVariant=k=>({prize:'coupon',subjects:rules[k].deliveryFlow?['factory']:[],trigger:k==='maintenance'?'participate':(k==='renewal'||rules[k].deliveryFlow)?'push':'',type:'',preheat:'',issueStatus:'',syncMall:false,channels:[],cover:'',coverName:'',link:'',identifier:'',mallOwner:'',pvSubsidy:'',mallChannels:[],timeMode:'',periods:[{start:'',end:''}],maxSubsidy:'',validMonths:'',insurers:Array.from({length:10},(_,i)=>'保险公司'+String(i+1).padStart(2,'0')+'（演示）'),scene:''});
 function businessRules(k,v){
  const mall=v.subjects?.some(s=>['after','around'].includes(s));
  let subjects=rules[k].subjects,triggers=rules[k].triggers;
@@ -42,8 +48,10 @@ function normalize(raw){
   if(k==='maintenance'&&v.subjects.includes('joint'))v.subjects=['joint'];
   const allowed=businessRules(k,v);
   if(!allowed.triggers.includes(v.trigger))v.trigger='';
-  if(k==='delivery'){if(v.type==='deliveryBimonth')v.type='deliveryFirst';if(v.trigger==='behavior')v.type='deliveryFirst';if(!['deliveryFirst','firstOrder'].includes(v.type))v.type=''}
-  else v.type='';
+  if(r.deliveryFlow){
+   if(v.type==='deliveryBimonth'||v.trigger==='behavior')v.type='deliveryFirst';
+   if(!r.types.some(([id])=>id===v.type))v.type='';
+  }else v.type='';
   v.mallChannels=Array.isArray(v.mallChannels)?[...new Set(v.mallChannels.filter(c=>['app','mini','web'].includes(c)))]:[];
   v.periods=Array.isArray(v.periods)&&v.periods.length?v.periods.map(p=>({start:String(p.start||''),end:String(p.end||'')})):[{start:'',end:''}];
   v.insurers=Array.isArray(v.insurers)?v.insurers:[];
@@ -55,7 +63,7 @@ let stored;try{stored=JSON.parse(localStorage.getItem(key)||'null')}catch{}
 let data=normalize(stored||initial()),lastSaved=stored?structuredClone(data):null,linkChecked='';
 const panel=$('#basic-panel'),dialog=document.createElement('dialog');
 dialog.id='basic-confirm-dialog';dialog.setAttribute('aria-labelledby','basic-dialog-title');
-dialog.innerHTML='<div class="dialog-heading"><h2 id="basic-dialog-title">确认基本信息</h2><button class="close" type="button" aria-label="关闭">×</button></div><p>请核对配置。首次提交后，品牌、业务子版块、活动奖品、活动时间模式、活动主体、商城配置、触发方式及取送车子类型不可修改。</p><dl id="basic-summary"></dl><div class="dialog-actions"><button type="button" class="secondary" data-basic-back>返回修改</button><button type="button" data-basic-confirm>确认提交</button></div>';
+dialog.innerHTML='<div class="dialog-heading"><h2 id="basic-dialog-title">确认基本信息</h2><button class="close" type="button" aria-label="关闭">×</button></div><p>请核对配置。首次提交后，品牌、业务子版块、活动奖品、活动时间模式、活动主体、商城配置、触发方式及活动子类型不可修改。</p><dl id="basic-summary"></dl><div class="dialog-actions"><button type="button" class="secondary" data-basic-back>返回修改</button><button type="button" data-basic-confirm>确认提交</button></div>';
 document.body.append(dialog);
 const row=(id,label,required,body)=>'<div class="form-row basic-row" data-field="'+id+'"><span class="field-label" id="'+id+'-label">'+(required?'<i>*</i> ':'')+label+'：</span><div class="field-body">'+body+'</div></div>';
 const warning='<p class="first-submit-note">ⓘ 首次提交后不可再修改</p>';
@@ -133,15 +141,15 @@ function render(){
   html+=row('mall-channels','商城-渠道',true,choices([['app','商城APP'],['mini','商城小程序'],['web','商城官网']],'mallChannels',v.mallChannels,['app','mini','web'],true,locked));
  }
  let trigger='<div class="trigger-line"><span>后台自动触发(直接发到用户卡包)：</span>'+choices(auto,'trigger',v.trigger,b.triggers,false,locked)+'</div>';
- if(k==='delivery'){
-  const types=v.trigger==='behavior'?[['deliveryFirst','取送车首单优惠']]:[['deliveryFirst','取送车首单优惠'],['firstOrder','首单优惠活动【初始化】']];
+ if(r.deliveryFlow){
+  const types=v.trigger==='behavior'?r.types.filter(([id])=>id==='deliveryFirst'):r.types;
   trigger+='<div class="trigger-details">'+choices(types,'type',v.type,types.map(t=>t[0]),false,locked||v.trigger==='behavior')+(v.trigger==='push'?'<p class="help">以上两项可任选一项，也可均不选；再次点击已选项可取消。</p><div class="preheat"><label for="preheat">活动预热时间：</label><input class="text-input" id="preheat" type="date" name="preheat" value="'+esc(v.preheat)+'"><p class="help">设置活动预热时间，默认提前发放卡券，活动预热时间开始就发放</p></div>':v.trigger==='behavior'?'<div class="scene-picker"><label>行为触发场景：</label><input class="text-input" readonly value="'+esc(v.scene)+'"><button type="button" data-pick-scene '+(locked?'disabled':'')+'>选择场景</button></div>':'')+'</div>';
  }
  if(k!=='member')trigger+='<div class="trigger-line"><span>客户主动领取(需要用户点击领取)：</span>'+choices(manual,'trigger',v.trigger,b.triggers,false,locked)+'</div>';
  if(!(k==='renewal'&&v.prize==='renewal'))html+=row('trigger','触发方式',true,trigger);
  html+='</section>';
  html+=window.SharingScope.render(data.sharing,data.sharing.locked);
- if(k==='delivery'&&v.trigger==='push')html+=row('issue-status','发放的卡券状态',true,choices([['inactive','发放未激活卡券'],['active','发放已激活卡券']],'issueStatus',v.issueStatus,['inactive','active']));
+ if(r.deliveryFlow&&v.trigger==='push')html+=row('issue-status','发放的卡券状态',true,choices([['inactive','发放未激活卡券'],['active','发放已激活卡券']],'issueStatus',v.issueStatus,['inactive','active']));
  if(rights){
   html+=row('max-subsidy','最大补贴金额',true,input('maxSubsidy',v.maxSubsidy,'number','请输入最大补贴金额').replace('type="number"','type="number" min="0" step="0.01"'));
   html+=row('valid-months','产品有效期(月)',true,input('validMonths',v.validMonths,'number','请输入产品有效期(月)').replace('type="number"','type="number" min="1" step="1"'));
@@ -213,7 +221,7 @@ function validate(){
  else if(!data.start||!data.end||data.start>data.end)return fail('请选择有效的活动时间，结束日期不得早于开始日期。','[name=start]');
  if(!v.subjects.length&&!(data.kind==='renewal'&&v.syncMall))return fail('请至少选择一个活动主体。','[name=subjects]:not(:disabled)');
  if(b.triggers.length&&!v.trigger)return fail('请选择触发方式。','[name=trigger]:not(:disabled)');
- if(data.kind==='delivery'&&v.trigger==='push'){
+ if(rules[data.kind].deliveryFlow&&v.trigger==='push'){
   if(v.preheat&&v.preheat>data.start)return fail('活动预热时间不得晚于活动开始日期。','[name=preheat]');
   if(!v.issueStatus)return fail('请选择发放的卡券状态。','[name=issueStatus]');
  }
@@ -230,7 +238,7 @@ function showSummary(){
  if(!validate())return;
  $('#basic-summary').replaceChildren();
  const v=data.variants[data.kind];
- dialog.querySelector('p').textContent=data.legacy==='yes'?'请核对旧E3S关联关系与发券开关，避免重复发券。首次提交后，品牌、活动主体和触发方式不可修改。':'请核对配置。首次提交后，品牌、业务子版块、活动奖品、活动时间模式、活动主体、商城配置、触发方式及取送车子类型不可修改。';
+ dialog.querySelector('p').textContent=data.legacy==='yes'?'请核对旧E3S关联关系与发券开关，避免重复发券。首次提交后，品牌、活动主体和触发方式不可修改。':'请核对配置。首次提交后，品牌、业务子版块、活动奖品、活动时间模式、活动主体、商城配置、触发方式及活动子类型不可修改。';
  const legacy=data.legacyConfig;
  const rows=data.legacy==='yes'?[['是否旧E3S活动','是'],['旧E3S活动类型',legacyTypes.find(t=>t[0]===legacy.type)?.[1]],['关联旧E3S活动id',legacy.activityId],['活动中心执行发券',legacy.issue==='enabled'?'启用，由活动中心发券':'关闭，走旧E3S流程，由卡券中心发券'],['品牌',data.brand==='venucia'?'启辰':'东风日产'],['活动名称',legacy.name],['活动主体',legacy.subjects.map(id=>subjects.find(s=>s[0]===id)?.[1]).join('、')],['触发方式','后台统一推送'],['活动时间',legacy.start+' → '+legacy.end],['活动状态',legacy.status==='enabled'?'启用':'禁用']]:[['活动名称',data.name],['业务子版块',kinds.find(k=>k[0]===data.kind)[1]],['活动奖品',prizes.find(p=>p[0]===v.prize)[1]],['活动主体',v.subjects.map(s=>subjects.find(x=>x[0]===s)[1]).concat(v.syncMall?['同步至商城 不同步e3s']:[]).join('、')],['活动时间',v.timeMode==='periods'&&data.kind==='renewal'&&v.prize!=='coupon'?v.periods.map(p=>p.start+' → '+p.end).join('；'):data.start+' → '+data.end],['活动状态',data.status==='enabled'?'启用':'禁用']];
  if(data.legacy==='no'){
@@ -270,12 +278,22 @@ panel.addEventListener('change',async e=>{
   reader.onload=()=>{data.variants[kind].cover=reader.result;data.variants[kind].coverName=file.name;if(kind===data.kind)render()};reader.readAsDataURL(file);return;
  }
  if(name==='subjects'&&data.kind==='maintenance'&&e.target.checked){const v=data.variants.maintenance;v.subjects=e.target.value==='joint'?['joint']:v.subjects.filter(s=>s!=='joint')}
- if(name==='trigger'&&data.kind==='delivery'){const v=data.variants.delivery;if(v.trigger==='behavior'){v.pushType=v.type;v.type='deliveryFirst'}else if(v.trigger==='push')v.type=v.pushType||''}
- if(name==='type'&&data.kind==='delivery')data.variants.delivery.pushType=e.target.value;
+ if(rules[data.kind].deliveryFlow){
+  const v=data.variants[data.kind];
+  if(name==='trigger'){
+   if(v.trigger==='behavior'){v.pushType=v.type;v.type='deliveryFirst'}
+   else if(v.trigger==='push')v.type=v.pushType||'';
+  }
+  if(name==='type')v.pushType=e.target.value;
+ }
  if(name==='legacyType'){data.legacyConfig.type=e.target.value;data.legacyConfig.activityId='';data=normalize(data);render();return}
  if(['kind','trigger','subjects','prize','timeMode','syncMall','legacy'].includes(name)){data=normalize(data);A.refreshEligibility();render()}
 });
-panel.addEventListener('click',e=>{const el=e.target;if(el.name==='type'&&data.kind==='delivery'&&data.variants.delivery.trigger==='push'&&data.variants.delivery.type===el.value){e.preventDefault();data.variants.delivery.type='';data.variants.delivery.pushType='';render()}});
+panel.addEventListener('click',e=>{
+ if(e.target.name!=='type'||!rules[data.kind].deliveryFlow)return;
+ const v=data.variants[data.kind];
+ if(v.trigger==='push'&&v.type===e.target.value){e.preventDefault();v.type='';v.pushType='';render()}
+});
 const picker=document.createElement('dialog');picker.id='basic-options';document.body.append(picker);
 function pickOptions(kind){
  const v=data.variants[data.kind],insurers=kind==='insurers',items=insurers?blankVariant('renewal').insurers:['取送车首单优惠（演示场景）'];
@@ -284,6 +302,6 @@ function pickOptions(kind){
 }
 $('#basic-tab').addEventListener('click',()=>setStep(1));$('#object-tab').addEventListener('click',()=>setStep(3));
 window.addEventListener('hashchange',()=>setStep(location.hash==='#basic-info'?1:location.hash==='#related-coupons'?2:location.hash==='#share-seo'?4:3,false));
-window.BasicInfo={active,saveDraft,showSummary,getTrigger:()=>data.variants[data.kind].trigger,getContext:()=>({kind:data.kind,prize:data.variants[data.kind].prize,brand:data.brand}),setStep};
+window.BasicInfo={active,saveDraft,showSummary,getTrigger:()=>data.variants[data.kind].trigger,getContext:()=>({kind:data.kind,deliveryFlow:!!rules[data.kind].deliveryFlow,prize:data.variants[data.kind].prize,brand:data.brand}),setStep};
 A.refreshEligibility();render();if(data.legacy==='yes')setStep(1);else if(location.hash==='#basic-info')setStep(1,false);
 })();
