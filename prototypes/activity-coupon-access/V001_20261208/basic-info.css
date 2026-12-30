@@ -5,3 +5,78 @@
 @media(max-width:760px){#basic-form{padding-top:12px}.basic-row{margin-bottom:25px}.basic-row .field-label{flex-basis:auto}.activity-type h2{width:auto;text-align:left}.activity-type>.first-submit-note{margin-left:0}.trigger-line{gap:3px;margin-bottom:20px}.trigger-line>span{width:100%;font-size:13px}.trigger-details{padding-left:0}.preheat{grid-template-columns:1fr;max-width:100%}.preheat .help{grid-column:1}.preheat .text-input{max-width:260px}.basic-row .radio-group,.basic-row .check-group{gap:14px 17px}.link-inputs>[name=link]{flex-basis:100%;margin-bottom:8px}.link-inputs>.identifier{flex:1}.link-inputs>[role=status]{width:100%;margin:8px 0 0}.date-range{width:100%}}
 
 .legacy-issue-help{max-width:650px}.legacy-form .trigger-line{margin-bottom:0}.legacy-form .text-input[name=legacyName]{background:#fff}
+
+/* 车联活动 · Push 消息模板 */
+.push-field>div{position:relative;flex:1;min-width:220px}
+.push-field input{padding-right:36px;text-overflow:ellipsis}
+.push-field [data-clear-push]{position:absolute;right:2px;top:2px;min-height:34px;width:32px;background:none;border:0;padding:0;color:#888;font-size:18px}
+.push-field [data-clear-push]:hover{color:var(--blue)}
+#push-template-picker{--primary:#006bd9;width:98vw;max-width:min(2350px,calc(100vw - 20px));max-height:95vh;padding:0;border-radius:4px;box-shadow:0 8px 28px #0003}
+#push-template-picker[open]{display:flex;flex-direction:column}
+#push-template-picker::backdrop{background:#0007}
+#push-template-picker .dialog-heading{border-bottom:1px solid var(--line);padding:10px 16px 10px 24px}
+#push-template-picker h2{font-size:16px;font-weight:600}
+#push-template-picker .dialog-actions{border-top:1px solid var(--line);padding:12px 18px}
+#push-template-picker :is([data-reset],[data-confirm]){background:var(--primary);border-color:var(--primary)}
+#push-template-picker :is([data-reset],[data-confirm]):enabled:hover{background:#1681ec}
+#push-template-picker [data-confirm]:disabled{opacity:.55}
+.push-picker-body{display:flex;flex-direction:column;padding:clamp(22px,2.5vw,48px) 2.1% 0;overflow:auto}
+.push-filters{display:grid;flex:none;grid-template-columns:29% 29% auto;gap:5%;justify-items:start;align-items:center;margin-bottom:18px}
+.push-filters>div{display:flex;align-items:center;position:relative;width:100%;gap:10px}
+.push-filters label{white-space:nowrap}
+.push-filters input{min-width:0;padding-right:38px;min-height:34px}
+.push-filters [type=submit]{position:absolute;right:1px;min-height:32px;width:36px;background:none;border:0;color:#888;padding:0}
+.push-filters [type=submit]:hover{color:var(--primary)}
+.push-filters [type=submit]::before{content:"";height:9px;width:9px;border:1.5px solid;border-radius:50%;margin:-3px 3px 0 0}
+.push-filters [type=submit]::after{content:"";width:7px;position:absolute;transform:translate(5px,5px) rotate(45deg);border-top:1.5px solid}
+.push-results{min-height:142px;height:clamp(230px,min(max(26vw,345px),48vh),500px);overflow:auto;border:1px solid #ddd}
+.push-results table{width:100%;min-width:940px;border-spacing:0;table-layout:fixed;text-align:center;font-size:13px;line-height:1.55}
+.push-results th,.push-results td{border-bottom:1px solid #e5e5e5;padding:11px 10px;overflow-wrap:anywhere}
+.push-results th+th,.push-results td+td{border-left:1px solid #e5e5e5}
+.push-results th{position:sticky;top:0;background:#f1f2f4;padding:6px;font-weight:600;z-index:1}
+.push-results th:first-child{width:clamp(52px,3vw,72px)}
+.push-results th:nth-child(2){width:clamp(108px,6vw,144px)}
+.push-results th:nth-child(3){width:clamp(90px,5.5vw,132px)}
+.push-results th:nth-child(4){width:clamp(158px,10.5vw,225px)}
+.push-results th:nth-child(6),.push-results th:nth-child(7){width:clamp(110px,7.3vw,170px)}
+.push-results tr>:nth-child(5){text-align:left;padding-left:16px}
+.push-results tbody tr:nth-child(even){background:#f3f4f6}
+.push-results tbody tr:has(input){cursor:pointer}
+.push-results tbody tr:has(input):hover{background:#f0f7ff}
+.push-results tbody tr:has(input:checked){background:#e6f4ff}
+.push-results input[type=radio]{vertical-align:middle;cursor:pointer;accent-color:var(--primary);height:16px;width:16px}
+.push-empty{height:140px;color:#888}
+.push-pages{display:flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;font-size:12px;padding:14px 0 28px}
+.push-pages [role=status]{margin-right:6px}
+.push-pages button,.push-pages [aria-current]{min-height:24px;min-width:24px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--ink);font-size:19px;line-height:1}
+.push-pages button:disabled{color:#bbb}
+.push-pages [aria-current]{font-size:12px;background:var(--primary);color:#fff;border-radius:4px}
+.push-pages select{font:inherit;height:26px;border:1px solid #d9d9d9;border-radius:3px;padding:0 4px;background:white;color:inherit}
+@media(max-width:1000px){.push-filters{grid-template-columns:1fr 1fr auto;gap:16px}}
+@media(min-width:651px) and (max-height:700px){
+ #push-template-picker .dialog-heading,#push-template-picker .dialog-actions{padding:6px 16px}
+ .push-picker-body{padding-top:22px}
+ .push-filters{margin-bottom:12px}
+ .push-results table{font-size:12px}
+ .push-results th,.push-results td{padding-block:6px}
+ .push-pages{padding:10px 0 18px}
+}
+@media(max-width:650px){
+ .push-field>div{flex-basis:100%;min-width:0}
+ #push-template-picker .dialog-heading{padding:6px 8px 6px 14px}
+ .push-picker-body{padding:16px 12px 0}
+ .push-filters{grid-template-columns:1fr auto;gap:10px;margin-bottom:14px}
+ .push-filters label{flex:0 0 42px;white-space:nowrap;text-align:right}
+ .push-filters>div{min-width:0}
+ .push-filters [data-reset]{grid-column:2;grid-row:1/3;align-self:center}
+ .push-results{height:42vh}
+ .push-results table{font-size:12px;min-width:850px}
+ .push-results th,.push-results td{padding:9px 4px}
+ .push-results th:first-child{width:42px}
+ .push-results th:nth-child(2){width:86px}
+ .push-results th:nth-child(3){width:66px}
+ .push-results th:nth-child(4){width:124px}
+ .push-results th:nth-child(6),.push-results th:nth-child(7){width:90px}
+ .push-pages{padding:10px 0 14px}
+ .push-pages [role=status]{width:100%;text-align:right;margin-bottom:4px}
+}

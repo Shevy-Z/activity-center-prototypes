@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><script src="../../../short-links.js?v=20261229"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261209-legacy-e3s"><link rel="stylesheet" href="multi-level.css?v=20261208-multi-phase"><link rel="stylesheet" href="multi-phase.css?v=20261208-multi-phase"><link rel="stylesheet" href="hierarchy.css?v=20261208-hierarchy"><link rel="stylesheet" href="subject-branches.css?v=20261208-subject-branches"><link rel="stylesheet" href="combination.css?v=20261208-combination"><link rel="stylesheet" href="activity-steps.css?v=20261221-participate"><link rel="stylesheet" href="sharing-scope.css?v=20261221-store-hint"><link rel="stylesheet" href="audience.css?v=20261209-audience"><link rel="stylesheet" href="activity-nav.css?v=20261221-shared-nav"><style>@media(max-width:760px){.creation-topbar{height:auto;min-height:58px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:8px}.creation-topbar .topbar-right{flex-wrap:wrap;gap:6px 14px}.creation-topbar .topbar-right a{white-space:nowrap}}</style></head>
+<html lang="zh-CN"><head><script src="../../../short-links.js?v=20261229"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活动发券准入配置</title><link rel="stylesheet" href="styles.css?v=20261208"><link rel="stylesheet" href="basic-info.css?v=20261230-push"><link rel="stylesheet" href="multi-level.css?v=20261208-multi-phase"><link rel="stylesheet" href="multi-phase.css?v=20261208-multi-phase"><link rel="stylesheet" href="hierarchy.css?v=20261208-hierarchy"><link rel="stylesheet" href="subject-branches.css?v=20261208-subject-branches"><link rel="stylesheet" href="combination.css?v=20261208-combination"><link rel="stylesheet" href="activity-steps.css?v=20261221-participate"><link rel="stylesheet" href="sharing-scope.css?v=20261221-store-hint"><link rel="stylesheet" href="audience.css?v=20261209-audience"><link rel="stylesheet" href="activity-nav.css?v=20261221-shared-nav"><style>@media(max-width:760px){.creation-topbar{height:auto;min-height:58px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;gap:8px}.creation-topbar .topbar-right{flex-wrap:wrap;gap:6px 14px}.creation-topbar .topbar-right a{white-space:nowrap}}</style></head>
 <body>
 <aside id="activity-sidebar" class="sidebar" data-page="activity" data-backend="../../../version-12-prototype-act-cou/V003_20260827_fc5b2da/离线预览/backend/index.html"></aside>
 <script src="activity-nav.js?v=20261229-links"></script>
@@ -28,5 +28,43 @@
 <a class="home-button" href="https://shevy-z.github.io/activity-center-prototypes/index.html">← 返回首页</a>
 <div class="toast" id="toast" role="status" hidden></div>
 <dialog id="confirm-dialog" aria-labelledby="dialog-title"><div class="dialog-heading"><h2 id="dialog-title">确认准入配置</h2><button class="close" type="button" aria-label="关闭">×</button></div><p id="dialog-copy">请核对以下配置，确认后将不可修改。</p><dl id="summary"></dl><div class="dialog-actions"><button type="button" class="secondary" id="dialog-back">返回修改</button><button type="button" id="dialog-confirm">确认配置</button></div></dialog>
-<script src="activity-records.js?v=20261230-connected"></script><script src="app.js?v=20261221-list"></script><script src="sharing-scope.js?v=20261221-store-hint"></script><script src="basic-info.js?v=20261230-connected"></script><script src="activity-steps.js?v=20261221-list"></script><script src="audience.js?v=20261229-connected"></script></body></html>
+<dialog id="push-template-picker" aria-labelledby="push-picker-title">
+  <div class="dialog-heading">
+    <h2 id="push-picker-title">选择Push消息模板</h2>
+    <button type="button" class="close" aria-label="关闭">×</button>
+  </div>
+  <div class="push-picker-body">
+    <form class="push-filters" role="search" autocomplete="off">
+      <div>
+        <label for="push-name">名称：</label>
+        <input id="push-name" class="text-input" placeholder="请输入名称">
+        <button type="submit" aria-label="按名称搜索"></button>
+      </div>
+      <div>
+        <label for="push-id">ID：</label>
+        <input id="push-id" class="text-input" placeholder="请输入ID" inputmode="numeric">
+        <button type="submit" aria-label="按ID搜索"></button>
+      </div>
+      <button type="button" data-reset>重置</button>
+    </form>
+    <div class="push-results">
+      <table aria-label="Push消息模板列表">
+        <thead><tr><th>选择</th><th>模板ID</th><th>品牌</th><th>模板名称</th><th>模板内容</th><th>消息大类</th><th>消息小类</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="push-pages">
+      <span role="status"></span>
+      <button type="button" aria-label="上一页" data-prev>‹</button>
+      <span aria-current="page"></span>
+      <button type="button" aria-label="下一页" data-next>›</button>
+      <select aria-label="每页条数"><option value="10">10 条/页</option><option value="20">20 条/页</option><option value="50">50 条/页</option></select>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="secondary" data-cancel>取消</button>
+    <button type="button" data-confirm>确定</button>
+  </div>
+</dialog>
+<script src="activity-records.js?v=20261230-connected"></script><script src="app.js?v=20261221-list"></script><script src="sharing-scope.js?v=20261221-store-hint"></script><script src="basic-info.js?v=20261230-push"></script><script src="activity-steps.js?v=20261221-list"></script><script src="audience.js?v=20261229-connected"></script></body></html>
 

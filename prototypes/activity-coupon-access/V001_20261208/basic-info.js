@@ -5,7 +5,7 @@ const kinds=[['member','会员权益'],['maintenance','维保活动'],['renewal'
 const prizes=[['coupon','卡券中心-卡券'],['renewal','续保权益'],['combined','续保权益&售后卡券']];
 const subjects=[['factory','厂家-->用户'],['joint','厂家+店端-->用户'],['dealer','店端-->用户'],['after','商城 售后'],['around','商城 周边']];
 const auto=[['push','后台统一推送'],['behavior','用户行为触发']],manual=[['participate','C端主动参与活动'],['claim','C端主动领取']];
-// 车联沿用维保的字段和步骤，只收窄活动主体与触发方式。草稿仍按子版块分别保存。
+// 车联沿用维保的基础规则，另配置活动主体、触发方式和 Push 消息模板。
 const maintenanceRules={
  maintenanceFlow:true,subjects:['factory','joint','after','around'],prizes:['coupon'],
  triggers:['push','behavior','participate','claim'],defaultTrigger:'participate',
@@ -79,6 +79,70 @@ function choices(items,name,value,allowed,checkbox=false,locked=false){
  return '<div class="'+(checkbox?'check-group':'radio-group')+'" role="group">'+items.map(([v,label])=>'<label><input type="'+(checkbox?'checkbox':'radio')+'" name="'+name+'" value="'+v+'" '+((checkbox?value.includes(v):value===v)?'checked ':'')+((locked||!allowed.includes(v))?'disabled ':'')+'>'+label+'</label>').join('')+'</div>';
 }
 const input=(name,value,type='text',placeholder='')=>'<input class="text-input" name="'+name+'" type="'+type+'" value="'+esc(value)+'" placeholder="'+placeholder+'">';
+
+// 车联活动的演示模板。草稿只保存模板 ID，回显和提交核对使用同一份模板名称。
+const pushTemplates=[
+ {id:'240603001',name:'新车专属福利，已为您送达！',content:'${couponName}已到账，点击立享优惠 >>>',category:'车联',type:'车辆权益消息'},
+ {id:'250606001',name:'您的优惠券已到账',content:'已为您申请${couponName}，超值优惠限时享 >>>',category:'车联',type:'优惠券消息'},
+ {id:'250606002',name:'神券来袭！',content:'为您特别申请了${couponName}，手慢无 >>>',category:'车联',type:'优惠券消息'},
+ {id:'250607001',name:'油量不足提醒',content:'检测到油量不足，点击领取${couponName}，前往智慧加油，优惠升级！速来 >>>',category:'车联',type:'优惠券消息'},
+ {id:'2022091305',name:'奖品消息',content:'您的爱车“${carType}”${carNo}在${activityName}活动中获得了${prizeName}奖品，请点击领取（领取后切换到对应车辆在我的-我的卡券即可进行查看）~',category:'系统消息',type:'奖品消息'}
+];
+function pushTemplateLabel(id){
+ const template=pushTemplates.find(t=>t.id===id);
+ return template?template.id+' · '+template.name:'';
+}
+function pushTemplateField(id){
+ const label=pushTemplateLabel(id);
+ return '<div class="scene-picker push-field"><div><input class="text-input" readonly aria-labelledby="push-template-label" placeholder="请选择Push消息模板" value="'+esc(label)+'">'+
+  '<button type="button" data-clear-push aria-label="清除已选模板" '+(label?'':'hidden')+'>×</button></div>'+
+  '<button type="button" data-pick-push aria-haspopup="dialog" aria-controls="push-template-picker">选择模板</button></div>';
+}
+function pickPushTemplate(v){
+ const picker=$('#push-template-picker'),find=s=>picker.querySelector(s);
+ const filters=find('form'),name=find('#push-name'),id=find('#push-id'),body=find('tbody');
+ const size=find('select'),prev=find('[data-prev]'),next=find('[data-next]'),confirm=find('[data-confirm]');
+ let selected=v.pushTemplateId,page=1;
+ filters.reset();
+ size.value='10';
+ function results(){
+  const keyword=name.value.trim().toLowerCase(),number=id.value.trim();
+  const matches=pushTemplates.filter(t=>t.name.toLowerCase().includes(keyword)&&t.id.includes(number));
+  const limit=Number(size.value),start=(page-1)*limit,end=Math.min(start+limit,matches.length);
+  body.innerHTML=matches.slice(start,end).map(t=>
+   '<tr><td><input type="radio" name="pushTemplate" value="'+t.id+'" aria-label="'+esc(pushTemplateLabel(t.id))+'" '+(t.id===selected?'checked':'')+'></td>'+
+   '<td>'+t.id+'</td><td>东风日产</td><td>'+esc(t.name)+'</td><td>'+esc(t.content)+'</td><td>'+t.category+'</td><td>'+t.type+'</td></tr>'
+  ).join('')||'<tr><td class="push-empty" colspan="7">未找到匹配的消息模板</td></tr>';
+  find('[role=status]').textContent='当前显示从 ['+(matches.length?start+1:0)+'] 到 ['+end+'] 共['+matches.length+']条记录';
+  find('[aria-current]').textContent=page;
+  prev.disabled=page===1;next.disabled=end>=matches.length;
+  confirm.disabled=!find('input:checked');
+  find('.push-results').scrollTop=0;
+ }
+ function search(){page=1;results()}
+ filters.oninput=search;
+ filters.onsubmit=e=>{e.preventDefault();search()};
+ find('[data-reset]').onclick=()=>{filters.reset();search();name.focus()};
+ size.onchange=search;
+ prev.onclick=()=>{page--;results()};
+ next.onclick=()=>{page++;results()};
+ body.onclick=e=>{
+  const radio=e.target.closest('tr')?.querySelector('input');
+  if(radio&&e.target!==radio)radio.click();
+ };
+ body.onchange=e=>{selected=e.target.value;confirm.disabled=false};
+ find('.close').onclick=find('[data-cancel]').onclick=()=>picker.close();
+ confirm.onclick=()=>{
+  const choice=find('input:checked');
+  if(!choice)return;
+  v.pushTemplateId=choice.value;
+  picker.close();
+  render();
+  $('[data-pick-push]').focus({preventScroll:true});
+ };
+ results();
+ picker.showModal();
+}
 
 function setLegacyNavigation(legacy){
  $('#reward-step').parentElement.hidden=legacy;$('#object-tab').parentElement.hidden=legacy;
@@ -159,6 +223,7 @@ function render(){
   trigger+='<div class="trigger-line"><span>'+label+'：</span>'+triggerChoices(manual)+'</div>';
  }
  if(!(k==='renewal'&&v.prize==='renewal'))html+=row('trigger','触发方式',true,trigger);
+ if(k==='connected')html+=row('push-template','选择Push消息模板',false,pushTemplateField(v.pushTemplateId));
  html+='</section>';
  html+=window.SharingScope.render(data.sharing,data.sharing.locked);
  if(r.deliveryFlow&&v.trigger==='push')html+=row('issue-status','发放的卡券状态',true,choices([['inactive','发放未激活卡券'],['active','发放已激活卡券']],'issueStatus',v.issueStatus,['inactive','active']));
@@ -184,6 +249,10 @@ function render(){
   $('#status').classList.toggle('confirmed',locked);
  }
  const check=$('[data-check-link]');if(check)check.addEventListener('click',checkLink);
+ if(k==='connected'){
+  $('[data-pick-push]').onclick=()=>pickPushTemplate(v);
+  $('[data-clear-push]').onclick=()=>{v.pushTemplateId='';render();$('[data-pick-push]').focus({preventScroll:true})};
+ }
  const sceneButton=$('[data-pick-scene]');if(sceneButton)sceneButton.addEventListener('click',()=>pickOptions('scene'));
  const insurerButton=$('[data-pick-insurers]');if(insurerButton)insurerButton.addEventListener('click',()=>pickOptions('insurers'));
  const addPeriod=$('[data-add-period]');if(addPeriod)addPeriod.addEventListener('click',()=>{v.periods.push({start:'',end:''});render()});
@@ -198,6 +267,7 @@ function active(){return !panel.hidden}
 function setStep(step,updateHash=true){
  if(data.legacy==='yes'&&step!==1){step=1;updateHash=true}
  const isBasic=step===1,isObject=step===3;
+ if(!isBasic&&$('#push-template-picker').open)$('#push-template-picker').close();
  panel.hidden=!isBasic;$('#access-form').hidden=!isObject;
  $('#coupon-panel').hidden=step!==2;$('#share-panel').hidden=step!==4;
  for(const [id,num] of [['basic-tab',1],['reward-step',2],['object-tab',3],['share-tab',4]]){
@@ -254,6 +324,7 @@ function showSummary(){
  const legacy=data.legacyConfig;
  const rows=data.legacy==='yes'?[['是否旧E3S活动','是'],['旧E3S活动类型',legacyTypes.find(t=>t[0]===legacy.type)?.[1]],['关联旧E3S活动id',legacy.activityId],['活动中心执行发券',legacy.issue==='enabled'?'启用，由活动中心发券':'关闭，走旧E3S流程，由卡券中心发券'],['品牌',data.brand==='venucia'?'启辰':'东风日产'],['活动名称',legacy.name],['活动主体',legacy.subjects.map(id=>subjects.find(s=>s[0]===id)?.[1]).join('、')],['触发方式','后台统一推送'],['活动时间',legacy.start+' → '+legacy.end],['活动状态',legacy.status==='enabled'?'启用':'禁用']]:[['活动名称',data.name],['业务子版块',kinds.find(k=>k[0]===data.kind)[1]],['活动奖品',prizes.find(p=>p[0]===v.prize)[1]],['活动主体',v.subjects.map(s=>subjects.find(x=>x[0]===s)[1]).concat(v.syncMall?['同步至商城 不同步e3s']:[]).join('、')],['活动时间',v.timeMode==='periods'&&data.kind==='renewal'&&v.prize!=='coupon'?v.periods.map(p=>p.start+' → '+p.end).join('；'):data.start+' → '+data.end],['活动状态',data.status==='enabled'?'启用':'禁用']];
  if(data.legacy==='no'){
+  if(data.kind==='connected')rows.push(['Push消息模板',pushTemplateLabel(v.pushTemplateId)||'未选择']);
   rows.push(...window.SharingScope.summary(data.sharing));
   if(data.status==='enabled')dialog.querySelector('p').textContent+='活动启用后，适用门店和允许分享角色不可调整。';
  }
