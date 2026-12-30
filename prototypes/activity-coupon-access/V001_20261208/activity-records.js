@@ -9,6 +9,23 @@
   const editor = id => 'index.html' + (id ? '?activity=' + id : '') + '#basic-info';
   const newId = () => String(Date.now()) + String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
 
+  const connectedTriggers = ['participate', 'push'];
+
+  // 列表和编辑页以相同规则读取旧车联草稿，保存前不改写浏览器中的记录。
+  function readBasic(key) {
+    const data = JSON.parse(localStorage.getItem(key));
+    const v = data?.variants?.connected;
+    if (v && typeof v === 'object') {
+      if (!connectedTriggers.includes(v.trigger)) v.trigger = 'participate';
+      if (!Array.isArray(v.subjects) || v.subjects.some(id => id !== 'factory')) v.subjects = ['factory'];
+      v.type = '';
+      v.syncMall = false;
+      if (data.kind === 'connected') delete data.demoType;
+      for (const field of ['preheat', 'issueStatus', 'scene', 'pushType']) delete v[field];
+    }
+    return data;
+  }
+
   function readAll() {
     const records = new Map();
     for (let i = 0; i < localStorage.length; i++) {
@@ -17,7 +34,7 @@
       const id = key.slice(basicKey.length + 1);
       if (id && !/^\d{1,20}$/.test(id)) continue;
       try {
-        const data = JSON.parse(localStorage.getItem(key));
+        const data = readBasic(key);
         if (data && typeof data === 'object') records.set(id, data);
       } catch { /* 单条旧数据损坏不影响其他记录 */ }
     }
@@ -49,7 +66,7 @@
   }
 
   window.ActivityRecords = {
-    scope, basicKey, editor, newId, readAll, openSteps, readCoupons,
+    scope, basicKey, editor, newId, readBasic, readAll, openSteps, readCoupons, connectedTriggers,
     save(id, data) { localStorage.setItem(basicKey + suffix(id), JSON.stringify(data)); }
   };
 })();

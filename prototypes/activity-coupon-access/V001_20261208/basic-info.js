@@ -5,23 +5,31 @@ const kinds=[['member','会员权益'],['maintenance','维保活动'],['renewal'
 const prizes=[['coupon','卡券中心-卡券'],['renewal','续保权益'],['combined','续保权益&售后卡券']];
 const subjects=[['factory','厂家-->用户'],['joint','厂家+店端-->用户'],['dealer','店端-->用户'],['after','商城 售后'],['around','商城 周边']];
 const auto=[['push','后台统一推送'],['behavior','用户行为触发']],manual=[['participate','C端主动参与活动'],['claim','C端主动领取']];
-// 两个子版块共用字段规则，配置数据仍按各自的 kind 保存。
+// 车联沿用维保的字段和步骤，只收窄活动主体与触发方式。草稿仍按子版块分别保存。
+const maintenanceRules={
+ maintenanceFlow:true,subjects:['factory','joint','after','around'],prizes:['coupon'],
+ triggers:['push','behavior','participate','claim'],defaultTrigger:'participate',
+ types:[['bimc','BIMC双月活动'],['memberWeek','BIMC会员周活动'],['store','BIMC单店机动券活动']],disabledTypes:['store']
+};
 const deliveryRules={
- deliveryFlow:true,subjects:['factory'],prizes:['coupon'],triggers:['push','behavior'],
+ deliveryFlow:true,subjects:['factory'],defaultSubjects:['factory'],prizes:['coupon'],triggers:['push','behavior'],defaultTrigger:'push',
  types:[['deliveryFirst','取送车首单优惠'],['firstOrder','首单优惠活动【初始化】']]
 };
 const rules={
- maintenance:{subjects:['factory','joint','after','around'],prizes:['coupon'],triggers:['push','behavior','participate','claim'],types:[['bimc','BIMC双月活动'],['memberWeek','BIMC会员周活动'],['store','BIMC单店机动券活动']],disabledTypes:['store']},
+ maintenance:maintenanceRules,
  member:{subjects:['factory','after','around'],prizes:['coupon'],triggers:['behavior'],types:[],disabledTypes:[]},
- renewal:{subjects:['factory'],prizes:['coupon','renewal','combined'],triggers:['push'],types:[['cvt','CVT变速箱活动'],['value','超值购活动']],disabledTypes:[]},
+ renewal:{subjects:['factory'],prizes:['coupon','renewal','combined'],triggers:['push'],defaultTrigger:'push',types:[['cvt','CVT变速箱活动'],['value','超值购活动']],disabledTypes:[]},
  delivery:deliveryRules,
- connected:deliveryRules
+ connected:{...maintenanceRules,subjects:['factory'],defaultSubjects:['factory'],triggers:window.ActivityRecords.connectedTriggers,hideUnavailableTriggers:true}
 };
-const blankVariant=k=>({prize:'coupon',subjects:rules[k].deliveryFlow?['factory']:[],trigger:k==='maintenance'?'participate':(k==='renewal'||rules[k].deliveryFlow)?'push':'',type:'',preheat:'',issueStatus:'',syncMall:false,channels:[],cover:'',coverName:'',link:'',identifier:'',mallOwner:'',pvSubsidy:'',mallChannels:[],timeMode:'',periods:[{start:'',end:''}],maxSubsidy:'',validMonths:'',insurers:Array.from({length:10},(_,i)=>'保险公司'+String(i+1).padStart(2,'0')+'（演示）'),scene:''});
+const blankVariant=k=>({prize:'coupon',subjects:[...(rules[k].defaultSubjects||[])],trigger:rules[k].defaultTrigger||'',type:'',...(rules[k].deliveryFlow?{preheat:'',issueStatus:'',scene:''}:{}),syncMall:false,channels:[],cover:'',coverName:'',link:'',identifier:'',mallOwner:'',pvSubsidy:'',mallChannels:[],timeMode:'',periods:[{start:'',end:''}],maxSubsidy:'',validMonths:'',insurers:Array.from({length:10},(_,i)=>'保险公司'+String(i+1).padStart(2,'0')+'（演示）')});
 function businessRules(k,v){
  const mall=v.subjects?.some(s=>['after','around'].includes(s));
  let subjects=rules[k].subjects,triggers=rules[k].triggers;
- if(k==='maintenance')triggers=v.subjects.includes('joint')?['participate']:mall?['push','behavior','claim']:['push','behavior','participate','claim'];
+ if(rules[k].maintenanceFlow){
+  if(v.subjects.includes('joint'))triggers=['participate'];
+  else if(mall)triggers=triggers.filter(id=>id!=='participate');
+ }
  if(k==='renewal'){subjects=v.prize==='combined'?['factory','after']:['factory'];triggers=v.prize==='coupon'?['push']:v.prize==='combined'?['behavior']:[]}
  return {subjects,triggers,mall};
 }
@@ -45,9 +53,9 @@ function normalize(raw){
   const v={...blankVariant(k),...raw?.variants?.[k]},r=rules[k];
   if(!r.prizes.includes(v.prize))v.prize='coupon';
   v.subjects=Array.isArray(v.subjects)?[...new Set(v.subjects.filter(x=>businessRules(k,v).subjects.includes(x)))]:[];
-  if(k==='maintenance'&&v.subjects.includes('joint'))v.subjects=['joint'];
+  if(r.maintenanceFlow&&v.subjects.includes('joint'))v.subjects=['joint'];
   const allowed=businessRules(k,v);
-  if(!allowed.triggers.includes(v.trigger))v.trigger='';
+  if(!allowed.triggers.includes(v.trigger))v.trigger=k==='connected'?r.defaultTrigger:'';
   if(r.deliveryFlow){
    if(v.type==='deliveryBimonth'||v.trigger==='behavior')v.type='deliveryFirst';
    if(!r.types.some(([id])=>id===v.type))v.type='';
@@ -59,7 +67,7 @@ function normalize(raw){
   return [k,v];
  }));return s;
 }
-let stored;try{stored=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+let stored;try{stored=window.ActivityRecords.readBasic(key)}catch{}
 let data=normalize(stored||initial()),lastSaved=stored?structuredClone(data):null,linkChecked='';
 const panel=$('#basic-panel'),dialog=document.createElement('dialog');
 dialog.id='basic-confirm-dialog';dialog.setAttribute('aria-labelledby','basic-dialog-title');
@@ -140,12 +148,16 @@ function render(){
   html+=row('pv-subsidy','商城-是否PV补贴',false,choices([['yes','是'],['no','否']],'pvSubsidy',v.pvSubsidy,['yes','no'],false,locked));
   html+=row('mall-channels','商城-渠道',true,choices([['app','商城APP'],['mini','商城小程序'],['web','商城官网']],'mallChannels',v.mallChannels,['app','mini','web'],true,locked));
  }
- let trigger='<div class="trigger-line"><span>后台自动触发(直接发到用户卡包)：</span>'+choices(auto,'trigger',v.trigger,b.triggers,false,locked)+'</div>';
+ const triggerChoices=items=>choices(r.hideUnavailableTriggers?items.filter(([id])=>b.triggers.includes(id)):items,'trigger',v.trigger,b.triggers,false,locked);
+ let trigger='<div class="trigger-line"><span>后台自动触发(直接发到用户卡包)：</span>'+triggerChoices(auto)+'</div>';
  if(r.deliveryFlow){
   const types=v.trigger==='behavior'?r.types.filter(([id])=>id==='deliveryFirst'):r.types;
   trigger+='<div class="trigger-details">'+choices(types,'type',v.type,types.map(t=>t[0]),false,locked||v.trigger==='behavior')+(v.trigger==='push'?'<p class="help">以上两项可任选一项，也可均不选；再次点击已选项可取消。</p><div class="preheat"><label for="preheat">活动预热时间：</label><input class="text-input" id="preheat" type="date" name="preheat" value="'+esc(v.preheat)+'"><p class="help">设置活动预热时间，默认提前发放卡券，活动预热时间开始就发放</p></div>':v.trigger==='behavior'?'<div class="scene-picker"><label>行为触发场景：</label><input class="text-input" readonly value="'+esc(v.scene)+'"><button type="button" data-pick-scene '+(locked?'disabled':'')+'>选择场景</button></div>':'')+'</div>';
  }
- if(k!=='member')trigger+='<div class="trigger-line"><span>客户主动领取(需要用户点击领取)：</span>'+choices(manual,'trigger',v.trigger,b.triggers,false,locked)+'</div>';
+ if(k!=='member'){
+  const label=k==='connected'?'客户主动参与(需要用户点击参与)':'客户主动领取(需要用户点击领取)';
+  trigger+='<div class="trigger-line"><span>'+label+'：</span>'+triggerChoices(manual)+'</div>';
+ }
  if(!(k==='renewal'&&v.prize==='renewal'))html+=row('trigger','触发方式',true,trigger);
  html+='</section>';
  html+=window.SharingScope.render(data.sharing,data.sharing.locked);
@@ -161,7 +173,7 @@ function render(){
  html+='<div class="bottom-actions"><button type="button" data-basic-draft>保存草稿</button><button type="submit">下一步</button><button class="secondary" type="button" data-basic-cancel>取消</button>'+(locked?'<button type="button" class="secondary" data-basic-new>新建活动</button>':'')+'</div><p class="local-note">交互原型 · 草稿与确认状态仅保存在当前浏览器</p>';
  panel.innerHTML='<form id="basic-form" novalidate>'+html+'</form>';
  window.SharingScope.bind(panel,data.sharing,data.sharing.locked);
- $('#share-step').hidden=!(k==='maintenance'&&!b.mall);
+ $('#share-step').hidden=!(r.maintenanceFlow&&!b.mall);
  const rightsStep=$('#rights-step');rightsStep.hidden=!(k==='renewal'&&v.prize==='combined');
  $('#object-tab').innerHTML='<i>*</i> step'+(k==='renewal'&&v.prize==='combined'?'4':'3')+': 活动对象';
  $('#reward-step').disabled=k==='renewal'&&v.prize==='renewal';
@@ -203,7 +215,7 @@ function setStep(step,updateHash=true){
 }
 
 function checkLink(){
- const v=data.variants.maintenance,el=$('#link-feedback');let text='';
+ const v=data.variants[data.kind],el=$('#link-feedback');let text='';
  if(!v.link.trim()||!v.identifier.trim())text='请输入活动链接及唯一标识';
  else{try{const u=new URL(v.link);if(!['http:','https:'].includes(u.protocol))throw Error()}catch{text='请输入有效的HTTP/HTTPS链接'}}
  linkChecked=text?'':v.link+'|'+v.identifier;
@@ -277,7 +289,7 @@ panel.addEventListener('change',async e=>{
   const kind=data.kind,reader=new FileReader();
   reader.onload=()=>{data.variants[kind].cover=reader.result;data.variants[kind].coverName=file.name;if(kind===data.kind)render()};reader.readAsDataURL(file);return;
  }
- if(name==='subjects'&&data.kind==='maintenance'&&e.target.checked){const v=data.variants.maintenance;v.subjects=e.target.value==='joint'?['joint']:v.subjects.filter(s=>s!=='joint')}
+ if(name==='subjects'&&rules[data.kind].maintenanceFlow&&e.target.checked){const v=data.variants[data.kind];v.subjects=e.target.value==='joint'?['joint']:v.subjects.filter(s=>s!=='joint')}
  if(rules[data.kind].deliveryFlow){
   const v=data.variants[data.kind];
   if(name==='trigger'){
